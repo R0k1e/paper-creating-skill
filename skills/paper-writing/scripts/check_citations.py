@@ -1,0 +1,534 @@
+#!/usr/bin/env python3
+"""Citation checks on a BibTeX file and the sources that cite it.
+
+Reports:
+  - entries that cannot be found anywhere (possible hallucinated
+    references). An entry is looked up by DOI in Crossref, by arXiv
+    identifier in arXiv, by ISBN in Open Library, and otherwise by title in
+    Crossref, Semantic Scholar and arXiv; failing those, its own URL must
+    answer and show its title;
+  - entries found but disagreeing with the record: title, first author's
+    surname or year (a year one off is accepted, as between a preprint and
+    its venue), or an identifier that resolves to a different work;
+  - arXiv entries that Semantic Scholar lists as published at a venue;
+  - web-only entries (software, documentation, blog posts: a repository URL
+    or an organization as author) whose URL does not answer;
+  - duplicates (same DOI, arXiv identifier or normalized title);
+  - with --tex: keys cited in the sources but missing from the .bib (a
+    problem), and entries never cited (a note).
+
+It confirms that a reference exists and is described correctly. Whether the
+cited work says what the paper attributes to it has to be checked by reading
+it.
+
+Only titles, DOIs, arXiv identifiers, ISBNs and URLs from the .bib are sent,
+to api.crossref.org, export.arxiv.org (or the arxiv.org abstract page when
+the API refuses), api.semanticscholar.org,
+openlibrary.org and the entries' own URLs. A service that answers with a
+bot check or a rate limit is reported as unavailable, not bypassed.
+
+Usage:
+    uv run check_citations.py references.bib [--tex main.tex sections/]
+        [--cache citations_cache.json] [--only KEY ...]
+
+Exit status is 1 if any problem is found.
+"""
+
+import argparse
+import difflib
+import html
+import http.client
+import json
+import pathlib
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+AGENT = "check-citations/1.0"
+ATOM = "{http://www.w3.org/2005/Atom}"
+OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
+ARXIV_HOST = "export.arxiv.org"
+ARXIV_BATCH_SIZE = 50
+REQUEST_TIMEOUT = 10
+DATABASE_HOSTS = {ARXIV_HOST, "api.crossref.org", "api.semanticscholar.org", "openlibrary.org"}
+# Skip further network requests to a failing database for this run. Cached
+# answers remain usable, and arXiv only joins this set after its retries.
+FAILED_HOSTS = set()
+next_arxiv_request = 0.0
+
+
+# ---------------------------------------------------------------- parsing
+
+def parse_bib(text):
+    """Entries as {key: {"type": ..., field: value}}, and repeated keys."""
+    entries, order = {}, []
+    for m in re.finditer(r"@(\w+)\s*\{\s*([^,\s]+)\s*,", text):
+        kind, key = m.group(1).lower(), m.group(2)
+        if kind in ("comment", "string", "preamble"):
+            continue
+        depth, i = 1, m.end()
+        while i < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        body = text[m.end():i - 1]
+        fields = {"type": kind}
+        for f in re.finditer(r"(?:^|,)\s*(\w+)\s*=\s*", body):
+            j = f.end()
+            if j < len(body) and body[j] == "{":
+                d, k = 1, j + 1
+                while k < len(body) and d:
+                    d += {"{": 1, "}": -1}.get(body[k], 0)
+                    k += 1
+                value = body[j + 1:k - 1]
+            elif j < len(body) and body[j] == '"':
+                value = body[j + 1:body.index('"', j + 1)]
+            else:
+                value = re.match(r"[^,\s]*", body[j:]).group(0)
+            fields.setdefault(f.group(1).lower(), " ".join(value.split()))
+        order.append(key)
+        entries[key] = fields
+    return entries, sorted({k for k in order if order.count(k) > 1})
+
+
+def cited_keys(paths):
+    """Keys of every \\cite-like command in the given .tex files or folders."""
+    keys = set()
+    for p in map(pathlib.Path, paths):
+        for f in ([p] if p.is_file() else sorted(p.rglob("*.tex"))):
+            text = re.sub(r"(?<!\\)%.*", "", f.read_text(encoding="utf-8", errors="replace"))
+            for group in re.findall(r"\\\w*cite\w*\*?(?:\[[^\]]*\])*\{([^}]*)\}", text):
+                keys.update(k.strip() for k in group.split(",") if k.strip())
+    keys.discard("*")
+    return keys
+
+
+def plain(s):
+    s = re.sub(r"\\[a-zA-Z]+\s*", " ", s or "")
+    s = unicodedata.normalize("NFKD", s.replace("{", "").replace("}", ""))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+LATEX_LETTERS = {"aa": "a", "AA": "A"}
+NAME_LETTERS = str.maketrans({
+    "ß": "ss", "ẞ": "SS", "ø": "o", "Ø": "O", "æ": "ae", "Æ": "AE",
+    "œ": "oe", "Œ": "OE", "ł": "l", "Ł": "L", "ı": "i", "ȷ": "j",
+})
+LATEX_NAME_COMMAND = re.compile(
+    r'''(\{)?\\(?:(?:['"^~=.`]|[bcdHkrtuv](?![a-zA-Z]))'''
+    r"\s*(?:\{([a-zA-Z])\}|([a-zA-Z]))"
+    r"|(ss|SS|o|O|ae|AE|oe|OE|aa|AA|l|L|i|j)(?![a-zA-Z]))(?(1)\})"
+)
+
+
+def latex_name(name):
+    return LATEX_NAME_COMMAND.sub(
+        lambda m: m[2] or m[3] or LATEX_LETTERS.get(m[4], m[4]), name or "")
+
+
+def surname_of(name):
+    words = plain(latex_name(name).translate(NAME_LETTERS)).split()
+    return words[-1] if words else ""
+
+
+def first_surname(author_field):
+    first = latex_name(re.split(r"\s+and\s+", author_field or "")[0].strip())
+    if first.startswith("{") and first.endswith("}"):
+        return plain(first.translate(NAME_LETTERS))  # corporate author
+    return surname_of(first.split(",")[0] if "," in first else first)
+
+
+def arxiv_id(e):
+    for field in ("eprint", "howpublished", "journal", "url", "note"):
+        value = e.get(field, "")
+        m = re.search(r"(\d{4}\.\d{4,5})(v\d+)?", value)
+        if m and (field == "eprint" or "arxiv" in value.lower()):
+            return m.group(1)
+    return None
+
+
+def similar(a, b):
+    return difflib.SequenceMatcher(None, plain(a), plain(b)).ratio()
+
+
+# ---------------------------------------------------------------- lookups
+
+def fetch(url, cache, accept="application/json"):
+    global next_arxiv_request
+    host = urllib.parse.urlparse(url).netloc
+    if url not in cache and host not in FAILED_HOSTS:
+        if host == ARXIV_HOST:
+            time.sleep(max(0, next_arxiv_request - time.monotonic()))
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": accept})
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as response:
+                result = {"status": response.status, "body": response.read().decode("utf-8", "replace")}
+        except urllib.error.HTTPError as err:
+            result = {"status": err.code, "body": ""}
+        except (OSError, ValueError, http.client.HTTPException):
+            result = {"status": 0, "body": ""}
+        finally:
+            if host == ARXIV_HOST:
+                next_arxiv_request = time.monotonic() + 3
+    else:
+        result = cache.get(url, {"status": -1, "body": ""})
+
+    status = result["status"]
+    blocked = status in (0, 202, 401, 403, 429) or status >= 500 or (
+        status == 200 and any(marker in result["body"][:2000].lower()
+                              for marker in ("not a bot", "<title>just a moment")))
+    if blocked:
+        if host in DATABASE_HOSTS and host != ARXIV_HOST:
+            FAILED_HOSTS.add(host)
+        cache.pop(url, None)
+        return {"status": -1, "body": ""}
+    if status in (200, 404, 410):
+        cache[url] = result
+    return result
+
+
+def json_lookup(url, cache, parse, *, by_id=False):
+    """Return records, an empty list for a confirmed miss, or None for unavailable."""
+    response = fetch(url, cache)
+    if by_id and response["status"] in (404, 410):
+        return []
+    if response["status"] == 200:
+        try:
+            records = parse(json.loads(response["body"]))
+            if all(record["title"] for record in records):
+                return records
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+            pass
+        cache.pop(url, None)
+    return None
+
+
+def crossref_record(m):
+    year = None
+    for k in ("published-print", "published-online", "posted", "issued", "created"):
+        parts = m.get(k, {}).get("date-parts", [[None]])[0]
+        if parts and parts[0]:
+            year = parts[0]
+            break
+    authors = m.get("author") or []
+    name = (authors[0].get("family") or authors[0].get("name", "")) if authors else ""
+    return {"title": (m.get("title") or [""])[0], "surname": surname_of(name), "year": year,
+            "source": "Crossref"}
+
+
+def crossref_doi(doi, cache):
+    return json_lookup("https://api.crossref.org/works/" + urllib.parse.quote(doi), cache,
+                       lambda data: [crossref_record(data["message"])], by_id=True)
+
+
+def crossref_title(title, cache):
+    q = urllib.parse.urlencode({"query.title": plain(title), "rows": 5})
+    return json_lookup("https://api.crossref.org/works?" + q, cache,
+                       lambda data: [crossref_record(m) for m in data["message"]["items"]])
+
+
+def arxiv_records(body, limit, ids):
+    feed = ET.fromstring(body)
+    # An empty response is evidence of absence only if the feed declares zero results.
+    total = int(feed.findtext(OPENSEARCH + "totalResults", ""))
+    entries = feed.findall(ATOM + "entry")
+    if (feed.tag != ATOM + "feed" or total < 0 or len(entries) != min(total, limit)
+            or (ids is not None and total > limit)):
+        raise ValueError("incomplete arXiv feed")
+    records = {}
+    for entry in entries:
+        title = " ".join(entry.findtext(ATOM + "title", "").split())
+        entry_id = entry.findtext(ATOM + "id", "")
+        article = urllib.parse.urlparse(entry_id)
+        aid = re.sub(r"v\d+$", "", article.path.removeprefix("/abs/"))
+        if (not title or title.casefold() == "error" or article.netloc not in ("arxiv.org", ARXIV_HOST)
+                or not article.path.startswith("/abs/") or not aid or aid in records
+                or (ids is not None and aid not in ids)):
+            raise ValueError("unexpected arXiv entry")
+        author = entry.findtext(f"{ATOM}author/{ATOM}name")
+        year = int(entry.findtext(ATOM + "published", "0")[:4]) or None
+        records[aid] = {"title": title, "surname": surname_of(author), "year": year, "source": "arXiv"}
+    return records
+
+
+def arxiv_query(cache, *, ids=None, title=None):
+    limit = len(ids) if ids is not None else 5
+    params = {"max_results": limit}
+    if ids is not None:
+        params["id_list"] = ",".join(ids)
+    else:
+        params["search_query"] = f'ti:"{plain(title)}"'
+    url = f"https://{ARXIV_HOST}/api/query?" + urllib.parse.urlencode(params)
+    if url not in cache and ARXIV_HOST in FAILED_HOSTS:
+        return None
+    for attempt in range(3):
+        if attempt:
+            time.sleep(3 * 2 ** (attempt - 1))
+        response = fetch(url, cache, "application/atom+xml")
+        if response["status"] == 200:
+            try:
+                return arxiv_records(response["body"], limit, ids)
+            except (ET.ParseError, ValueError):
+                pass
+        cache.pop(url, None)
+    if response["status"] == -1:
+        FAILED_HOSTS.add(ARXIV_HOST)
+    return None
+
+
+def arxiv_abs(aid, cache):
+    """Read one identifier from its arxiv.org abstract page, when the API refuses."""
+    response = fetch(f"https://arxiv.org/abs/{aid}", cache, "text/html")
+    if response["status"] in (404, 410):
+        return []
+    if response["status"] != 200:
+        return None
+    body = response["body"]
+    def meta(name):
+        return [html.unescape(v) for v in re.findall(
+            rf'<meta name="{name}" content="([^"]*)"', body)]
+    titles = meta("citation_title")
+    if not titles:
+        cache.pop(f"https://arxiv.org/abs/{aid}", None)
+        return None
+    authors, dates = meta("citation_author"), meta("citation_date")
+    year = int(dates[0][:4]) if dates and dates[0][:4].isdigit() else None
+    return [{"title": " ".join(titles[0].split()), "year": year, "source": "arXiv",
+             "surname": surname_of(authors[0]) if authors else ""}]
+
+
+def arxiv_lookup_batches(ids, cache):
+    results = {}
+    ids = sorted(set(ids))
+    for offset in range(0, len(ids), ARXIV_BATCH_SIZE):
+        batch = ids[offset:offset + ARXIV_BATCH_SIZE]
+        records = arxiv_query(cache, ids=batch)
+        if records is None:
+            for aid in batch:
+                results[aid] = arxiv_abs(aid, cache)
+                time.sleep(1)
+        else:
+            results.update((aid, [records[aid]] if aid in records else []) for aid in batch)
+    return results
+
+
+S2_FIELDS = "title,authors,year,venue,externalIds"
+
+
+def s2_record(p):
+    authors = p.get("authors") or []
+    return {"title": p.get("title") or "", "surname": surname_of(authors[0]["name"]) if authors else "",
+            "year": p.get("year"), "source": "Semantic Scholar", "venue": p.get("venue") or ""}
+
+
+def s2_arxiv(aid, cache):
+    url = f"https://api.semanticscholar.org/graph/v1/paper/arXiv:{aid}?fields={S2_FIELDS}"
+    return json_lookup(url, cache, lambda data: [s2_record(data)], by_id=True)
+
+
+def s2_title_records(data):
+    papers = data.get("data", [])
+    if not papers and data["total"] != 0:
+        raise ValueError("incomplete Semantic Scholar results")
+    return [s2_record(paper) for paper in papers]
+
+
+def s2_title(title, cache):
+    q = urllib.parse.urlencode({"query": plain(title), "fields": S2_FIELDS, "limit": 5})
+    return json_lookup("https://api.semanticscholar.org/graph/v1/paper/search?" + q, cache,
+                       s2_title_records)
+
+
+def openlibrary_record(data):
+    title = data["title"] + (": " + data["subtitle"] if data.get("subtitle") else "")
+    year = re.search(r"\d{4}", data.get("publish_date", ""))
+    return {"title": title, "surname": "", "year": int(year.group(0)) if year else None,
+            "source": "Open Library"}
+
+
+def openlibrary_isbn(isbn, cache):
+    url = f"https://openlibrary.org/isbn/{re.sub(r'[^0-9Xx]', '', isbn)}.json"
+    return json_lookup(url, cache, lambda data: [openlibrary_record(data)], by_id=True)
+
+
+def page_shows_title(url, title, cache):
+    """Status of the URL, and whether the page names the title."""
+    r = fetch(url, cache, "text/html")
+    if r["status"] != 200:
+        return r["status"], False
+    body = html.unescape(r["body"])
+    heads = re.findall(r'<title[^>]*>(.*?)</title>|citation_title"\s+content="([^"]*)"', body, re.DOTALL)
+    named = any(similar(h, title) >= 0.85 or plain(title) in plain(h) for pair in heads for h in pair if h)
+    return 200, named or plain(title) in plain(re.sub(r"<[^>]+>", " ", body))
+
+
+# ---------------------------------------------------------------- checks
+
+def is_preprint(e):
+    journal = plain(e.get("journal")).split()
+    return not plain(e.get("booktitle")) and (not journal or journal[0] in ("arxiv", "corr"))
+
+
+def check_entry(e, cache, arxiv_ids, unavailable):
+    def lookup(host, records):
+        if records is None:
+            unavailable.add(host)
+        return records
+
+    def check_url(url, title):
+        status, named = page_shows_title(url, title, cache)
+        if status == -1:
+            unavailable.add(urllib.parse.urlparse(url).netloc)
+        return status, named
+
+    problems = []
+    title, surname = e.get("title", ""), first_surname(e.get("author", ""))
+    year = re.search(r"\d{4}", e.get("year", ""))
+    year = int(year.group(0)) if year else None
+    aid, doi, isbn, url = arxiv_id(e), e.get("doi"), e.get("isbn"), e.get("url")
+
+    corporate = latex_name(e.get("author")).startswith("{") or not e.get("author")
+    if not doi and not aid and not isbn and url and (
+            corporate or "github.com" in url or "repository" in e.get("howpublished", "").lower()):
+        status, _ = check_url(url, title)
+        if status not in (200, -1):
+            problems.append(f"URL does not answer ({status}): {url}")
+        return problems
+
+    id_results = []
+    if doi:
+        records = lookup("api.crossref.org", crossref_doi(doi, cache))
+        id_results.append(records)
+        if records == []:
+            problems.append(f"DOI {doi} not found in Crossref")
+    if aid:
+        records = lookup(ARXIV_HOST, arxiv_ids[aid])
+        id_results.append(records)
+        if records == []:
+            problems.append(f"arXiv {aid} not found")
+    if isbn:
+        id_results.append(lookup("openlibrary.org", openlibrary_isbn(isbn, cache)))
+
+    s2 = None
+    s2_checked = aid and arxiv_ids[aid] is None and not any(id_results)
+    if s2_checked:
+        s2 = lookup("api.semanticscholar.org", s2_arxiv(aid, cache))
+        id_results.append(s2)
+
+    by_id = [record for result in id_results if result for record in result]
+
+    if by_id:
+        best = max(by_id, key=lambda c: similar(c["title"], title))
+        if similar(best["title"], title) < 0.85 and best["source"] != "Open Library":
+            problems.append(f"{best['source']} identifier resolves to '{best['title']}'")
+            return problems
+    if not by_id or similar(best["title"], title) < 0.85:
+        arxiv = lookup(ARXIV_HOST, arxiv_query(cache, title=title))
+        title_results = [
+            lookup("api.crossref.org", crossref_title(title, cache)),
+            lookup("api.semanticscholar.org", s2_title(title, cache)),
+            list(arxiv.values()) if arxiv is not None else None,
+        ]
+        candidates = [record for result in title_results if result for record in result]
+        best = max(candidates, key=lambda c: similar(c["title"], title), default=None)
+        if best is None or similar(best["title"], title) < 0.85:
+            if any(result is None for result in id_results + title_results):
+                return problems
+            if url:
+                status, named = check_url(url, title)
+                if status == -1 or (status == 200 and named):
+                    return problems
+                problems.append(f"not in any database, and its URL ({status}) does not show the title")
+                return problems
+            problems.append("not found in any database" + (
+                f" (closest: {best['source']} '{best['title']}')" if best else ""))
+            return problems
+
+    if similar(best["title"], title) < 0.97:
+        problems.append(f"title differs from {best['source']}: '{best['title']}'")
+    if surname and best["surname"] and surname != best["surname"]:
+        problems.append(f"first author '{surname}' but {best['source']} has '{best['surname']}'")
+    if year and best["year"] and abs(year - best["year"]) > 1:
+        problems.append(f"year {year} but {best['source']} has {best['year']}")
+
+    if aid and is_preprint(e):
+        if not s2_checked:
+            s2 = lookup("api.semanticscholar.org", s2_arxiv(aid, cache))
+        if s2:
+            venue = s2[0]["venue"]
+            if venue and not is_preprint({"journal": venue}):
+                problems.append(f"cited as arXiv, published at {venue} {s2[0]['year'] or ''}".rstrip())
+    return problems
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("bib")
+    ap.add_argument("--tex", nargs="*", help=".tex files or folders, to compare cited and listed keys")
+    ap.add_argument("--cache", help="JSON file that keeps lookups between runs")
+    ap.add_argument("--only", nargs="*", help="check only these keys")
+    args = ap.parse_args()
+
+    entries, dup_keys = parse_bib(pathlib.Path(args.bib).read_text(encoding="utf-8"))
+    cache = {}
+    if args.cache:
+        try:
+            cache = json.loads(pathlib.Path(args.cache).read_text())
+        except (OSError, ValueError):
+            pass
+    problems = 0
+
+    for k in dup_keys:
+        problems += 1
+        print(f"  duplicate key {k}")
+    seen = {}
+    for key, e in entries.items():
+        for ident in filter(None, [e.get("doi", "").lower(), arxiv_id(e), plain(e.get("title"))]):
+            if seen.setdefault(ident, key) != key:
+                problems += 1
+                print(f"  duplicate: {key} and {seen[ident]} ({ident})")
+
+    if args.tex:
+        cited = cited_keys(args.tex)
+        for k in sorted(cited - set(entries)):
+            problems += 1
+            print(f"  cited but not in the .bib: {k}")
+        for k in sorted(set(entries) - cited):
+            print(f"  note: in the .bib but never cited: {k}")
+
+    keys = args.only or list(entries)
+    ids = [aid for key in keys if (aid := arxiv_id(entries[key]))]
+    skipped = 0
+    unavailable_hosts = set()
+    if ids:
+        print("Looking up arXiv identifiers in batches", file=sys.stderr, flush=True)
+    try:
+        arxiv_ids = arxiv_lookup_batches(ids, cache)
+        for index, key in enumerate(keys, 1):
+            print(f"[{index}/{len(keys)}] Checking {key}", file=sys.stderr, flush=True)
+            unavailable = set()
+            for p in check_entry(entries[key], cache, arxiv_ids, unavailable):
+                problems += 1
+                print(f"  {key}: {p}")
+            skipped += bool(unavailable)
+            if unavailable:
+                print(f"  note: {key}: lookups skipped at {', '.join(sorted(unavailable))}")
+            unavailable_hosts.update(unavailable)
+    finally:
+        if args.cache:
+            pathlib.Path(args.cache).write_text(json.dumps(cache))
+
+    for host in sorted(unavailable_hosts):
+        print(f"  note: {host} had lookups skipped (rate limited / unavailable)")
+    print(f"{len(keys)} entries checked, {problems} problems")
+    print(f"{skipped} entries had lookups skipped because a service was unavailable")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,11 @@
+{
+  "name": "paper-writing",
+  "owner": { "name": "R0k1e" },
+  "plugins": [
+    {
+      "name": "paper-writing",
+      "source": "./",
+      "description": "Write, restructure or review a research paper to top-venue standard."
+    }
+  ]
+}
