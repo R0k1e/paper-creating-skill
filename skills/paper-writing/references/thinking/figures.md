@@ -1,96 +1,110 @@
 # Which figures, and what each one says
 
-A figure earns its place by showing a relation or leaving an impression that
-prose cannot (`SKILL.md`, section 5). The first figures alone should convey
-the idea.
-
 ## What a figure is for
 
-A figure does three things at once that prose cannot: it holds much, it is
-understood at sight, and it asks for little reading. Each has its own failure:
-- **Much is held**, because it shows the thing itself: its amount, position,
-  order, change. A box with a name in it holds only the name.
-- **Understood at sight**, because the point is a shape: something grows, piles
-  up, breaks off, crosses over, goes missing. A point that is seen only after
-  reading the labels is still prose.
-- **Little to read**, because the words are few. Text laid out in coloured boxes
-  is a table with decoration: dense, and as tiring as the paragraph.
-
-So the first question is not which boxes to draw but **what the subject looks
-like and what happens to it**. Draw that: a document as a page with its lines, a
-queue as a queue, a search as the paths it tries, memory as what is kept and what
-is dropped. Turn the verb of the claim into the picture ("stays", "drops out",
-"splits"). Where the real data can be the drawing, let it be: the actual lines,
-lengths and positions, scaled down, look convincing because they are true. Only
-what has no look of its own is left to a box.
+A figure does at once what prose cannot: it holds much, it is understood at
+sight, and it asks for little reading. The three fail separately:
+- It holds much when it shows the thing itself, its amount, place, order or
+  change. A box with a name in it holds only the name.
+- It is understood at sight when its point is a shape: something stays, piles
+  up, breaks off, crosses over, goes missing.
+- It asks for little reading when the words are few. Sentences laid out in
+  coloured boxes are a decorated table, as tiring as the paragraph.
 
 ## Building one
 
-Decide in this order, and stop at the first step that fails.
+Each step decides the next. Stop at the first that fails, and when a figure
+looks wrong, come back to the first that is wrong; fonts and colours never
+rescue it.
 
-1. **The claim.** Write the one sentence the reader should say after seeing
-   it. If two are needed, there are two figures or none.
-2. **The need.** Ask what is lost if that sentence simply stands in the text.
-   If nothing is, there is no figure; two or three numbers never need one.
-3. **The relation.** Name what the eye has to see:
+1. **The sentence.** Write the one sentence the reader should say after seeing
+   it. Two sentences are two figures or none. Underline its verb: what is
+   claimed is usually there ("stays", "ignores", "trades", "falls behind").
+2. **The need.** If nothing is lost when the sentence simply stands in the text,
+   there is no figure. Two or three numbers never need one.
+3. **What the eye sees.** Say what is left when no word can be read, and check it
+   against the sentence. This is the step most often skipped. A figure can be
+   clear, handsome and true and still say something else: a line that climbs
+   says "more", not "what entered stays"; pages that grow say "longer", not
+   "it knew better". Whatever is seen first is taken for the point, so what
+   varies without being the point (length, count, time) is held constant or
+   made quiet.
 
-   | Relation | The reader should see | Usual form |
-   | --- | --- | --- |
-   | Impression | one concrete case they will remember | a real example, cut to the moment that matters |
-   | Structure | what the parts are and how they stand to each other | a diagram whose positions carry the meaning |
-   | Contrast | two things that should be alike and are not, or the reverse | the two side by side on one scale, the rest held back |
-   | Trend | how something changes along an ordered axis | lines or ordered points, with the change labelled |
-   | Proportion | how much of a whole | bars that share a length |
-   | Trade-off | gaining on one side and losing on the other | two axes, with an arrow for each move |
-   | Exact values | a number to look up or compare | a table |
+   | The verb of the claim | A picture that says it |
+   | --- | --- |
+   | stays, accumulates | layers that keep their height from one step to the next |
+   | says one thing, does another | the same object twice, one change between them |
+   | drops out, is lost | a thing present on one side and an empty place on the other |
+   | grows, falls, saturates | a line, labelled at the change |
+   | trades one for the other | two axes and an arrow for each move |
+   | is most of, is a small part of | parts of one length |
+   | depends on both | a grid whose pattern is a shape: a staircase, a diagonal, a block |
+   | passes through, becomes | left to right, the same instance at each stage |
 
-4. **The form.** Make that relation the most visible thing on the page,
-   through position first, then length, then colour. Order, grouping and
-   emphasis follow the claim, not the order in the data. Plot what the claim
-   needs, not every available metric; what does not serve the relation goes to
-   a table in the appendix.
-5. **The arrangement of the information.** Do it in words, before drawing:
-   - *Content.* List what the reader must see to say the sentence, taken from
-     real material: which items, whose words, which numbers. A figure of
-     abstract boxes, or of one quotation, is usually too thin; aim for enough
-     that a reader finds more on a second look, while the point is seen on the
-     first.
-   - *Picture.* Name the thing that is drawn and what the eye sees happen to it.
-     If the answer is "boxes" or "rows of text", look again; a grid of items is
-     right only when the claim is which item goes with which case.
-   - *Layout.* Say what a row, a column, a shaded region and a mark each stand
-     for. Things to be compared are aligned on one line.
-   - *Words.* Cut every word the picture already says. What remains are names on
-     things and at most a few short quotations.
-   - *Reading order.* Say what is seen first, second and third.
-   - *Links.* Reuse the items, icons and colours of the earlier figures, so that
-     each figure starts from what the last one taught.
-   Sketch it as a text table. If the table does not make the point, no drawing
-   will.
-6. **The details**, in `craft/drawing.md`. They cannot rescue a figure that
-   failed a step above: when one looks wrong, return to steps 1 to 5
-   before adjusting any of them. Changing fonts and colours on a figure whose
-   arrangement is wrong is wasted work.
+4. **The kind** (next section), then **the picture**: what the subject looks like
+   and what happens to it. Draw a document as a page, a queue as a queue, a
+   search as the paths it tried. Where the real data can be the drawing, let it
+   be. Only what has no look of its own is left to a box.
+5. **The content.** Real items, words and numbers, enough that a second look
+   finds more than the first. Say what each row, column, region, mark and colour
+   stands for; things to be compared are aligned. Then cut every word the picture
+   already says.
+6. **The details**, in `craft/drawing.md`.
 
-**The squint test**, before anyone else sees it: blur the figure until no word can
-be read (`scripts/build_figures.py --squint`). The main line must survive: from
-where to where, what grows, what stands out. If only patches of colour are left,
-the figure has no hierarchy or its point is in the words; go back to step 5.
+**Two tests.** Blur it until no word can be read (`scripts/build_figures.py
+--squint`): what is seen is step 3, or go back there. Then show it, without its
+caption, to a reader who has not seen the paper: what they say is step 1.
 
-**The test** is a reader who has not seen the paper. Shown the figure without
-its caption, they say its point, and it is the sentence of step 1. If it is
-not, change the relation or the form, not the caption.
+## The kinds
+
+A paper has few kinds of display, and each answers a different question. Choose
+by the question; a wrong kind is the commonest reason a figure does not work.
+
+| Kind | Answers | What it must show | Usual fault |
+| --- | --- | --- | --- |
+| **Case**: one real instance, often Figure 1 | what does this look like? | the moment that matters, in its own words or pixels | a story to read instead of a contrast to see |
+| **Structure**: framework, architecture, taxonomy | what are the parts and how do they stand to each other? | position with a meaning; what is new against what is reused | a box for every component, all equal |
+| **Process**: pipeline, flow, data construction, timeline | what happens in which order, and what becomes of the thing? | one instance changing from stage to stage | verbs in boxes, with nothing passing through |
+| **Algorithm**: pseudocode | what exactly is done? | inputs, outputs, the loop, the one new line marked | repeats the figure or the prose; code instead of steps |
+| **Plot**: line, bar, scatter, distribution, heat map | how much, how does it change, how do they relate? | the one comparison of the claim | every metric and baseline at equal strength |
+| **Table**: results, ablation, comparison by property | what is the exact value? | rows and columns ordered by the comparison | numbers whose pattern should have been plotted |
+| **Gallery**: outputs side by side | is it really better, and where? | same input, crop and scale; the place that differs marked | chosen successes, not said to be chosen |
+| **Look inside**: attention, embedding, trajectory, error map | why does it behave so? | the pattern beside a control in which it is absent | a pretty pattern taken for an explanation |
+| **Text exhibit**: prompt, transcript, listing, proof sketch | what exactly was said or run? | the wording, with the telling part marked | long, unmarked, in the main text |
+
+- **Structure or process?** A structure holds at every moment, a process has a
+  before and an after. One figure that tries both has arrows with two meanings.
+- **Process or algorithm?** The figure carries the idea, the algorithm the
+  details needed to rebuild it. Branches and loops that matter go to the
+  algorithm. If the steps are three in a row, a sentence does.
+- **Plot or table?** A plot if the claim is a pattern, a table if the reader
+  will look a number up or cite it. The same numbers never appear as both in
+  the main text.
+- **Case, gallery and look inside** show that something happens, not how often.
+  Say how the example was chosen, and give the count beside it.
+- By what the paper offers: a method needs structure or process, a main table,
+  an ablation, often an algorithm; an empirical finding needs a case and plots;
+  a dataset or benchmark needs one instance, how it was made, its make-up and
+  a main table; a system needs structure, process and cost; a theory paper needs
+  one picture of the idea and a plot that checks it.
 
 ## The set
 
 The figures and tables tell the story to a reader who only turns the pages:
 Figure 1, what is wrong or surprising; Figure 2, how this paper sees it; the
-results, one claim each, in the order of the chain; the last, what resolves
-it. List them in order with the claim and the relation of each. Two that
-share a claim are merged, and a link of the chain that depends on seeing
-something and has nothing is the first place to add one. Each hands something
-to the next: a name, a colour, an order, a case. The appendix continues the
-same sequence, in the paper's order.
+results, one claim each, in the order of the chain; the last, what resolves it.
+
+Plan them together, in one table, before drawing any, and fill it again from the
+blurred sheet when they are drawn:
+
+| Figure | The sentence | Seen without words | Kind | Hands on |
+| --- | --- | --- | --- | --- |
+
+- The second and third columns must agree in every row.
+- No two rows have the same sentence; a link of the argument that has to be seen
+  and has no row is the first place to add one.
+- Each hands something to the next: a name, a colour, an order, a case.
+- The appendix continues the sequence, in the paper's order.
 
 ## Figure 1: the teaser
 
@@ -106,10 +120,10 @@ finding, so that a reader who stops there knows what the paper claims.
    the figure quotes word for word.
 3. **Cut it to the two things that conflict or differ.** Setup, further
    results and the remedy leave, unless they are one of the two.
-4. **Make the difference the first thing seen.** Put the two on one axis, side
-   by side or one above the other, in the same form; mark what differs in one
-   strong colour, the same in both; keep everything else quiet. Say who or
-   what each side is.
+4. **Make the difference the first thing seen.** Draw the same thing twice, in
+   the same form and place, so that the only change is the one that matters;
+   mark it in one strong colour and keep everything else quiet. Say who or what
+   each side is.
 5. **Test it** on a cold reader before any polishing.
 
 What Figure 1 can be, by what the paper contributes:
@@ -158,6 +172,5 @@ width; one column is enough when the structure fits it.
 
 ## Results figures
 
-Each zooms into one part or shows one result, and answers one question. Its
-axes and groups follow the structure of Figure 2, and it draws the comparison
-its sentence names, not all that were run.
+Each answers one question. Its axes and groups follow the structure of
+Figure 2, and it draws the comparison its sentence names, not all that were run.

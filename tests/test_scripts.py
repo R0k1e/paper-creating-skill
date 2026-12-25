@@ -4,6 +4,7 @@ replaced by canned answers, and check_tightness reads a canned TeX log."""
 import argparse
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -271,3 +272,13 @@ def _saved(doc, folder):
     path = folder / f"{len(list(folder.iterdir()))}.pdf"
     doc.save(path)
     return path
+
+
+def test_figure_kit_is_consistent():
+    kit = SCRIPTS.parent / "assets" / "figures"
+    css = (kit / "style.css").read_text(encoding="utf-8")
+    for page in kit.glob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        assert 'href="style.css"' in text and 'src="fit.js"' in text and "The sentence:" in text, page.name
+        for name in re.findall(r"var\((--[\w-]+)\)", text + css):
+            assert f"{name}:" in css, f"{page.name}: {name}"

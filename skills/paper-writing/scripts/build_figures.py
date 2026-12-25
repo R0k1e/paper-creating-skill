@@ -3,15 +3,15 @@
 # requires-python = ">=3.10"
 # dependencies = ["pymupdf", "pillow"]
 # ///
-"""Build the TikZ figures of a folder, check them, and show the whole set on one sheet.
+"""Build the figures of a folder, check them, and show the whole set on one sheet.
 
     uv run build_figures.py figs/src --sheet /tmp/set.png --squint /tmp/blurred.png
 
-Every .tex file with a \\documentclass is compiled with tectonic (or xelatex)
-in a temporary folder, and its PDF is written to the folder above (or --out).
-The PDFs there, plots included, are then checked: text smaller than 6.5 pt
-or cut off at the edge, more than one text typeface in the set, raster images. Sizes are those of
-the file, so they hold if the figure is included without scaling.
+Every .html file is printed to PDF with Chrome or Chromium, and every .tex file
+with a \\documentclass is compiled with tectonic (or xelatex). The PDFs
+go to the folder above (or --out). All PDFs there, plots included, are then
+checked: text smaller than 6.5 pt or cut off at the edge, more than one text
+typeface in the set, raster images. Sizes are those of the file, so they hold if the figure is included without scaling.
 
 The sheet shows all figures at the same scale as they are printed. Look at it
 after every change. Exit status is 1 if a figure fails to build or a problem
@@ -34,16 +34,36 @@ from PIL import Image, ImageFilter
 MATH = re.compile(r"math|symbol|^cm(mi|sy|ex|r)|^(lm|msam|msbm|stix)", re.IGNORECASE)
 
 
-def build(tex, out):
-    with tempfile.TemporaryDirectory() as tmp:
-        engine = shutil.which("tectonic")
-        command = [engine, "--outdir", tmp, tex.name] if engine else [
-            "xelatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={tmp}", tex.name]
-        run = subprocess.run(command, cwd=tex.parent, capture_output=True, text=True, errors="replace", check=False)
-        pdf = pathlib.Path(tmp) / f"{tex.stem}.pdf"
+CHROME = [shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome")] + [
+    p for p in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
+                "C:/Program Files/Google/Chrome/Application/chrome.exe") if pathlib.Path(p).exists()]
+
+
+def build(source, out):
+    """Compile one source in a temporary folder and copy its PDF; returns what went wrong, or None."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        pdf = pathlib.Path(tmp) / f"{source.stem}.pdf"
+        if source.suffix == ".html":
+            browser = next(filter(None, CHROME), None)
+            if not browser:
+                return f"{source.name}: needs Chrome or Chromium"
+            command = [browser, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp}/profile", "--allow-file-access-from-files",
+                       "--virtual-time-budget=3000", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", source.as_uri()]
+        elif engine := shutil.which("tectonic"):
+            command = [engine, "--outdir", tmp, source.name]
+        elif shutil.which("xelatex"):
+            command = ["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={tmp}", source.name]
+        else:
+            return f"{source.name}: needs tectonic or xelatex"
+        try:
+            run = subprocess.run(command, cwd=source.parent, capture_output=True, text=True, errors="replace", check=False, timeout=90)
+        except subprocess.TimeoutExpired:
+            return f"{source.name} does not build: no answer in 90 s"
         if run.returncode or not pdf.exists():
             errors = [line for line in (run.stdout + run.stderr).splitlines() if line.startswith(("!", "error"))]
-            return f"{tex.name} does not build: {' / '.join(errors[:3]) or 'see its log'}"
+            return f"{source.name} does not build: {' / '.join(errors[:3]) or 'see its log'}"
+        if len(pymupdf.open(pdf)) > 1:
+            return f"{source.name} runs over one page: is fit.js loaded?"
         shutil.copyfile(pdf, out / pdf.name)
     return None
 
@@ -76,7 +96,7 @@ def check(pdf):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("folder", type=pathlib.Path, help="folder with the .tex sources")
+    ap.add_argument("folder", type=pathlib.Path, help="folder with the .html or .tex sources")
     ap.add_argument("--out", type=pathlib.Path, help="where the PDFs go (default: the folder above)")
     ap.add_argument("--sheet", help="PNG with the whole set at one scale")
     ap.add_argument("--squint", help="PNG of the same sheet, blurred until no word can be read")
@@ -84,9 +104,7 @@ def main():
     folder = args.folder.resolve()
     out = (args.out or folder.parent).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    sources = [t for t in sorted(folder.glob("*.tex")) if "\\documentclass" in t.read_text(encoding="utf-8")]
-    if sources and not (shutil.which("tectonic") or shutil.which("xelatex")):
-        sys.exit("neither tectonic nor xelatex found")
+    sources = sorted(folder.glob("*.html")) + [t for t in sorted(folder.glob("*.tex")) if "\\documentclass" in t.read_text(encoding="utf-8")]
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         problems = [p for p in pool.map(lambda t: build(t, out), sources) if p]
     fonts, sizes = collections.defaultdict(list), {}

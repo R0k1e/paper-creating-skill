@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="fit.js"></script>
+<!-- Grid, one column. The sentence: "each step up in the retriever finds one more kind of passage".
+     The marks make a staircase; order rows and columns so that the pattern is a shape. -->
+<style>
+  .g { display: grid; grid-template-columns: 1fr 36pt 36pt 36pt; align-items: center; }
+  .g > * { padding: 5pt 0; } .c { display: flex; flex-direction: column; align-items: center; gap: 2pt; }
+  .line { grid-column: 1/-1; border-top: .5pt solid var(--rule); padding: 0; }
+  .on { background: var(--good-fill); align-self: stretch; justify-content: center; }
+</style>
+<div class="g">
+  <div class="head">What each retriever finds</div>
+  <div class="c"><img src="../icons/search.svg" height="17">keyword</div><div class="c"><img src="../icons/network.svg" height="17">dense</div><div class="c"><img src="../icons/layers.svg" height="17">hybrid</div>
+  <div class="line"></div>
+  <div><b>same words</b><br><span class="quiet">“reopened in May”</span></div><div class="c on"><i class="yes"></i></div><div class="c on"><i class="yes"></i></div><div class="c on"><i class="yes"></i></div>
+  <div class="line"></div>
+  <div><b>other words</b><br><span class="quiet">“opened its doors again”</span></div><div class="c"><i class="no"></i></div><div class="c on"><i class="yes"></i></div><div class="c on"><i class="yes"></i></div>
+  <div class="line"></div>
+  <div><b>two passages</b><br><span class="quiet">“the county” + “its grant”</span></div><div class="c"><i class="no"></i></div><div class="c"><i class="no"></i></div><div class="c on"><i class="yes"></i></div>
+</div>

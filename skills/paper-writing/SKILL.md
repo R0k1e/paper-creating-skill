@@ -219,10 +219,10 @@ the reader see a relation at once (contrast, trend, proportion, structure,
 trade-off) or to leave an impression that outlasts the text. A table holds
 exact values to look up or compare. Prose is the default, and the other two
 have to earn their place. A central claim that has neither figure nor table is
-the first place to add one. What a figure
-says and how its information is arranged is settled before any drawing; when a
-figure is weak, the fault is nearly always there and not in its fonts or
-colours. How to choose and build one is in
+the first place to add one. What a figure says, and what the eye sees of it
+when no word can be read, are settled before any drawing and have to be the same
+thing; when a figure is weak, the fault is nearly always there and not in its
+fonts or colours. The kinds of figure, and how to choose and build one, are in
 `references/thinking/figures.md`.
 
 ## 6. Expression

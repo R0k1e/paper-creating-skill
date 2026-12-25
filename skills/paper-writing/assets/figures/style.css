@@ -1,0 +1,34 @@
+/* The one style of all figures of a paper: typeface, sizes, colours by meaning, marks.
+   Change it here and every figure follows; plots read the same values through style.py. */
+:root {
+  --font: "Comic Neue";        /* hand-drawn look, free (OFL); for a sober one, e.g. "Source Sans 3" */
+  --column: 219pt;             /* widths of the template; draw to them and include without scaling */
+  --page: 455pt;
+  /* colours are named by what they mean, never by hue; -fill is for areas */
+  --ink: #092034; --quiet: #5F6B76; --rule: #C9D0D6; --panel: #F2F4F6;
+  --subject: #2F6DB5; --subject-fill: #E3ECF5;   /* what the paper is about */
+  --good: #14866A; --good-fill: #E6F6F0;
+  --bad: #C0392B; --bad-fill: #FDECEA;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: var(--column); color: var(--ink); font: 7.7pt/9.3pt var(--font), Helvetica, Arial, sans-serif; -webkit-print-color-adjust: exact; }
+html.wide, html.wide body { width: var(--page); }
+.head { font-size: 8.6pt; line-height: 9.8pt; font-weight: bold; }
+.quiet { color: var(--quiet); }
+.good { color: var(--good); font-weight: bold; }
+.bad { color: var(--bad); font-weight: bold; }
+.row { display: flex; align-items: center; gap: 5pt; }
+.between { justify-content: space-between; }
+img { display: block; }
+.say { background: var(--subject-fill); border-radius: 5pt; padding: 4pt 6pt; }
+/* marks: <i class="yes"></i> <i class="no"></i> <i class="some"></i> */
+.yes, .no, .some { display: inline-block; flex: none; width: 9pt; height: 9pt; background: center/contain no-repeat; }
+.yes { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%2314866A'/%3E%3Cpath d='M5.3 10.3l3.2 3.4 6.2-7' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.no { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23C0392B'/%3E%3Cpath d='M6.4 6.4l7.2 7.2m0-7.2l-7.2 7.2' stroke='%23fff' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.some { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%239FA7AE' stroke-width='2'/%3E%3C/svg%3E"); }
+/* a document drawn as a page: <u style="width:80%"></u> is a line nobody needs to read */
+.sheet { border: .7pt solid var(--ink); border-radius: 3pt; padding: 5pt 6pt; }
+.sheet u { display: block; height: 1.6pt; margin: 2.6pt 0; background: var(--rule); }
+.sheet p { margin: 2.5pt 0; }
+.gone { color: #D9A7A1; text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 1.1pt; }
+.kept { background: var(--bad-fill); border-radius: 2pt; margin-inline: -2pt !important; padding-inline: 2pt; }

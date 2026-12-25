@@ -1,4 +1,4 @@
-# Drawing: size, colour, diagrams, plots, tables, captions
+# Drawing: size, colour, diagrams, plots, algorithms, tables, captions
 
 Open this when `thinking/figures.md` has settled what the figure says.
 
@@ -6,9 +6,10 @@ What makes a figure look good is mostly restraint: few colours, few sizes, few
 words, everything aligned, and one thing that stands out.
 
 **Format.**
-- Diagrams and plots are vector, always. Draw in SVG, TikZ or a plotting
-  library, and include PDF: LaTeX does not take SVG directly, so export it and
-  keep the source. Raster only for photographs and screenshots, at 300 dpi or
+- Diagrams and plots are vector, always, included as PDF, with the source kept.
+  Diagrams are drawn in HTML/CSS with inline SVG, which aligns, wraps and spaces
+  by itself, and printed to PDF; plots in a plotting library. TikZ suits a
+  diagram made mostly of formulas; slides or Figma, one the author draws by hand. Raster only for photographs and screenshots, at 300 dpi or
   more at printed size.
 - Embed all fonts; avoid Type 3 fonts (in matplotlib, `pdf.fonttype: 42`).
 - `uv run scripts/check_figures.py paper.pdf` reports low-resolution rasters,
@@ -94,10 +95,11 @@ output looks like the tool that made it, and is never the final one.
 5. **Look at the whole set on one sheet.** Two typefaces, two drawing styles, or
    one colour with two meanings are seen only there.
 
-**Building the set.** Once the content and form of each figure are settled:
-1. Copy `assets/figures/` to `figs/src/` of the paper. `style.tex` holds the
-   typeface, sizes, column widths, marks and colours, named by what they mean;
-   set them for this paper first. `style.py` gives plots the same ones.
+**Building the set.** Once the table of the set (`thinking/figures.md`) is
+settled:
+1. Copy `assets/figures/` to `figs/src/` of the paper. `style.css` holds the
+   typeface, sizes, widths, marks and colours, named by what they mean; set them
+   for this paper first. `style.py` gives plots the same ones.
 2. Choose icons by eye, one per concept of the story file:
    `uv run scripts/icons.py search robot "open book" --sheet icons.png`
    shows candidates side by side. Fluent Emoji Flat, Noto and Twemoji are
@@ -105,23 +107,44 @@ output looks like the tool that made it, and is never the final one.
    `uv run scripts/icons.py get fluent-emoji-flat:robot --as agent` saves it as
    a vector file named after the concept and records source and licence;
    `--color` and `--swap` recolour it.
-3. Draw. `contrast.tex`, `grid.tex` and `flow.tex` are worked examples of three
-   forms, there for the style and the technique. Take the form the message
-   needs, even if none of them has it: a figure made by filling in an example
-   says what the example said, and papers that share one all look alike.
-4. `uv run scripts/build_figures.py figs/src --sheet set.png` builds all, checks
-   text size, cut-off text, typefaces and rasters, and draws the whole set at printed scale.
-   Look at the sheet after each change, and at the blurred one from `--squint`.
+3. Draw. `contrast.html` (the same page twice), `grid.html` and `flow.html` show
+   the style and the technique. Take the picture the sentence needs, even if
+   none of them has it: a filled-in example says what the example said, and
+   papers that share one all look alike.
+4. `uv run scripts/build_figures.py figs/src --sheet set.png --squint blur.png`
+   builds all, checks text size, cut-off text, typefaces and rasters, and draws
+   the whole set at printed scale, sharp and blurred. Look at both after each
+   change.
 
-Text stays text and shapes stay vector throughout, so a changed word is a change
-in one line. Do not trace or redraw a generated image. A figure begun in slides
-is exported to PDF and cropped; its icons and colours come from the same place.
+Text stays text and shapes stay vector throughout: no blur, shadow or filter,
+which print as rasters. Do not trace or redraw a generated image.
 
 **Look at it as the reader will:** on the compiled page at 100%, then in grey,
 then from arm's length. What stands out from there should be the claim.
 
+## Algorithms
+
+- Fifteen lines or so, in the notation of the text, with inputs and outputs
+  stated. Steps in words and symbols, not in the syntax of a language.
+- Mark the lines that are new, and refer to them by number from the text.
+- Set it with the venue's algorithm package, as a float with a caption.
+
+## Galleries, internals and text exhibits
+
+- Same input, crop and scale in every column; the method in the same place in
+  every row. A small frame or zoom marks where to look.
+- Attention and embedding plots carry their control beside them, and one colour
+  scale with its bar.
+- A prompt or transcript is cut to what is discussed, with the cuts shown and the
+  telling words marked; the whole goes to the appendix.
+
 ## Tables
 
+- Numbers are aligned at the decimal point, with as many digits as the
+  uncertainty supports; units and direction (higher or lower is better) stand in
+  the head.
+- Rules at top, head and bottom only; space separates groups. Bold marks the best
+  in a comparison, by one rule stated in the caption, and ties are all bold.
 - A table does the comparison for the reader: never make them hunt for which
   rows to compare, and repeat a baseline row if that helps.
 - One that compares systems on properties uses marks (yes, in part, no), with

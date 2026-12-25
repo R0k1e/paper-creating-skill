@@ -1,6 +1,6 @@
 """Plots in the style of the diagrams: `from style import C, COLUMN, PAGE, tidy, save`.
 
-Colours and typeface are read from style.tex beside this file, so both kinds of figure change together."""
+Colours and typeface are read from style.css beside this file, so both kinds of figure change together."""
 import pathlib
 import re
 
@@ -10,10 +10,10 @@ import matplotlib.font_manager as fm
 matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 
-_tex = (pathlib.Path(__file__).parent / "style.tex").read_text(encoding="utf-8")
-C = {name: f"#{value}" for name, value in re.findall(r"\\definecolor\{(\w+)\}\{HTML\}\{(\w{6})\}", _tex)}
-COLUMN, PAGE = (float(re.search(rf"\\newcommand{{\\{n}}}{{([\d.]+)}}", _tex)[1]) / 2.54 for n in ("columnw", "pagew"))
-_font = re.search(r"\\newcommand\{\\figurefont\}\{([^}]+)\}", _tex)[1]
+_css = (pathlib.Path(__file__).parent / "style.css").read_text(encoding="utf-8")
+C = {name: f"#{value}" for name, value in re.findall(r"--([\w-]+): #(\w{6})", _css)}
+COLUMN, PAGE = (float(re.search(rf"--{n}: ([\d.]+)pt", _css)[1]) / 72 for n in ("column", "page"))
+_font = re.search(r'--font: "([^"]+)"', _css)[1]
 for folder in ("~/Library/Fonts", "~/.fonts", "~/.local/share/fonts"):
     for file in pathlib.Path(folder).expanduser().rglob(f"{_font.replace(' ', '')}*.[to]tf"):
         fm.fontManager.addfont(str(file))

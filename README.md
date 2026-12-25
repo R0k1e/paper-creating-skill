@@ -26,12 +26,12 @@ skills/paper-writing/
 │   ├── thinking/             what to say, and why a reader would care
 │   │   ├── telling.md        the hook, building it up, making it easy to retell
 │   │   ├── experiments.md    from a claim to the comparison, the setting, the write-up and the insight
-│   │   └── figures.md        which figures, what each says; Figures 1 and 2
+│   │   └── figures.md        what a figure is for, the kinds, the set; Figures 1 and 2
 │   ├── craft/                how it looks and sounds
 │   │   ├── sections.md       title, abstract, introduction ... appendix
 │   │   ├── sentences.md      paragraphs, sentences, terms, tone
 │   │   ├── evidence.md       strength of claims, numbers, references
-│   │   ├── drawing.md        size, colour, diagrams, plots, tables, captions
+│   │   ├── drawing.md        size, colour, diagrams, plots, algorithms, tables, captions
 │   │   └── layout.md         pages, space and care per part, floats, template
 │   └── review.md             cold reads, review against the skill, checks
 ├── assets/figures/           one style for diagrams and plots, three worked examples
