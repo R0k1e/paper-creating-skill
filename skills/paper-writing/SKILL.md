@@ -75,9 +75,11 @@ joins them.
 
 ## 4. Story
 
-A story has three layers of its own. The **tension** makes the reader want to
-go on, the **chain** makes them agree, and the **five stops** decide how much
-of both they get and when. They are settled in this order.
+Everything in a story is there to win the reader's **attention** or to keep it.
+The **tension** wins it, the **chain** keeps it, and the **five stops** decide
+how much is asked of it and when. They are settled in this order, for the whole
+paper first. The same three then hold inside every part, down to the sentence
+("Attention at every scale").
 
 **The tension.** Two things that should go together and do not: what the reader
 expects and what is found, what a system can do and what it does, what is
@@ -209,10 +211,21 @@ reason; what is left out is taken to lie outside the claim or, once found, to
 have been hidden. What this asks of a sentence, a caveat or a cost is in
 `references/craft/sentences.md`.
 
-**The same shape at every scale.** Within a part, the questions fold into
-three: the context and the question it opens, the new content, the point. A
-section, a paragraph and a sentence each take this shape, serve one function
-and make one point.
+**Attention at every scale.** Each unit has one point and one shape: what the
+reader already has and the question it opens, the new content, the point. At
+each scale something wins attention and something loses it:
+
+| Scale | Wins it | Keeps it | Loses it | Rules in `references/` |
+| --- | --- | --- | --- | --- |
+| Paper | the tension | each link raises the next question | a list; the point said late | this section, `thinking/telling.md` |
+| Section | a title that is a claim; the display | the doubt the last section left | opening with procedure | `craft/sections.md` |
+| Figure, table | the first thing seen is the point | a second look finds real content | everything equally strong; much text | `thinking/figures.md`, `craft/drawing.md` |
+| Paragraph | the first sentence answers what was just asked | one subject | a new subject in the middle | `craft/sentences.md` |
+| Sentence | starts from what is known | ends on what is new, which the next one takes up | a missing link; a word not explained; an interruption | `craft/sentences.md` |
+
+The upper rows are decided first. A smooth sentence in a paragraph nobody needs
+wins nothing; a strong story is lost at the first sentence that has to be read
+twice.
 
 ## 5. Medium
 
