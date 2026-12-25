@@ -46,8 +46,11 @@ at.
   no database or URL can confirm (possible hallucinations), title,
   authors or year disagreeing with the record, identifiers resolving to another
   work, arXiv entries with a published version, dead URLs, duplicates, and
-  cited keys missing from the .bib. It queries Crossref, arXiv, Semantic
-  Scholar and Open Library with the .bib's own titles and identifiers, and
+  cited keys missing from the .bib. Author lists are held to the version cited: the
+  published one if the entry names a venue, since lists change after the
+  preprint. Give such an entry the URL of its page at the venue, which then
+  decides. It queries Crossref, arXiv, Semantic Scholar, DBLP, OpenReview and
+  Open Library with the .bib's own titles and identifiers, and
   skips a service that answers with a rate limit or bot check. It cannot judge
   whether a work says what the paper attributes to it.
 - `scripts/check_claims.py LEDGER.json FILE.tex ...`: the sentences that cite

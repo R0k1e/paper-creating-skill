@@ -115,11 +115,13 @@ def _check(monkeypatch, entry, crossref=(), arxiv=None, s2=None, dblp=None):
     """check_entry with canned title searches; None stands for a service that does not answer."""
     monkeypatch.syspath_prepend(str(SCRIPTS))
     import check_citations as cc
-    record = lambda t, a, y, src: {"title": t, "surname": a.split()[0], "authors": a.split(), "year": y, "source": src, "venue": ""}
+    record = lambda t, a, y, src: {"title": t, "surname": a.split()[0], "authors": a.split(), "names": a.split(),
+                                       "published": src in ("Crossref", "DBLP"), "year": y, "source": src, "venue": ""}
     build = lambda rows, src: None if rows is None else [record(*r, src) for r in rows]
     monkeypatch.setattr(cc, "crossref_title", lambda *_: build(crossref, "Crossref"))
     monkeypatch.setattr(cc, "s2_title", lambda *_: build(s2, "Semantic Scholar"))
     monkeypatch.setattr(cc, "dblp_title", lambda *_: build(dblp, "DBLP"))
+    monkeypatch.setattr(cc, "openreview_title", lambda *_: None if dblp is None else [])
     monkeypatch.setattr(cc, "arxiv_query", lambda *_, **__: None if arxiv is None else dict(enumerate(build(arxiv, "arXiv"))))
     unavailable = set()
     return cc.check_entry(entry, {}, {}, unavailable), cc.UNCONFIRMED in unavailable
@@ -179,19 +181,55 @@ def test_tightness_adds_up_the_stretched_space(monkeypatch):
     assert round(found[0][3]["parskip"], 2) == 0.25
 
 
-def test_author_lists_that_changed_between_versions(monkeypatch):
-    title, new = "A Study of Things", "moreau adler okafor silva"
-    entry = {"title": title, "author": "Adler, A. and Moreau, B. and Okafor, C.", "year": "2025"}
-    problems, _ = _check(monkeypatch, entry, [], [(title, new, 2025)], [], [])
-    assert len(problems) == 1 and "authors differ" in problems[0] and "silva" in problems[0]
-    old = [(title, "adler moreau okafor", 2024)]  # one record still has the cited list
-    assert _check(monkeypatch, entry, old, [(title, new, 2025)], []) == ([], False)
-    invented = {**entry, "author": "Moreau, B. and Adler, A. and Okafor, C. and Invented, D."}
-    problems, _ = _check(monkeypatch, invented, [], [(title, new, 2025)], [], [])
-    assert "invented" in problems[0]
+def test_the_published_author_list_decides(monkeypatch):
+    title = "A Study of Things"
+    preprint, published = [(title, "adler moreau okafor", 2024)], [(title, "moreau adler okafor silva", 2025)]
+    cited = {"title": title, "author": "Adler, A. and Moreau, B. and Okafor, C.", "booktitle": "ACL", "year": "2025"}
+    problems, _ = _check(monkeypatch, cited, [], preprint, [], published)
+    assert "published version in DBLP" in problems[0] and "missing: silva" in problems[0]
+    assert "moreau and adler and okafor and silva" in problems[0]
+    arxiv = {**cited, "booktitle": "", "journal": "arXiv preprint arXiv:2401.00001"}
+    monkeypatch.setattr("check_citations.arxiv_id", lambda e: None)
+    assert _check(monkeypatch, arxiv, [], preprint, [], published) == ([], False)
+    cut = {**cited, "author": "Moreau, B. and Adler, A. and others"}
+    assert _check(monkeypatch, cut, [], preprint, [], published) == ([], False)
+
+
+def test_what_changed_in_an_author_list_is_named(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import check_citations as cc
+    record = {"authors": ["ann moreau", "ben adler", "cy okafor"]}
+    assert cc.compare_authors(["moreau", "adler", "okafor"], False, record) == []
+    assert cc.compare_authors(["adler", "moreau", "okafor"], False, record) == ["the order differs"]
+    assert "changed name" in cc.compare_authors(["moreau", "adler", "silva"], False, record)[0]
+    assert cc.compare_authors(["moreau", "adler"], False, record) == ["missing: cy okafor"]
+    assert cc.compare_authors([cc.first_surname('M{\\"u}ller, Eva')], False, {"authors": ["eva mueller"]}) == []
 
 
 def test_a_venue_year_later_than_the_preprint(monkeypatch):
     arxiv = [("Prioritized Experience Replay", "schaul quan", 2015)]
     assert _check(monkeypatch, {**PER, "year": "2017"}, [], arxiv, [], []) == ([], False)
     assert "year 2012" in _check(monkeypatch, {**PER, "year": "2012"}, [], arxiv, [], [])[0][0]
+
+
+def test_the_venue_page_beats_the_preprint(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import check_citations as cc
+    page = ('<meta name="citation_title" content="A Study of Things"><meta content="Moreau, Ann" name=citation_author>'
+            '<meta name="citation_author" content="Ben Adler"><meta name="citation_publication_date" content="2025">')
+    monkeypatch.setattr(cc, "fetch", lambda *_, **__: {"status": 200, "body": page})
+    entry = {"title": "A Study of Things", "author": "Moreau, Ann and Adler, Ben", "booktitle": "NeurIPS", "year": "2025",
+             "url": "https://proceedings.example.org/1"}
+    preprint = [("A Study of Things", "moreau adler okafor", 2024)]
+    assert _check(monkeypatch, entry, [], preprint, [], []) == ([], False)
+    del entry["url"]  # only the preprint is known: a note, not a problem
+    assert _check(monkeypatch, entry, [], preprint, [], [])[0] == []
+
+
+def test_openreview_counts_accepted_papers_only(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import check_citations as cc
+    note = lambda venue, names: {"content": {"title": {"value": "T"}, "authors": {"value": names}, "venue": {"value": venue}}}
+    data = {"notes": [note("NeurIPS 2025 poster", ["Ann Moreau"]), note("Submitted to ICLR 2025", ["B C"]),
+                      note("CoRR 2024", ["B C"]), note("ICLR 2025", None), {"content": {}}]}
+    assert [(c["year"], c["authors"]) for c in cc.openreview_records(data)] == [(2025, ["ann moreau"])]

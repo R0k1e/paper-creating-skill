@@ -81,8 +81,8 @@ one piece and say what they understood; then a fresh agent reviews the whole
 paper against the skill, from the top layer down.
 
 `check_citations.py` sends only titles, DOIs, arXiv identifiers, ISBNs and
-URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, DBLP, Open
-Library, doi.org and the entries' own URLs. `check_tightness.py` needs tectonic
+URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, DBLP,
+OpenReview, Open Library, doi.org and the entries' own URLs. `check_tightness.py` needs tectonic
 or latexmk, and builds a temporary copy of the paper.
 
 ## Sources

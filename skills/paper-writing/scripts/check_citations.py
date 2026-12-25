@@ -5,14 +5,15 @@ Reports:
   - entries that cannot be found anywhere (possible hallucinated
     references). An entry is looked up by DOI in Crossref, by arXiv
     identifier in arXiv, by ISBN in Open Library, and otherwise by title in
-    Crossref, Semantic Scholar and arXiv, then DBLP; failing those, its own
+    Crossref, Semantic Scholar and arXiv, then DBLP and OpenReview; failing those, its own
     URL must answer and show its title. Many real works have no DOI (ICLR,
     older NeurIPS and ICML papers), so a title search counts as a match only
     if the first author agrees too: another paper with a similar title is not
     the record of this one;
   - entries found but disagreeing with the record: title, authors (every
-    surname and who comes first; an entry that agrees with any one record is
-    accepted, since lists change between versions) or year (one
+    surname in its place, against the published record if the entry names a
+    venue and against arXiv's latest version if it cites arXiv; the official
+    list is printed) or year (one
     year off is accepted, and a venue up to three years after the arXiv
     preprint), or an identifier that resolves to a different work;
   - arXiv entries that Semantic Scholar lists as published at a venue;
@@ -29,7 +30,7 @@ it.
 Only titles, DOIs, arXiv identifiers, ISBNs and URLs from the .bib are sent,
 to api.crossref.org, export.arxiv.org (or the arxiv.org abstract page when
 the API refuses), api.semanticscholar.org,
-openlibrary.org, dblp.org, doi.org and the entries' own URLs. A service that answers with a
+openlibrary.org, dblp.org, api2.openreview.net, doi.org and the entries' own URLs. A service that answers with a
 bot check or a rate limit is reported as unavailable, not bypassed.
 
 Usage:
@@ -40,6 +41,8 @@ Exit status is 1 if any problem is found.
 """
 
 import argparse
+import collections
+import concurrent.futures
 import difflib
 import html
 import http.client
@@ -47,6 +50,7 @@ import json
 import pathlib
 import re
 import sys
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -59,12 +63,14 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_HOST = "export.arxiv.org"
 ARXIV_BATCH_SIZE = 50
-REQUEST_TIMEOUT = 10
-DATABASE_HOSTS = {ARXIV_HOST, "api.crossref.org", "api.semanticscholar.org", "openlibrary.org", "dblp.org", "doi.org"}
+REQUEST_TIMEOUT = 15
+DATABASE_HOSTS = {ARXIV_HOST, "api.crossref.org", "api.semanticscholar.org", "openlibrary.org", "dblp.org", "doi.org", "api2.openreview.net"}
 # Skip further network requests to a failing database for this run. Cached
 # answers remain usable, and arXiv only joins this set after its retries.
 FAILED_HOSTS = set()
+failures = {}  # slow answers in a row, by host
 next_arxiv_request = 0.0
+host_locks = collections.defaultdict(threading.RLock)
 
 
 # ---------------------------------------------------------------- parsing
@@ -159,36 +165,62 @@ def full_name(name):
     return plain(latex_name(name).translate(NAME_LETTERS))
 
 
+def author_fields(names):
+    names = [" ".join(n.split()) for n in names]
+    return {"names": names, "authors": [full_name(n) for n in names]}
+
+
 def listed(surname, authors):
     """Whether a surname is part of any name in a record, whatever order the name is written in."""
-    return any(f" {surname} " in f" {name} " for name in authors)
+    fold = lambda text: re.sub(r"([aou])e", r"\1", text)  # Muller, Mueller and Müller are one name
+    return any(f" {fold(surname)} " in f" {fold(name)} " for name in authors)
+
+
+def compare_authors(names, cut, record):
+    """What differs between the cited surnames and a record's list, position by position."""
+    authors = record["authors"]
+    if (cut or len(names) == len(authors)) and len(names) <= len(authors) and all(
+            listed(n, [a]) for n, a in zip(names, authors)):
+        return []
+    extra = [n for n in names if not listed(n, authors)]
+    missing = [] if cut else [a for a in authors if not any(listed(n, [a]) for n in names)]
+    if len(extra) == len(missing) == 1 and len(names) == len(authors) and (
+            listed(extra[0], [names[authors.index(missing[0])]])):
+        return [f"'{extra[0]}' stands where the record has '{missing[0]}': another person, or a changed name"]
+    differs = []
+    if extra:
+        differs.append(f"not in the record: {', '.join(extra)}")
+    if missing:
+        differs.append(f"missing: {', '.join(missing)}")
+    return differs or ["the order differs" if len(names) == len(authors) or cut
+                       else f"{len(names)} authors, the record has {len(authors)}"]
 
 
 def author_problems(e, records):
-    """Compare the whole author list with the records of the same work; one that agrees is enough.
+    """Compare the author list with the version the entry cites. Returns (problems, checked against that version).
 
-    Lists change between versions (an author added, the order changed), and databases follow different
-    versions, so the entry is only reported if it agrees with none of them.
+    The list can change between preprint and publication: authors join, leave, swap places or change their name.
+    So an entry that names a venue is held to the published version (the page its URL gives, then Crossref,
+    OpenReview and DBLP), and an entry that cites arXiv to arXiv, which gives the latest version. Semantic Scholar merges versions and never decides.
     """
     names, cut = surnames(e.get("author"))
     records = [c for c in records if c.get("authors")]
-    if not names or not records or latex_name(e.get("author")).startswith("{"):
-        return []
+    if not names or latex_name(e.get("author")).startswith("{"):
+        return [], True
+    wanted = not is_preprint(e)
+    decisive = [c for c in records if c.get("published") is wanted]
     found = []
-    for c in records:
-        differs = []
-        if not listed(names[0], c["authors"][:1]):
-            differs.append(f"first author '{names[0]}', record has '{c['authors'][0]}'")
-        if extra := [n for n in names[1:] if not listed(n, c["authors"])]:
-            differs.append(f"not in the record: {', '.join(extra)}")
-        if not cut and len(names) < len(c["authors"]):
-            missing = [a for a in c["authors"] if not any(listed(n, [a]) for n in names)]
-            differs.append(f"missing: {', '.join(missing)}" if missing else f"{len(names)} authors, record has {len(c['authors'])}")
+    for c in decisive or records:
+        differs = compare_authors(names, cut, c)
         if not differs:
-            return []
-        text = f"authors differ from {c['source']} ({'; '.join(differs)}); check them against the version cited"
-        found.append((len(differs), text))
-    return [min(found)[1]]
+            return [], bool(decisive)
+        found.append((len(differs), c["source"], "; ".join(differs), " and ".join(c["names"])))
+    if not found:
+        return [], False
+    _, source, differs, official = min(found)
+    version = ("the published version" if wanted else "arXiv's latest version") if decisive else (
+        "another version; the one cited was not found")
+    return [f"authors differ from {version} in {source} ({differs}). Listed there: {official}"], bool(decisive)
 
 
 def arxiv_id(e):
@@ -207,6 +239,12 @@ def similar(a, b):
 # ---------------------------------------------------------------- lookups
 
 def fetch(url, cache, accept="application/json"):
+    """Entries are checked side by side, but each host gets one request at a time."""
+    with host_locks[urllib.parse.urlparse(url).netloc]:
+        return fetch_alone(url, cache, accept)
+
+
+def fetch_alone(url, cache, accept, retry=True):
     global next_arxiv_request
     host = urllib.parse.urlparse(url).netloc
     if url not in cache and host not in FAILED_HOSTS:
@@ -232,9 +270,16 @@ def fetch(url, cache, accept="application/json"):
                               for marker in ("not a bot", "<title>just a moment")))
     if blocked:
         if host in DATABASE_HOSTS and host != ARXIV_HOST:
-            FAILED_HOSTS.add(host)
+            slow = status == 0 or status >= 500
+            failures[host] = failures.get(host, 0) + 1
+            if not slow or failures[host] >= 3:  # a refusal, or three slow answers in a row
+                FAILED_HOSTS.add(host)
+            elif retry:
+                time.sleep(2)
+                return fetch_alone(url, cache, accept, retry=False)
         cache.pop(url, None)
         return {"status": -1, "body": ""}
+    failures.pop(host, None)
     if status in (200, 404, 410):
         cache[url] = result
     return result
@@ -266,7 +311,8 @@ def crossref_record(m):
     authors = m.get("author") or []
     name = (authors[0].get("family") or authors[0].get("name", "")) if authors else ""
     return {"title": (m.get("title") or [""])[0], "surname": surname_of(name), "year": year,
-            "authors": [full_name(f"{a.get('given', '')} {a.get('family') or a.get('name', '')}") for a in authors],
+            **author_fields(f"{a.get('given', '')} {a.get('family') or a.get('name', '')}" for a in authors),
+            "published": m.get("type") != "posted-content",
             "source": "Crossref"}
 
 
@@ -300,9 +346,10 @@ def arxiv_records(body, limit, ids):
                 or (ids is not None and aid not in ids)):
             raise ValueError("unexpected arXiv entry")
         author = entry.findtext(f"{ATOM}author/{ATOM}name")
-        authors = [full_name(a.text) for a in entry.findall(f"{ATOM}author/{ATOM}name")]
+        authors = author_fields(a.text for a in entry.findall(f"{ATOM}author/{ATOM}name"))
         year = int(entry.findtext(ATOM + "published", "0")[:4]) or None
-        records[aid] = {"title": title, "surname": surname_of(author), "authors": authors, "year": year, "source": "arXiv"}
+        records[aid] = {"title": title, "surname": surname_of(author), **authors, "published": False,
+                        "year": year, "source": "arXiv"}
     return records
 
 
@@ -331,26 +378,42 @@ def arxiv_query(cache, *, ids=None, title=None):
     return None
 
 
+def page_record(body, source, published):
+    """The record in the citation_* tags that arXiv, the ACL Anthology, NeurIPS, PMLR and most publishers put in a page."""
+    tags = {}
+    for tag in re.findall(r"<meta\b[^>]*>", body):
+        fields = {k: quoted or bare for k, quoted, bare in re.findall(r"""(name|content)\s*=\s*(?:"([^"]*)"|([^\s">]+))""", tag)}
+        if fields.get("name", "").startswith("citation_"):
+            tags.setdefault(fields["name"], []).append(html.unescape(fields.get("content", "")))
+    if not tags.get("citation_title"):
+        return None
+    names = [" ".join(reversed(a.split(", ", 1))) for a in tags.get("citation_author", [])]
+    date = re.search(r"\d{4}", " ".join(tags.get("citation_publication_date", []) + tags.get("citation_date", [])))
+    return {"title": " ".join(tags["citation_title"][0].split()), "source": source, "published": published,
+            "year": int(date.group(0)) if date else None,
+            "surname": surname_of(names[0]) if names else "", **author_fields(names)}
+
+
 def arxiv_abs(aid, cache):
     """Read one identifier from its arxiv.org abstract page, when the API refuses."""
     response = fetch(f"https://arxiv.org/abs/{aid}", cache, "text/html")
     if response["status"] in (404, 410):
         return []
-    if response["status"] != 200:
-        return None
-    body = response["body"]
-    def meta(name):
-        return [html.unescape(v) for v in re.findall(
-            rf'<meta name="{name}" content="([^"]*)"', body)]
-    titles = meta("citation_title")
-    if not titles:
+    record = page_record(response["body"], "arXiv", False) if response["status"] == 200 else None
+    if record is None:
         cache.pop(f"https://arxiv.org/abs/{aid}", None)
         return None
-    authors, dates = meta("citation_author"), meta("citation_date")
-    year = int(dates[0][:4]) if dates and dates[0][:4].isdigit() else None
-    return [{"title": " ".join(titles[0].split()), "year": year, "source": "arXiv",
-             "authors": [full_name(a) for a in authors],
-             "surname": surname_of(authors[0].split(",")[0]) if authors else ""}]
+    return [record]
+
+
+def official_page(url, title, cache):
+    """The record on the entry's own page at the venue or publisher, if the page has one for this title."""
+    host = urllib.parse.urlparse(url).netloc
+    if not host or host.endswith("arxiv.org"):
+        return []
+    response = fetch(url, cache, "text/html")
+    record = page_record(response["body"], host, True) if response["status"] == 200 else None
+    return [record] if record and similar(record["title"], title) >= 0.85 else []
 
 
 def arxiv_lookup_batches(ids, cache):
@@ -369,13 +432,14 @@ def arxiv_lookup_batches(ids, cache):
 
 
 UNCONFIRMED = "unconfirmed"  # no database confirmed the entry, and at least one did not answer
+OTHER_VERSION = "other version"  # the authors could not be compared with the version cited
 S2_FIELDS = "title,authors,year,venue,externalIds"
 
 
 def s2_record(p):
     authors = p.get("authors") or []
     return {"title": p.get("title") or "", "surname": surname_of(authors[0]["name"]) if authors else "",
-            "authors": [full_name(a["name"]) for a in authors],
+            **author_fields(a["name"] for a in authors),
             "year": p.get("year"), "source": "Semantic Scholar", "venue": p.get("venue") or ""}
 
 
@@ -406,7 +470,7 @@ def dblp_records(data):
         authors = authors if isinstance(authors, list) else [authors]
         names = [re.sub(r"\s+\d{4}$", "", html.unescape(a["text"])) for a in authors]  # DBLP numbers people of one name
         records.append({"title": html.unescape(info["title"]).rstrip("."), "surname": surname_of(names[0]) if names else "",
-                        "authors": [full_name(n) for n in names],
+                        **author_fields(names), "published": info.get("venue") != "CoRR",
                         "year": int(info["year"]), "source": "DBLP"})
     return records
 
@@ -414,6 +478,26 @@ def dblp_records(data):
 def dblp_title(title, cache):
     q = urllib.parse.urlencode({"q": plain(title), "format": "json", "h": 10})
     return json_lookup("https://dblp.org/search/publ/api?" + q, cache, dblp_records)
+
+
+def openreview_records(data):
+    """Accepted papers only: a submission's list can still change, and an anonymous one has none."""
+    records = []
+    for note in data["notes"]:
+        content = {k: v.get("value") if isinstance(v, dict) else v for k, v in (note.get("content") or {}).items()}
+        title, names, venue = content.get("title"), content.get("authors"), str(content.get("venue") or "")
+        if not title or not isinstance(names, list) or not re.search(r"\d{4}", venue) or re.search(
+                r"submi|reject|withdr|corr\b|arxiv", venue, re.IGNORECASE):
+            continue
+        records.append({"title": title, "surname": surname_of(names[0]) if names else "", **author_fields(names),
+                        "published": True, "year": int(re.search(r"\d{4}", venue).group(0)),
+                        "source": f"OpenReview, {venue}"})
+    return records
+
+
+def openreview_title(title, cache):
+    q = urllib.parse.urlencode({"term": plain(title), "limit": 10})
+    return json_lookup("https://api2.openreview.net/notes/search?" + q, cache, openreview_records)
 
 
 def doi_registered(doi, cache):
@@ -464,8 +548,15 @@ def check_entry(e, cache, arxiv_ids, unavailable):
             unavailable.add(urllib.parse.urlparse(url).netloc)
         return status, named
 
+    def related(c):
+        """The first author or half of the list agrees: the order and the list may have changed."""
+        shared = sum(listed(n, c.get("authors") or []) for n in names)
+        return not surname or not c["surname"] or c["surname"] == surname or (
+            shared >= 2 and 2 * shared >= len(names))
+
     problems = []
     title, surname = e.get("title", ""), first_surname(e.get("author", ""))
+    names, _ = surnames(e.get("author"))
     year = re.search(r"\d{4}", e.get("year", ""))
     year = int(year.group(0)) if year else None
     aid, doi, isbn, url = arxiv_id(e), e.get("doi"), e.get("isbn"), e.get("url")
@@ -510,15 +601,8 @@ def check_entry(e, cache, arxiv_ids, unavailable):
             problems.append(f"{best['source']} identifier resolves to '{best['title']}'")
             return problems
     if not by_id or similar(best["title"], title) < 0.85:
-        names, _ = surnames(e.get("author"))
-
         def same_work(c):
-            """The title, and the first author or half of the list: the order and the list may have changed."""
-            if similar(c["title"], title) < 0.85:
-                return False
-            shared = sum(listed(n, c.get("authors") or []) for n in names)
-            return not surname or not c["surname"] or c["surname"] == surname or (
-                shared >= 2 and 2 * shared >= len(names))
+            return similar(c["title"], title) >= 0.85 and related(c)
 
         def fit(c):
             return (same_work(c), round(similar(c["title"], title), 2),
@@ -531,7 +615,8 @@ def check_entry(e, cache, arxiv_ids, unavailable):
             list(arxiv.values()) if arxiv is not None else None,
         ]
         if not any(same_work(c) for result in title_results if result for c in result):
-            title_results.append(lookup("dblp.org", dblp_title(title, cache)))
+            title_results += [lookup("dblp.org", dblp_title(title, cache)),
+                              lookup("api2.openreview.net", openreview_title(title, cache))]
         candidates = [record for result in title_results if result for record in result]
         best = max(candidates, key=fit, default=None)
         if best is None or not same_work(best):
@@ -557,7 +642,22 @@ def check_entry(e, cache, arxiv_ids, unavailable):
 
     if similar(best["title"], title) < 0.97:
         problems.append(f"title differs from {best['source']}: '{best['title']}'")
-    problems += author_problems(e, same)
+    if url and not is_preprint(e) and (page := official_page(url, title, cache)):
+        same = page  # the venue's own page decides
+    if not is_preprint(e) and not any(c.get("published") for c in same):
+        # found as a preprint only: look for the published record, whose author list counts
+        for host, search in (("api2.openreview.net", openreview_title), ("dblp.org", dblp_title),
+                             ("api.crossref.org", crossref_title)):
+            found = [c for c in lookup(host, search(title, cache)) or []
+                     if c.get("published") and similar(c["title"], title) >= 0.97 and related(c)]
+            if found:
+                same = same + found
+                break
+    differ, decided = author_problems(e, same)
+    if decided:
+        problems += differ
+    else:
+        unavailable.add((OTHER_VERSION, *differ))
     def year_fits(c):
         # a paper often appears at its venue years after the preprint, never before it
         late = 3 if c["source"] == "arXiv" and not is_preprint(e) else 1
@@ -615,24 +715,33 @@ def main():
     ids = [aid for key in keys if (aid := arxiv_id(entries[key]))]
     skipped = 0
     unavailable_hosts = set()
-    unconfirmed = []
+    unconfirmed, other_version = [], []
     if ids:
         print("Looking up arXiv identifiers in batches", file=sys.stderr, flush=True)
     try:
         arxiv_ids = arxiv_lookup_batches(ids, cache)
-        for index, key in enumerate(keys, 1):
-            print(f"[{index}/{len(keys)}] Checking {key}", file=sys.stderr, flush=True)
+        def check(key):
             unavailable = set()
-            for p in check_entry(entries[key], cache, arxiv_ids, unavailable):
-                problems += 1
-                print(f"  {key}: {p}")
-            skipped += bool(unavailable)
-            if UNCONFIRMED in unavailable:
-                unavailable.discard(UNCONFIRMED)
-                unconfirmed.append(key)
-            if unavailable:
-                print(f"  note: {key}: lookups skipped at {', '.join(sorted(unavailable))}")
-            unavailable_hosts.update(unavailable)
+            return key, check_entry(entries[key], cache, arxiv_ids, unavailable), unavailable
+
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            for index, (key, found, unavailable) in enumerate(pool.map(check, keys), 1):
+                print(f"[{index}/{len(keys)}] {key}", file=sys.stderr, flush=True)
+                for p in found:
+                    problems += 1
+                    print(f"  {key}: {p}")
+                for item in [i for i in unavailable if isinstance(i, tuple)]:
+                    unavailable.discard(item)
+                    other_version.append(key)
+                    for text in item[1:]:
+                        print(f"  note: {key}: {text}")
+                skipped += bool(unavailable)
+                if UNCONFIRMED in unavailable:
+                    unavailable.discard(UNCONFIRMED)
+                    unconfirmed.append(key)
+                if unavailable:
+                    print(f"  note: {key}: lookups skipped at {', '.join(sorted(unavailable))}")
+                unavailable_hosts.update(unavailable)
     finally:
         if args.cache:
             pathlib.Path(args.cache).write_text(json.dumps(cache))
@@ -641,6 +750,8 @@ def main():
         print(f"  note: {host} had lookups skipped (rate limited / unavailable)")
     if unconfirmed:
         print(f"  not confirmed, run again later or check by hand: {', '.join(unconfirmed)}")
+    if other_version:
+        print(f"  authors not checked against the version cited, compare by hand: {', '.join(other_version)}")
     print(f"{len(keys)} entries checked, {problems} problems")
     print(f"{skipped} entries had lookups skipped because a service was unavailable")
     sys.exit(1 if problems else 0)
