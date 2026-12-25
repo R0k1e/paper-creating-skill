@@ -104,8 +104,17 @@ then from arm's length. What stands out from there should be the claim.
 
 ## Captions
 
-A caption is read by people who have not read the text. It stands alone, in a
-fixed order:
+Many readers look only at the figures. So a figure with its caption has to be
+understood without the text, and the caption still has to be short, or it is
+not read either. Both hold only if the figure does most of the work:
+- **In the figure:** labels on the things themselves, a heading for each part,
+  a key to marks and colours, units, names written out. A real case shows its
+  own content.
+- **In the caption:** what cannot be drawn. If it has to explain an abbreviation
+  or which panel is which, change the figure first.
+- **In the text:** setup, reasons, exceptions, further findings.
+
+The caption keeps a fixed order:
 
 | Part | Says | Example |
 | --- | --- | --- |
@@ -117,12 +126,14 @@ fixed order:
 - A caption that opens with the conclusion leaves the reader not knowing what
   they are looking at. Some venues and authors prefer it that way round; then do
   it in every caption. Mixing the two is the fault.
-- It explains every mark, abbreviation and colour in the figure, in the words
-  the figure uses, and nothing that is not in it.
+- Between them, figure and caption explain every mark, abbreviation and colour,
+  in the words of the text.
+- The test: someone who sees only this figure and its caption says what was
+  compared, how to read it and what came out.
 - What the figure already shows is not described ("the blue bar is higher").
   Setup, reasons and further findings go to the text.
-- Two to four sentences, 30 to 60 words; Figure 1 may take more. A table's
-  caption is usually shorter. All captions have the same form and end mark.
+- Three sentences or so, about 25 to 45 words. Parts 2 and 3 are left out where
+  the figure shows them. All captions have the same form and end mark.
 - The text beside it interprets; it does not repeat the caption.
 - Write it with the figure: when part 4 is hard to write, the figure has no
   claim.
