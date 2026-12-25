@@ -195,6 +195,12 @@ structure depends on what the paper contributes:
 4. **Run one instance through it**, the case of Figure 1 where it fits, so
    that no box is abstract.
 
+**The test for Figure 2:** a reader who sees only it says how the thing is built and
+how it is judged. A figure of the concepts alone fails this for a benchmark:
+following a few real items through every step, one row each, shows the
+construction and the concepts at once. The full list of items, labels or
+statistics is for the appendix.
+
 Figures 1 and 2 use the same names and symbols, and when both draw the system
 they show the same parts. A pipeline usually needs the full width; a grid or a
 model of a few parts fits one column.
