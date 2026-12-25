@@ -122,6 +122,10 @@ rule itself is in the files named.
 **Solidity of the evidence** (`thinking/experiments.md`)
 - What does the reader learn that they did not know? Point to the result, and
   to the expectation it departs from.
+- Cover the numbers in each results paragraph. Report each one that then says
+  nothing: it reads its table aloud. For each main result, say where the
+  effect is concentrated, why it arises, what was checked to know that, and
+  what the reader should now do differently.
 - What shows that the problem is real outside the authors' setting and is not
   removed by the obvious fix?
 - Rebuild the evidence table from the paper alone, one row per claim. Report
@@ -187,8 +191,8 @@ rule itself is in the files named.
   sentence at a time, after the last edit to them.
 - The pages each part takes are measured and compared with "Space" in
   `craft/layout.md`; the main claims have the most room.
-- `scripts/check_layout.py` reports nothing, and every page has been looked
-  at.
+- `scripts/check_layout.py` reports nothing, `scripts/check_tightness.py`
+  finds no loose column in the main text, and every page has been looked at.
 
 ## Acting on the findings
 

@@ -11,6 +11,16 @@ an unfinished paper. Open this file when the content is settled.
   tightening text. In a unit every reader sees, a layout fix never adds words
   for the sake of the line: change a sentence elsewhere, or say something
   more.
+- **Really full.** TeX makes every column end at the same height by stretching
+  the space between paragraphs, around headings and around floats, so a column
+  can look full while a line or more would still fit. Nobody sees this in the
+  PDF line by line, but the page looks airy beside a tight one.
+  `scripts/check_tightness.py main.tex --pages N` measures it. Under one line
+  no more text fits, and the column is full. At one line or more, look for the
+  cause just below it: a heading, a float or a paragraph's first or last line
+  that did not fit and moved on whole. Lengthen or shorten a paragraph above
+  by the lines reported, or move the float. Repeat from the first page on,
+  since each fix moves everything after it, and only once the text is settled.
 - **Floats.** Figure 1 is on the first page. Every float is on the page of its
   first mention or the next, beside the text that discusses it: check after
   any edit that changes the length of the pages before it.
@@ -34,7 +44,10 @@ an unfinished paper. Open this file when the content is settled.
 `scripts/check_layout.py paper.pdf [--end-marker HEADING] [--page-limit N]`
 reports short last lines (narrower than half the column) in body paragraphs,
 captions and the abstract, empty space at column bottoms on main-text pages,
-and whether the main text ends within the limit. Body size and one- or
+and whether the main text ends within the limit and how many lines are left.
+`scripts/check_tightness.py main.tex [--pages N]` builds a temporary copy of the
+paper (tectonic or latexmk) and reports how much each column was stretched.
+Body size and one- or
 two-column layout are detected. Run the scripts with
 `uv run scripts/NAME.py ...`; those that read the compiled PDF declare their one
 dependency inline. The check scripts print their findings and exit non-zero if

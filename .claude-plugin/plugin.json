@@ -1,7 +1,7 @@
 {
   "name": "paper-writing",
   "description": "Write, restructure or review a research paper to top-venue standard, with checks for layout, figures, citations and claims.",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": { "name": "R0k1e" },
   "license": "MIT"
 }

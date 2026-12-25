@@ -5,8 +5,11 @@ Reports:
   - entries that cannot be found anywhere (possible hallucinated
     references). An entry is looked up by DOI in Crossref, by arXiv
     identifier in arXiv, by ISBN in Open Library, and otherwise by title in
-    Crossref, Semantic Scholar and arXiv; failing those, its own URL must
-    answer and show its title;
+    Crossref, Semantic Scholar and arXiv, then DBLP; failing those, its own
+    URL must answer and show its title. Many real works have no DOI (ICLR,
+    older NeurIPS and ICML papers), so a title search counts as a match only
+    if the first author agrees too: another paper with a similar title is not
+    the record of this one;
   - entries found but disagreeing with the record: title, first author's
     surname or year (a year one off is accepted, as between a preprint and
     its venue), or an identifier that resolves to a different work;
@@ -24,7 +27,7 @@ it.
 Only titles, DOIs, arXiv identifiers, ISBNs and URLs from the .bib are sent,
 to api.crossref.org, export.arxiv.org (or the arxiv.org abstract page when
 the API refuses), api.semanticscholar.org,
-openlibrary.org and the entries' own URLs. A service that answers with a
+openlibrary.org, dblp.org, doi.org and the entries' own URLs. A service that answers with a
 bot check or a rate limit is reported as unavailable, not bypassed.
 
 Usage:
@@ -55,7 +58,7 @@ OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_HOST = "export.arxiv.org"
 ARXIV_BATCH_SIZE = 50
 REQUEST_TIMEOUT = 10
-DATABASE_HOSTS = {ARXIV_HOST, "api.crossref.org", "api.semanticscholar.org", "openlibrary.org"}
+DATABASE_HOSTS = {ARXIV_HOST, "api.crossref.org", "api.semanticscholar.org", "openlibrary.org", "dblp.org", "doi.org"}
 # Skip further network requests to a failing database for this run. Cached
 # answers remain usable, and arXiv only joins this set after its retries.
 FAILED_HOSTS = set()
@@ -317,6 +320,7 @@ def arxiv_lookup_batches(ids, cache):
     return results
 
 
+UNCONFIRMED = "unconfirmed"  # no database confirmed the entry, and at least one did not answer
 S2_FIELDS = "title,authors,year,venue,externalIds"
 
 
@@ -342,6 +346,30 @@ def s2_title(title, cache):
     q = urllib.parse.urlencode({"query": plain(title), "fields": S2_FIELDS, "limit": 5})
     return json_lookup("https://api.semanticscholar.org/graph/v1/paper/search?" + q, cache,
                        s2_title_records)
+
+
+def dblp_records(data):
+    hits = data["result"]["hits"]
+    records = []
+    for hit in hits.get("hit", []):
+        info = hit["info"]
+        authors = info.get("authors", {}).get("author", [])
+        first = authors[0] if isinstance(authors, list) and authors else authors
+        name = re.sub(r"\s+\d{4}$", "", first["text"]) if first else ""  # DBLP numbers people of one name
+        records.append({"title": html.unescape(info["title"]).rstrip("."), "surname": surname_of(html.unescape(name)),
+                        "year": int(info["year"]), "source": "DBLP"})
+    return records
+
+
+def dblp_title(title, cache):
+    q = urllib.parse.urlencode({"q": plain(title), "format": "json", "h": 10})
+    return json_lookup("https://dblp.org/search/publ/api?" + q, cache, dblp_records)
+
+
+def doi_registered(doi, cache):
+    """Whether any agency registered the DOI (arXiv, Zenodo and others are not in Crossref); None if unknown."""
+    status = fetch("https://doi.org/api/handles/" + urllib.parse.quote(doi), cache)["status"]
+    return {200: True, 404: False}.get(status)
 
 
 def openlibrary_record(data):
@@ -405,7 +433,11 @@ def check_entry(e, cache, arxiv_ids, unavailable):
         records = lookup("api.crossref.org", crossref_doi(doi, cache))
         id_results.append(records)
         if records == []:
-            problems.append(f"DOI {doi} not found in Crossref")
+            registered = lookup("doi.org", doi_registered(doi, cache))
+            if registered is False:
+                problems.append(f"DOI {doi} is not registered")
+            elif registered is None:
+                id_results.append(None)
     if aid:
         records = lookup(ARXIV_HOST, arxiv_ids[aid])
         id_results.append(records)
@@ -428,25 +460,40 @@ def check_entry(e, cache, arxiv_ids, unavailable):
             problems.append(f"{best['source']} identifier resolves to '{best['title']}'")
             return problems
     if not by_id or similar(best["title"], title) < 0.85:
+        def same_work(c):
+            return similar(c["title"], title) >= 0.85 and (
+                not surname or not c["surname"] or c["surname"] == surname)
+
+        def fit(c):
+            return (same_work(c), round(similar(c["title"], title), 2),
+                    -abs(year - c["year"]) if year and c["year"] else -99)
+
         arxiv = lookup(ARXIV_HOST, arxiv_query(cache, title=title))
         title_results = [
             lookup("api.crossref.org", crossref_title(title, cache)),
             lookup("api.semanticscholar.org", s2_title(title, cache)),
             list(arxiv.values()) if arxiv is not None else None,
         ]
+        if not any(same_work(c) for result in title_results if result for c in result):
+            title_results.append(lookup("dblp.org", dblp_title(title, cache)))
         candidates = [record for result in title_results if result for record in result]
-        best = max(candidates, key=lambda c: similar(c["title"], title), default=None)
-        if best is None or similar(best["title"], title) < 0.85:
-            if any(result is None for result in id_results + title_results):
-                return problems
+        best = max(candidates, key=fit, default=None)
+        if best is None or not same_work(best):
             if url:
                 status, named = check_url(url, title)
                 if status == -1 or (status == 200 and named):
                     return problems
-                problems.append(f"not in any database, and its URL ({status}) does not show the title")
+            if any(result is None for result in id_results + title_results):
+                unavailable.add(UNCONFIRMED)
                 return problems
-            problems.append("not found in any database" + (
-                f" (closest: {best['source']} '{best['title']}')" if best else ""))
+            if url:
+                problems.append(f"not in any database, and its URL ({status}) does not show the title")
+            elif best and similar(best["title"], title) >= 0.97:
+                problems.append(f"first author '{surname}', but the only works of this title found are by others "
+                                f"({best['source']}: '{best['surname']}', {best['year']})")
+            else:
+                problems.append("not found in any database" + (
+                    f" (closest: {best['source']} '{best['title']}')" if best else ""))
             return problems
 
     if similar(best["title"], title) < 0.97:
@@ -505,6 +552,7 @@ def main():
     ids = [aid for key in keys if (aid := arxiv_id(entries[key]))]
     skipped = 0
     unavailable_hosts = set()
+    unconfirmed = []
     if ids:
         print("Looking up arXiv identifiers in batches", file=sys.stderr, flush=True)
     try:
@@ -516,6 +564,9 @@ def main():
                 problems += 1
                 print(f"  {key}: {p}")
             skipped += bool(unavailable)
+            if UNCONFIRMED in unavailable:
+                unavailable.discard(UNCONFIRMED)
+                unconfirmed.append(key)
             if unavailable:
                 print(f"  note: {key}: lookups skipped at {', '.join(sorted(unavailable))}")
             unavailable_hosts.update(unavailable)
@@ -525,6 +576,8 @@ def main():
 
     for host in sorted(unavailable_hosts):
         print(f"  note: {host} had lookups skipped (rate limited / unavailable)")
+    if unconfirmed:
+        print(f"  not confirmed, run again later or check by hand: {', '.join(unconfirmed)}")
     print(f"{len(keys)} entries checked, {problems} problems")
     print(f"{skipped} entries had lookups skipped because a service was unavailable")
     sys.exit(1 if problems else 0)

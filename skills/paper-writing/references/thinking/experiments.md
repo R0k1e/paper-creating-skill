@@ -105,7 +105,8 @@ the scoring can be trusted. The rest goes to the appendix.
 1. the question, and why the last result raises it;
 2. the comparison, and what each answer would mean;
 3. the result, in the one to three numbers that carry it;
-4. what it means and where it comes from (mechanism, condition, trend);
+4. what it means and where it comes from (mechanism, condition, trend): see
+   "From a number to an insight";
 5. the strongest other explanation, and what rules it out;
 6. the answer, which leads to the next question.
 
@@ -126,3 +127,65 @@ The claim is then changed everywhere it is stated, from the story file down. A
 prediction that failed is not dropped in silence. A case where the method
 stops working is shown when one arises naturally and its cause is clear; it
 marks the boundary, and no experiment is built only to find one.
+
+## From a number to an insight
+
+A number says what happened in this experiment. An insight says something the
+reader can take to a case that was not tested. Reading the table aloud ("A
+reaches 71.2, B 68.4 and C 65.0") gives the reader nothing the table did not.
+
+**The test.** Cover the numbers in a results paragraph. If what remains still
+tells the reader something about the world, it is analysis; if nothing
+remains, it is a caption.
+
+**Four levels.** Each main result climbs all four; a side result may stop at
+the second.
+
+| Level | Answers | Example |
+| --- | --- | --- |
+| Number | what came out | Reranking raises accuracy from 61% to 70%. |
+| Pattern | where it holds and where not | Nearly all of the gain is on questions that need two documents; on one-document questions it is 1 point. |
+| Reason | why, and how we know | The second document is usually retrieved but ranked below the cut. Where it is already above the cut, reranking gains nothing. |
+| Consequence | what the reader now thinks or does differently | The retriever finds the evidence; the cut loses it. A larger cut buys most of the gain without a reranker. |
+
+**Finding it.** This is done on the data, before writing. Ask of each main
+result:
+- *Where does it live?* Split it by type of input, by difficulty, by step of
+  the process, by system. An average gain that comes from one group is a
+  finding about that group.
+- *When does it arise?* Follow one case through the process to the step at
+  which the right and the wrong ones part.
+- *What was paid for it?* Look for what got worse in exchange.
+- *What moves together, and what should but does not?* Two quantities that
+  everyone expects to agree and that do not are often the best finding of a
+  paper.
+- *What is the exception?* The one system, dataset or setting that breaks the
+  pattern usually points at the reason.
+- *What would the reader have guessed?* Write the guess down. Where the
+  result differs, say so; that sentence is the insight. Where it does not,
+  the result needs one line.
+- *What do the cases look like?* Read some twenty of them, right and wrong,
+  and name what they share before looking for a statistic of it.
+
+**Earning the reason.** An explanation that fits the number it was made for
+proves nothing: it was made to fit. Derive one more thing that must be true if
+it is right and would not be under the next best explanation, and look; the
+data at hand often suffice, by a split or a count, without a new run. If it
+holds, state the reason. If it cannot be checked, say "may" once and move on.
+If it fails, that too is worth a sentence.
+
+**Writing it down.**
+- Open with the finding, not the setup or the table: "Reranking helps only
+  where the evidence is spread over documents", then the number as its
+  support.
+- Put numbers in pairs that make the point. More than three in a sentence, or
+  a sentence per row of the table, means that the table is being read aloud.
+- Follow a number with what it means, and never with a second statement of
+  the number ("a substantial improvement").
+- End on what the reader now knows. It is also what raises the next
+  question.
+- One insight per subsection. A list of six observations of equal weight is a
+  sign that the main one has not been found.
+
+An insight stays within its evidence: it names the condition under which it
+was seen, and it does not grow on the way to the abstract.

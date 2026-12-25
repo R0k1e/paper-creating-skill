@@ -195,7 +195,8 @@ it works.
 ## Experiments
 
 How to get from a claim to the evidence for it, choose the setting and write
-the section is in `thinking/experiments.md`.
+the section, and how to get from the numbers to something worth telling, is
+in `thinking/experiments.md`.
 
 ## Related work
 

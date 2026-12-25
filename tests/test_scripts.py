@@ -1,5 +1,5 @@
-"""Offline tests for the skill's scripts. check_citations needs the network
-and is not tested here."""
+"""Offline tests for the skill's scripts. The searches of check_citations are
+replaced by canned answers, and check_tightness reads a canned TeX log."""
 
 import json
 import pathlib
@@ -109,3 +109,71 @@ def test_sections_are_measured(tmp_path):
     assert r.returncode == 0, r.stderr
     assert "Introduction" in r.stdout and "Results" in r.stdout
     assert "main text ends after 2.0 pages" in r.stdout
+
+
+def _check(monkeypatch, entry, crossref=(), arxiv=None, s2=None, dblp=None):
+    """check_entry with canned title searches; None stands for a service that does not answer."""
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import check_citations as cc
+    record = lambda t, a, y, src: {"title": t, "surname": a, "year": y, "source": src, "venue": ""}
+    build = lambda rows, src: None if rows is None else [record(*r, src) for r in rows]
+    monkeypatch.setattr(cc, "crossref_title", lambda *_: build(crossref, "Crossref"))
+    monkeypatch.setattr(cc, "s2_title", lambda *_: build(s2, "Semantic Scholar"))
+    monkeypatch.setattr(cc, "dblp_title", lambda *_: build(dblp, "DBLP"))
+    monkeypatch.setattr(cc, "arxiv_query", lambda *_, **__: None if arxiv is None else dict(enumerate(build(arxiv, "arXiv"))))
+    unavailable = set()
+    return cc.check_entry(entry, {}, {}, unavailable), cc.UNCONFIRMED in unavailable
+
+
+PER = {"title": "Prioritized Experience Replay", "author": "Schaul, Tom and Quan, John", "booktitle": "ICLR", "year": "2016"}
+SIMILAR = [("Actor Prioritized Experience Replay", "saglam", 2023)]
+
+
+def test_a_similar_title_by_others_is_not_the_record(monkeypatch):
+    assert _check(monkeypatch, PER, SIMILAR) == ([], True)  # the rest do not answer: unconfirmed, no problem
+    assert _check(monkeypatch, PER, SIMILAR, [("Prioritized Experience Replay", "schaul", 2015)], []) == ([], False)
+    assert _check(monkeypatch, PER, SIMILAR, [], [], [("Prioritized Experience Replay", "schaul", 2016)]) == ([], False)
+
+
+def test_the_right_author_wins_over_a_namesake(monkeypatch):
+    vae = {"title": "Auto-Encoding Variational Bayes", "author": "Kingma, Diederik P.", "year": "2014"}
+    rows = [("Auto-Encoding Variational Bayes", "chen", 2024)], [("Auto-Encoding Variational Bayes", "kingma", 2013)]
+    assert _check(monkeypatch, vae, *rows, []) == ([], False)
+
+
+def test_invented_and_misattributed_works_are_still_reported(monkeypatch):
+    problems, _ = _check(monkeypatch, PER, SIMILAR, [], [], [])
+    assert "not found in any database" in problems[0]
+    wrong = {**PER, "author": "Nobody, Ann"}
+    problems, _ = _check(monkeypatch, wrong, SIMILAR, [("Prioritized Experience Replay", "schaul", 2015)], [], [])
+    assert "by others" in problems[0] and "schaul" in problems[0]
+
+
+LOG = r"""COLUMN 200.0pt LINE 12.0pt HEIGHT 600.0pt
+Completed box being shipped out [1]
+\vbox(700.0+0.0)x450.0
+.\vbox(600.0+0.0)x200.0
+..\vbox(600.0+0.0)x200.0, glue set 3.0
+...\hbox(7.0+2.0)x200.0, glue set 0.1 []
+...\write1{a long line that TeX
+breaks here}
+...\glue(\parskip) 0.0 plus 1.0
+...\glue 12.0 plus 9.0 minus 2.0
+...\glue -12.0 plus -2.0 minus -2.0
+...\vbox(300.0+0.0)x200.0
+....\hbox(7.0+2.0)x200.0 []
+....\hbox(7.0+2.0)x200.0 []
+...\hbox(7.0+2.0)x200.0, glue set 0.1 []
+.\vbox(600.0+0.0)x200.0
+..\hbox(7.0+2.0)x200.0 []
+..\hbox(7.0+2.0)x200.0 []
+
+"""
+
+
+def test_tightness_adds_up_the_stretched_space(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import check_tightness as ct
+    found = list(ct.columns(LOG))
+    assert [(p, c, round(n, 2)) for p, c, n, _ in found] == [(1, 1, 2.0), (1, 2, 0)]
+    assert round(found[0][3]["parskip"], 2) == 0.25

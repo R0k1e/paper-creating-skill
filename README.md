@@ -25,7 +25,7 @@ skills/paper-writing/
 ├── references/               read when needed
 │   ├── thinking/             what to say, and why a reader would care
 │   │   ├── telling.md        the hook, building it up, making it easy to retell
-│   │   ├── experiments.md    from a claim to the comparison, the setting and the write-up
+│   │   ├── experiments.md    from a claim to the comparison, the setting, the write-up and the insight
 │   │   └── figures.md        which figures, what each says; Figures 1 and 2
 │   ├── craft/                how it looks and sounds
 │   │   ├── sections.md       title, abstract, introduction ... appendix
@@ -36,6 +36,7 @@ skills/paper-writing/
 │   └── review.md             cold reads, review against the skill, checks
 └── scripts/
     ├── check_layout.py       short last lines, empty column bottoms, page limit (PDF)
+    ├── check_tightness.py    columns that look full but were stretched (LaTeX source)
     ├── check_figures.py      low-resolution rasters, unembedded or Type 3 fonts (PDF)
     ├── check_citations.py    references that cannot be found or disagree with their record
     ├── check_claims.py       ledger of citing sentences checked against the cited work
@@ -80,8 +81,9 @@ one piece and say what they understood; then a fresh agent reviews the whole
 paper against the skill, from the top layer down.
 
 `check_citations.py` sends only titles, DOIs, arXiv identifiers, ISBNs and
-URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, Open Library
-and the entries' own URLs.
+URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, DBLP, Open
+Library, doi.org and the entries' own URLs. `check_tightness.py` needs tectonic
+or latexmk, and builds a temporary copy of the paper.
 
 ## Sources
 

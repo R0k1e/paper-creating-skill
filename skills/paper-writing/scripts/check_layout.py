@@ -10,8 +10,12 @@ Reports, page by page:
     of its column (default: half);
   - column gaps: a column whose content stops more than a few lines above
     the bottom of the text block, on pages before the end of the main text;
-  - where the main text ends, if an end marker (a heading such as
-    "Limitations" or "References") and a page limit are given.
+  - where the main text ends, and about how many lines are left before the
+    page limit, if an end marker (a heading such as "Limitations" or
+    "References") and a page limit are given.
+
+A column that only looks full because its spaces were stretched is found by
+check_tightness.py, from the LaTeX source.
 
 Works on one- and two-column layouts. The body font size is taken as the
 most common size in the document; body text is assumed justified, so a
@@ -164,6 +168,18 @@ def main():
     block_bottom = bottoms[int(len(bottoms) * 0.9)] if bottoms else 0
     footer = block_bottom + 2 * size
     line_height = 1.2 * size
+
+    if args.end_marker and args.page_limit and end_page < args.page_limit:
+        page = doc[end_page]
+        lines = page_lines(page, size)
+        hits = [r for r in page.search_for(args.end_marker) if r.height > size]
+        if hits and lines:
+            two = len(columns(page, lines)) == 2
+            full = (block_bottom - min(l[0] for l in lines)) / line_height
+            room = (block_bottom - hits[0].y0) / line_height
+            room += full * (two and hits[0].x0 < page.rect.width / 2 - 5)
+            room += full * (1 + two) * (args.page_limit - end_page - 1)
+            print(f"about {max(0, int(room))} lines left before the page limit")
 
     for number, page in enumerate(doc):
         lines = page_lines(page, size)
