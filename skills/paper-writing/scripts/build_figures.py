@@ -1,11 +1,11 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pymupdf"]
+# dependencies = ["pymupdf", "pillow"]
 # ///
 """Build the TikZ figures of a folder, check them, and show the whole set on one sheet.
 
-    uv run build_figures.py figs/src --sheet /tmp/set.png
+    uv run build_figures.py figs/src --sheet /tmp/set.png --squint /tmp/blurred.png
 
 Every .tex file with a \\documentclass is compiled with tectonic (or xelatex)
 in a temporary folder, and its PDF is written to the folder above (or --out).
@@ -29,6 +29,7 @@ import sys
 import tempfile
 
 import pymupdf
+from PIL import Image, ImageFilter
 
 MATH = re.compile(r"math|symbol|^cm(mi|sy|ex|r)|^(lm|msam|msbm|stix)", re.IGNORECASE)
 
@@ -78,6 +79,7 @@ def main():
     ap.add_argument("folder", type=pathlib.Path, help="folder with the .tex sources")
     ap.add_argument("--out", type=pathlib.Path, help="where the PDFs go (default: the folder above)")
     ap.add_argument("--sheet", help="PNG with the whole set at one scale")
+    ap.add_argument("--squint", help="PNG of the same sheet, blurred until no word can be read")
     args = ap.parse_args()
     folder = args.folder.resolve()
     out = (args.out or folder.parent).resolve()
@@ -97,7 +99,7 @@ def main():
         print(f"  {pdf.name}: {rect.width / 72 * 2.54:.1f} x {rect.height / 72 * 2.54:.1f} cm")
     if len(fonts) > 1:
         problems.append("several typefaces: " + "; ".join(f"{n} ({', '.join(files)})" for n, files in fonts.items()))
-    if args.sheet and sizes:
+    if (args.sheet or args.squint) and sizes:
         x = y = 12
         row, places, width = 0, [], max(500, *(r.width + 24 for r in sizes.values()))
         for pdf, rect in sizes.items():
@@ -109,8 +111,14 @@ def main():
         for pdf, x, y, rect in places:
             page.insert_text((x, y - 4), pdf.stem, fontsize=7, color=(.5, .5, .5))
             page.show_pdf_page(pymupdf.Rect(x, y, x + rect.width, y + rect.height), pymupdf.open(pdf))
-        page.get_pixmap(dpi=170).save(args.sheet)
-        print(f"the set is drawn in {args.sheet}")
+        if args.sheet:
+            page.get_pixmap(dpi=170).save(args.sheet)
+            print(f"the set is drawn in {args.sheet}")
+        if args.squint:
+            sheet = page.get_pixmap(dpi=170)
+            image = Image.frombytes("RGB", (sheet.width, sheet.height), sheet.samples)
+            image.filter(ImageFilter.GaussianBlur(9)).save(args.squint)  # about 4 pt: words go, shapes stay
+            print(f"blurred in {args.squint}: is the main line of each figure still there?")
     for p in problems:
         print(f"  problem: {p}")
     print(f"{len(problems)} problems")

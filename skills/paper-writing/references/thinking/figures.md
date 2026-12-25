@@ -4,6 +4,26 @@ A figure earns its place by showing a relation or leaving an impression that
 prose cannot (`SKILL.md`, section 5). The first figures alone should convey
 the idea.
 
+## What a figure is for
+
+A figure does three things at once that prose cannot: it holds much, it is
+understood at sight, and it asks for little reading. Each has its own failure:
+- **Much is held**, because it shows the thing itself: its amount, position,
+  order, change. A box with a name in it holds only the name.
+- **Understood at sight**, because the point is a shape: something grows, piles
+  up, breaks off, crosses over, goes missing. A point that is seen only after
+  reading the labels is still prose.
+- **Little to read**, because the words are few. Text laid out in coloured boxes
+  is a table with decoration: dense, and as tiring as the paragraph.
+
+So the first question is not which boxes to draw but **what the subject looks
+like and what happens to it**. Draw that: a document as a page with its lines, a
+queue as a queue, a search as the paths it tries, memory as what is kept and what
+is dropped. Turn the verb of the claim into the picture ("stays", "drops out",
+"splits"). Where the real data can be the drawing, let it be: the actual lines,
+lengths and positions, scaled down, look convincing because they are true. Only
+what has no look of its own is left to a box.
+
 ## Building one
 
 Decide in this order, and stop at the first step that fails.
@@ -35,9 +55,13 @@ Decide in this order, and stop at the first step that fails.
      abstract boxes, or of one quotation, is usually too thin; aim for enough
      that a reader finds more on a second look, while the point is seen on the
      first.
+   - *Picture.* Name the thing that is drawn and what the eye sees happen to it.
+     If the answer is "boxes" or "rows of text", look again; a grid of items is
+     right only when the claim is which item goes with which case.
    - *Layout.* Say what a row, a column, a shaded region and a mark each stand
-     for. Things to be compared are aligned on one line. A grid with real items
-     in it often says more, in less space, than boxes with arrows.
+     for. Things to be compared are aligned on one line.
+   - *Words.* Cut every word the picture already says. What remains are names on
+     things and at most a few short quotations.
    - *Reading order.* Say what is seen first, second and third.
    - *Links.* Reuse the items, icons and colours of the earlier figures, so that
      each figure starts from what the last one taught.
@@ -47,6 +71,11 @@ Decide in this order, and stop at the first step that fails.
    failed a step above: when one looks wrong, return to steps 1 to 5
    before adjusting any of them. Changing fonts and colours on a figure whose
    arrangement is wrong is wasted work.
+
+**The squint test**, before anyone else sees it: blur the figure until no word can
+be read (`scripts/build_figures.py --squint`). The main line must survive: from
+where to where, what grows, what stands out. If only patches of colour are left,
+the figure has no hierarchy or its point is in the words; go back to step 5.
 
 **The test** is a reader who has not seen the paper. Shown the figure without
 its caption, they say its point, and it is the sentence of step 1. If it is

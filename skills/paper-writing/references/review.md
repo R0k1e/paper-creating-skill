@@ -146,6 +146,8 @@ rule itself is in the files named.
 **Medium** (`SKILL.md` 5, `thinking/figures.md`, `craft/drawing.md`)
 - For each figure and table, write its claim, its relation and what is lost
   without it. The cold reader stated the claim, and only that one.
+- Blurred until no word can be read, each still shows its main line. The subject
+  is drawn as itself, not as text in boxes, and every colour has a stated reason.
 - The figures and tables, read in order without the text, tell the story. The
   set covers the central claims, with no two answering the same question, and
   names, order and colours fixed in Figure 2 hold in all that follow.

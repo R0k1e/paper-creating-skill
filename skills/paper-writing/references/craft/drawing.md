@@ -37,6 +37,7 @@ words, everything aligned, and one thing that stands out.
   against green carry a difference; back colour up with position, shape, line
   style or a label. The Okabe-Ito set is a safe start: blue `#0072B2`,
   vermilion `#D55E00`, green `#009E73`, orange `#E69F00`.
+- For every colour, be able to say what it means; one with no answer goes.
 - In diagrams, fill large areas with a pale tint and use the full colour for
   outlines and marks. Text stays black or dark grey on any fill.
 - No gradients, shadows, 3D or decorative backgrounds.
@@ -45,6 +46,9 @@ words, everything aligned, and one thing that stands out.
 - Align everything to a grid, with equal gaps and equal sizes for things of
   the same kind. Leave white space; do not frame what spacing already groups.
 - What is new is in colour, what is reused in grey.
+- Whatever can be drawn as itself is not a box. Draw the operation of an equation
+  (selects, merges, drops), not only its name; typeset formulas, and show no raw
+  code or variable names.
 - Boxes carry the names and symbols of the text and nothing the text does not
   define.
 - Arrows have one style and one meaning, run straight, and do not cross.
@@ -107,7 +111,7 @@ output looks like the tool that made it, and is never the final one.
    says what the example said, and papers that share one all look alike.
 4. `uv run scripts/build_figures.py figs/src --sheet set.png` builds all, checks
    text size, cut-off text, typefaces and rasters, and draws the whole set at printed scale.
-   Look at the sheet after each change.
+   Look at the sheet after each change, and at the blurred one from `--squint`.
 
 Text stays text and shapes stay vector throughout, so a changed word is a change
 in one line. Do not trace or redraw a generated image. A figure begun in slides
