@@ -92,3 +92,20 @@ def test_figures_flags_low_resolution(pdf_with_raster):
 def test_layout_runs_on_a_pdf(pdf_with_raster):
     r = run("check_layout.py", pdf_with_raster)
     assert r.returncode in (0, 1), r.stderr
+
+
+# measure_sections
+
+def test_sections_are_measured(tmp_path):
+    path = tmp_path / "paper.pdf"
+    doc = pymupdf.open()
+    for number, title in ((1, "Introduction"), (2, "Results")):
+        page = doc.new_page()
+        page.insert_text((72, 80), f"{number} {title}", fontsize=12, fontname="hebo")
+        page.insert_text((72, 110), "Body text.", fontsize=10)
+    doc.new_page().insert_text((72, 80), "References", fontsize=12, fontname="hebo")
+    doc.save(path)
+    r = run("measure_sections.py", path)
+    assert r.returncode == 0, r.stderr
+    assert "Introduction" in r.stdout and "Results" in r.stdout
+    assert "main text ends after 2.0 pages" in r.stdout

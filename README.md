@@ -5,27 +5,38 @@ technical reports to top-venue standard. It gives an agent one model of what a
 paper is, rules that follow from it, a review procedure, and scripts that
 check what can be checked mechanically.
 
-**The model.** A paper is the argument for one idea, told at four resolutions:
-one sentence, then title, abstract and Figure 1, then the introduction, then
-the body. Each layer tells the whole story and is unfolded from the layer
-above it, never assembled from the one below. Every group of items in the
-paper (gaps, design parts, findings, related work, figures) is organized by a
-model that explains it, not listed in the order it was found.
+**The model.** A paper is worked out in five steps, each settled before the
+next: the reader, the one idea, the story, the medium (prose, figure or table)
+and the expression. The story is told at four resolutions: one sentence, then
+title, abstract and Figure 1, then the introduction, then the body. Each layer
+tells the whole story and is unfolded from the layer above it. Work goes down
+the steps, and a fault found in the prose is first looked for in the steps
+above it.
 
-The skill covers argument, structure, coherence, tone, numbers, citations,
-figures and typesetting. It does not search the literature.
+The skill covers argument, structure, experiment design, titles, coherence,
+tone, numbers, citations, figures and typesetting. It does not search the
+literature.
 
 ## Contents
 
 ```
 skills/paper-writing/
-├── SKILL.md                  the model, rules, review procedure and checklist
+├── SKILL.md                  the model, what each part is for, how to work
+├── references/               read when needed
+│   ├── parts.md              title, abstract, introduction ... appendix; space and care per part
+│   ├── experiments.md        from a claim to the comparison, the setting and the write-up
+│   ├── figures.md            whether, what and how to draw; Figures 1 and 2; tables; captions
+│   ├── prose.md              paragraphs, sentences, terms, tone
+│   ├── evidence.md           strength of claims, numbers, references
+│   ├── layout.md             pages, floats, template
+│   └── review.md             cold reads, review against the skill, checks
 └── scripts/
     ├── check_layout.py       short last lines, empty column bottoms, page limit (PDF)
     ├── check_figures.py      low-resolution rasters, unembedded or Type 3 fonts (PDF)
     ├── check_citations.py    references that cannot be found or disagree with their record
     ├── check_claims.py       ledger of citing sentences checked against the cited work
-    └── check_layers.py       symbols, equations and numbers where the top layers exclude them
+    ├── check_layers.py       symbols, equations and numbers where the top layers exclude them
+    └── measure_sections.py   pages taken by each part, for one paper or a set (PDF)
 ```
 
 ## Install
@@ -46,7 +57,7 @@ ln -s "$PWD/paper-writing-skill/skills/paper-writing" ~/.claude/skills/paper-wri
 ln -s "$PWD/paper-writing-skill/skills/paper-writing" ~/.codex/skills/paper-writing    # Codex
 ```
 
-The scripts run with [uv](https://docs.astral.sh/uv/); the two that read
+The scripts run with [uv](https://docs.astral.sh/uv/); the three that read
 PDFs declare PyMuPDF inline, so `uv run scripts/check_layout.py paper.pdf`
 needs no setup. The others use only the standard library.
 
@@ -60,8 +71,9 @@ Ask the agent for the work; the skill loads when the task is about a paper.
 > Review the paper in `paper/` (sources and `main.pdf`) against the
 > paper-writing skill.
 
-For a review, the skill asks for a fresh agent that has not seen the writing
-conversation, with a fixed brief, reading the layers from the top down.
+A review has two passes. Fresh agents that know nothing of the paper each read
+one piece and say what they understood; then a fresh agent reviews the whole
+paper against the skill, from the top layer down.
 
 `check_citations.py` sends only titles, DOIs, arXiv identifiers, ISBNs and
 URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, Open Library

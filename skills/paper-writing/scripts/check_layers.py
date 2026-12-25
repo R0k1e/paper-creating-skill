@@ -5,7 +5,7 @@ usage: check_layers.py ABSTRACT.tex INTRODUCTION.tex [--max-words 200]
 
 Prints one line per problem and exits non-zero if any is found. It checks
 form only: whether a layer sits at the right level of abstraction is judged
-by the layered reading in the skill's Review section.
+by the layered reading in references/review.md.
 """
 import argparse
 import pathlib
