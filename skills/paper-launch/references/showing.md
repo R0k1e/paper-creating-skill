@@ -85,7 +85,8 @@ imitated voice of a real person is not used without that person's consent.
 mark for each case, by a script. Look at the data before writing the line over it: what
 one expects to see happening may not be there. Numbers follow the paper's own rule of
 counting. A number does not roll from one value to the next: stopped half-way it reads as a
-result. Cases that the remedy leaves wrong stay in the picture, and a cost that the
+result. A result that sounds low is reached in steps: first what changed, then the
+stricter count and what makes it strict. Cases that the remedy leaves wrong stay in the picture, and a cost that the
 clip leaves out is told to the author and stands in the README.
 
 **7. The author chooses.** Two or three ideas that differ in what is seen moving, as rough
