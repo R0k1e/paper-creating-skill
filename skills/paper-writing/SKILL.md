@@ -75,6 +75,34 @@ joins them.
 
 ## 4. Story
 
+A story has three layers of its own. The **tension** makes the reader want to
+go on, the **chain** makes them agree, and the **five stops** decide how much
+of both they get and when. They are settled in this order.
+
+**The tension.** Two things that should go together and do not: what the reader
+expects and what is found, what a system can do and what it does, what is
+gained and what it costs. State the reasonable expectation first, then what
+breaks it; the idea arrives as what resolves it, and the results come in its
+terms. It opens the introduction's problem, is what Figure 1 shows and what the
+conclusion settles. It has to be true of the results as a whole. A paper whose
+hook is of another kind (a question, a new ability) uses that in its place:
+`references/thinking/telling.md`.
+
+**The chain.** The story is an argument of five or six links, one clause each.
+It is found backward and written forward:
+1. Start from the answer the reader should leave with, and ask what they must
+   already accept to believe it. Ask the same of that, and go on until you
+   reach something they accept on arrival.
+2. Reverse the list. That is the order of the paper.
+3. Join neighbouring links with one word. "So" and "but" carry an argument;
+   "also" marks a list. Where only "also" fits, a link is missing, two links
+   are one, or the item belongs under another link.
+4. Take out each link in turn. If the ones after it still hold, it is not part
+   of the chain and moves to where it supports one.
+5. Write beside each link what will carry it: prose, a figure or a table
+   ("Medium"). A paper is read twice, once by its displays and once by its
+   prose, and both readings follow this list.
+
 **Five stops.** Attention is won before it is spent, and far fewer readers
 reach each next stop. Each of the first four therefore tells the whole story at
 its own size, stands without the ones after it, and earns the next. Two kinds
@@ -96,21 +124,6 @@ the size in the main table, the reason in the introduction, the proof in the
 body. The same sentence again is repetition; the same point carried further is
 emphasis. The appendix does not retell the story: it is the base the rest
 stands on.
-
-**The chain.** The story is an argument of five or six links, one clause each.
-It is found backward and written forward:
-1. Start from the answer the reader should leave with, and ask what they must
-   already accept to believe it. Ask the same of that, and go on until you
-   reach something they accept on arrival.
-2. Reverse the list. That is the order of the paper.
-3. Join neighbouring links with one word. "So" and "but" carry an argument;
-   "also" marks a list. Where only "also" fits, a link is missing, two links
-   are one, or the item belongs under another link.
-4. Take out each link in turn. If the ones after it still hold, it is not part
-   of the chain and moves to where it supports one.
-5. Write beside each link what will carry it: prose, a figure or a table
-   ("Medium"). A paper is read twice, once by its displays and once by its
-   prose, and both readings follow this list.
 
 **The story table.** Every part answers every question at its own size. The
 story runs broad, narrow, broad: the scope is opened as wide as the audience

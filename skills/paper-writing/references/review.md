@@ -153,6 +153,9 @@ not repeated here; each line says what to do to test them, and what to report.
   evidence, and every definition an example before it?
 
 **Telling** (`thinking/telling.md`)
+- Write the tension as "one would expect ..., but ...". Point to where the
+  introduction raises it, Figure 1 shows it, a result bears it out and the
+  conclusion settles it. Report each place where it is missing.
 - Name the hook, the handle and the one number. Did the cold readers of title,
   glance and abstract repeat them? Which search words listed under `search`
   belong in the title or abstract?
