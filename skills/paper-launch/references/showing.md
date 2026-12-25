@@ -32,29 +32,45 @@ is what links show when they are shared.
 
 ## Clip
 
-10 to 20 seconds, understood without sound, three or four scenes:
+10 to 30 seconds, understood without sound.
 
-| Scene | Shows |
+**Why a moving picture.** It is made only if something in the paper happens in time or
+over many cases: a thing grows, stays, spreads, breaks, moves from one to another.
+Slides with sentences that fade in are the usual failure: the viewer reads, and would
+have read faster on a page. Find the verb of the paper ("stays", "forgets", "drifts")
+and let it be seen happening. What a video can do and a figure cannot:
+
+| Means | Shows |
 | --- | --- |
-| 1. The situation | something the viewer knows, moving within the first second |
-| 2. What goes wrong | the one change to look at, in the one strong colour |
-| 3. The turn | what makes it surprising |
-| 4. What helps, or what it means | the same picture again with the change; the name and where to find it |
+| time-lapse | how it came about, step by step, in seconds |
+| the camera pulling out | that the one case is one of hundreds |
+| everything moves but one thing, or the reverse | what is stuck, what is lost |
+| winding back | the end first, then how it got there |
+| all cases changing at once | what an intervention does, and what it leaves |
 
-- One case from start to end, in the same place on the screen, so that the eye sees
-  what changed. Only one thing moves at a time.
-- One line of text a scene, at most ten words, large enough for a phone (a twentieth of
-  the height), on screen for a second and then a quarter of a second for each word.
-- The first frame already makes sense, since it is what a stopped video shows; the
-  last one stays for two seconds.
-- Shorten a real case and say so in the paper's words; do not invent one, and do not
-  show an effect stronger than it is. Where the paper's remedy often fails, the clip
-  says "helps", not "solves".
+**Real material moves best.** Play the recorded steps of a real run and the real results,
+one mark for each case, drawn from the data by a script, not an illustration of them.
+It is particular to this paper, and nobody can doubt it. Look at the data before
+writing the line over it: what one expects to see happening may not be there.
 
-**The author chooses the idea.** Before finishing one, make two or three that differ
-in how the story is told (one case followed through; a claim in large type, then its
-proof; two endings side by side), each as a sheet of still moments. Show the sheets
-together with a line on each and a recommendation, and finish the one chosen.
+**Attention.** The first second shows the strangest true thing, large, not a title or a
+calm beginning. Something changes every one or two seconds, one thing at a time, and
+the eye is led by size, colour and movement. A wall of detail is welcome as a picture
+when only one thing in it has to be seen.
+
+**Words** are captions: up to eight, over a picture that already says it, away from what is
+to be seen, for a second and then a quarter of a second for each word. The last picture
+is the name and where to find it, for two seconds.
+
+It passes when
+- with the captions hidden, a viewer still sees that something goes wrong and what changes;
+- a fresh reader, given eight stills and nothing else, tells the finding and not only the topic;
+- every number is the paper's, counted by the paper's own rule, and the effect looks no
+  stronger than it is: cases that the remedy leaves wrong stay in the picture.
+
+**The author chooses the idea.** Two or three ideas that differ in what is seen moving, not
+in wording or order, each as a rough moving version or a sheet of moments, with a
+recommendation. Finish the one chosen.
 
 **What belongs to this paper.** Pace, sound and manner come from the subject and the
 author's taste, not from this page or an earlier clip. Sound is added only when the

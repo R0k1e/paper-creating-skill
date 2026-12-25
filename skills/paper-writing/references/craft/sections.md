@@ -29,7 +29,18 @@ central idea to someone who knows nothing of the paper.
 1. **Choose what it says.** Take the one sentence and ask which part of it a
    reader would repeat to a colleague. The explanation, the method and the
    exceptions stay for the abstract unless one of them is the contribution.
-2. **Choose the form.** Look at how recent papers of the same kind in the venue
+2. **Look at the neighbours.** The title will stand in a list beside them. Take the
+   titles of the closest papers in the research record, and search arXiv and the
+   venue for each word you mean to use and for the problem in plain words. Note
+   - *the field's words* for the subject, the object and the problem. One or two of
+     them stand in the title, so that who knows the neighbours finds this one;
+   - *the forms in use*, and which are worn: a pattern that a dozen recent titles
+     share no longer sets anything apart;
+   - *what a word means here*. A plain word may be another topic's term, and
+     then a search for it returns that topic: the words beside it must make
+     clear which is meant;
+   - *what no neighbour says*. That is the paper's own part of the title.
+3. **Choose the form.** Look at how recent papers of the same kind in the venue
    are titled, and depart from that only for a reason.
    - *What was done* ("Measuring the gap between X and Y in Z", "NAME:
      evaluating X in Y") is the common form and the safe one: it carries the
@@ -40,10 +51,15 @@ central idea to someone who knows nothing of the paper.
    - *The topic alone* ("X in Y") fits when X is itself the news.
    - A *name* in front says that the paper is about the artifact. Leave it out
      when the paper is about a phenomenon.
-3. **Write several**, each stressing a different part (the finding, the cause,
+4. **Write several**, each stressing a different part (the finding, the cause,
    the consequence, the question), and compare them on the tests below. Do not
    polish the first one.
-4. **Cut.** The main point comes first and no word is there for form ("a study
+5. **Test them in the list.** Put each candidate, shuffled, among fifteen neighbours, and
+   ask fresh readers who only have the problem which three they would open; vary
+   the wording of the problem, and ask at least eight times a candidate, since
+   a few answers mislead. Ask others what they expect from the title alone. If
+   the candidates do equally well, keep the one that is easier to retell.
+6. **Cut.** The main point comes first and no word is there for form ("a study
    of", "towards", "on the"). Eight to twelve words is usual.
 
 It passes when:

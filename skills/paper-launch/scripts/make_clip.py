@@ -109,7 +109,7 @@ def main():
                 pathlib.Path(folder, "sound.raw").write_bytes(base64.b64decode(sound))
                 audio = ["-f", "f32le", "-ar", "48000", "-ac", "2", "-i", f"{folder}/sound.raw", "-c:a", "aac", "-b:a", "160k"]
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(args.fps), "-i", f"{folder}/%05d.jpg", *audio,
-                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", str(args.out)], check=True)
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-movflags", "+faststart", str(args.out)], check=True)
         print(f"{args.out}: {length:g} s, {count} frames, {args.out.stat().st_size / 2**20:.1f} MB{', with sound' if sound else ''}")
     return 0
 
