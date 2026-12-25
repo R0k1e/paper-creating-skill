@@ -1,9 +1,42 @@
-# paper-writing
+# paper-creating
 
-An Agent Skill for writing, restructuring and reviewing research papers and
-technical reports to top-venue standard. It gives an agent one model of what a
-paper is, rules that follow from it, a review procedure, and scripts that
-check what can be checked mechanically.
+Two Agent Skills that take a paper from question to submission.
+
+| Skill | Use it | Ends when |
+| --- | --- | --- |
+| **paper-research** | from the first idea on: is it worth asking, what to test, which baselines, what did the data say | the claims stand against their strongest doubt, and the author has agreed to a one-page brief |
+| **paper-writing** | from the brief on: story, figures, text, review | strangers who read each part can retell it, and no finding is open |
+
+They are two because they want opposite things. Research keeps everything that was
+tried and several claims at once; a paper keeps one story and drops its history.
+One page connects them, `research/brief.md`, and a gap found in writing goes back.
+Each skill also works alone.
+
+Both work the same way: what has to be there is written down beforehand, fresh
+agents that do not know the answer look at the result, and a script compares and
+decides. The agent repairs what is found and runs it again; the author is asked
+only about the idea, the claims and the money.
+
+## paper-research
+
+```
+skills/paper-research/
+├── SKILL.md              the material, the loop, who decides, the checks, handing over
+├── references/
+│   ├── designing.md      from a claim and its doubt to the comparison and the setting
+│   ├── analysing.md      from numbers to a finding; results that do not fit
+│   └── records.md        the five files, with an example of each
+└── scripts/
+    ├── check_research.py what is missing; do the numbers still come out; may writing start
+    ├── blind_read.py     fresh agents see the evidence but not the claim, and say what it shows
+    └── records.py        reads the files (used by the other two)
+```
+
+`check_research.py --numbers` runs the commands written in `claims.md`, so use it
+on your own record. `blind_read.py` sends the evidence files of a claim to the
+model that reads them.
+
+## paper-writing
 
 **The model.** A paper is worked out in five steps, each settled before the
 next: the reader, the one idea, the story, the medium (what carries each link:
@@ -14,11 +47,8 @@ agent that reads text from the front. Work goes down
 the steps, and a fault found in the prose is first looked for in the steps
 above it.
 
-The skill covers argument, structure, experiment design, titles, coherence,
-tone, numbers, citations, figures and typesetting. It does not search the
-literature.
-
-## Contents
+The skill covers argument, structure, presenting results, titles, coherence,
+tone, numbers, citations, figures and typesetting.
 
 ```
 skills/paper-writing/
@@ -26,7 +56,7 @@ skills/paper-writing/
 ├── references/               read when needed
 │   ├── thinking/             what to say, and why a reader would care
 │   │   ├── telling.md        the hook and the name, being retold, found by words, read by agents
-│   │   ├── experiments.md    from a claim to the comparison, the setting, the write-up and the insight
+│   │   ├── results.md        the evidence table, writing up a result, from number to insight
 │   │   └── figures.md        planning the set, building one, the kinds; Figure 1, Figure 2, the main table
 │   ├── craft/                how it looks and sounds
 │   │   ├── sections.md       every part, in the order readers reach it, title to appendix
@@ -56,16 +86,17 @@ skills/paper-writing/
 
 ```
 /plugin marketplace add R0k1e/paper-writing-skill
-/plugin install paper-writing@paper-writing
+/plugin install paper-creating@paper-creating
 ```
 
-**Any agent tool that reads Agent Skills:** copy or link the skill folder into
+**Any agent tool that reads Agent Skills:** copy or link both skill folders into
 its skills directory, for example:
 
 ```sh
 git clone https://github.com/R0k1e/paper-writing-skill
-ln -s "$PWD/paper-writing-skill/skills/paper-writing" ~/.claude/skills/paper-writing   # Claude Code
-ln -s "$PWD/paper-writing-skill/skills/paper-writing" ~/.codex/skills/paper-writing    # Codex
+for s in paper-research paper-writing; do
+  ln -s "$PWD/paper-writing-skill/skills/$s" ~/.claude/skills/$s   # Claude Code; ~/.codex/skills for Codex
+done
 ```
 
 The scripts run with [uv](https://docs.astral.sh/uv/); those that
@@ -75,6 +106,8 @@ needs no setup. The others use only the standard library.
 ## Use
 
 Ask the agent for the work; the skill loads when the task is about a paper.
+
+> Set up the research record for this project and tell me what is missing.
 
 > Write the story file for this paper, then rewrite the abstract and the
 > introduction from it.

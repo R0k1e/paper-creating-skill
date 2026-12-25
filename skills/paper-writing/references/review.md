@@ -159,7 +159,7 @@ not repeated here; each line says what to do to test them, and what to report.
 - Set each word of praise beside its evidence. Would a reader who goes on to
   the results feel let down?
 
-**Solidity of the evidence** (`thinking/experiments.md`)
+**Solidity of the evidence** (`thinking/results.md`)
 - What does the reader learn that they did not know? Point to the result, and
   to the expectation it departs from.
 - Cover the numbers in each results paragraph; report each one that then says
@@ -171,7 +171,7 @@ not repeated here; each line says what to do to test them, and what to report.
 - Rebuild the evidence table from the paper alone, one row per claim. Report
   each claim with no comparison, each whose strongest doubt is unanswered, each
   that no result could contradict, and each experiment that serves no claim.
-- Go through "Setting" and "Writing it" there: the strongest baselines, a fair
+- Go through "The evidence table" and "Writing it" there: the strongest baselines, a fair
   protocol, standard metrics, an ablation for each key design, tuning, cost,
   denominators, intervals, unequal counts. Is the benefit larger than the
   complexity the method adds? Could a knowledgeable reader reproduce the work?

@@ -11,6 +11,8 @@ review.json holds, besides what cold_read.py uses:
                ["check_figures.py", "{pdf}"],
                ["check_citations.py", "refs.bib", "--tex", "main.tex"]]
         paths are relative to review.json
+    "brief": "../research/brief.md"     optional: the page the author agreed to. The script
+        checks that the author decided it and that no `never say` phrase is in the PDF
 findings.json, beside it, holds what a reviewer or the writer found:
     [{"where": "Section 4.1", "fault": "the words at fault, copied from the paper",
       "problem": "what is wrong", "status": "open"}]
@@ -56,6 +58,15 @@ def findings(path, pdf):
     return out
 
 
+def brief(path, pdf):
+    """What stands against the page agreed with the author."""
+    if not path.exists():
+        return [f"{path.name} is missing"]
+    text, page = path.read_text(encoding="utf-8"), flat("\n".join(p.get_text() for p in pymupdf.open(pdf)))
+    out = [] if re.search(r"(?m)^- decided: *author", text) else ["the author has not decided the sentence of the paper"]
+    return out + [f"must not be in the paper: {x}" for x in re.findall(r"(?m)^- never say: *(.+)$", text) if flat(x) in page]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config", type=pathlib.Path)
@@ -78,8 +89,10 @@ def main():
                 lines = (done.stdout + done.stderr).strip().splitlines()
                 print(*(f"     {x}" for x in lines[-12:]), sep="\n")
     left = findings(path.with_name("findings.json"), folder / config["pdf"])
+    if config.get("brief"):
+        left += brief(folder / config["brief"], folder / config["pdf"])
     failed += bool(left)
-    print(f"{'FAIL' if left else 'ok  '} findings", *(f"     {x}" for x in left), sep="\n")
+    print(f"{'FAIL' if left else 'ok  '} findings and brief", *(f"     {x}" for x in left), sep="\n")
     print("not finished" if failed else "finished")
     return 1 if failed else 0
 

@@ -348,4 +348,10 @@ def test_check_all_does_not_take_the_writers_word(tmp_path):
     assert code == 1 and "the words are still there" in out
     (tmp_path / "findings.json").write_text(json.dumps([{**entry, "fault": "gone words"}]))
     code, out = _run("check_all.py", config)
-    assert "ok   findings" in out and "ok   cold_read.py" in out
+    assert "ok   findings and brief" in out and "ok   cold_read.py" in out
+
+
+def test_check_all_holds_the_paper_to_the_brief(tmp_path):
+    (tmp_path / "brief.md").write_text("## B1: Cats sleep\n- decided: author, 2026-01-01\n- never say: count how long\n")
+    config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["cats sleep"]}, {"brief": "brief.md"})
+    assert "must not be in the paper: count how long" in _run("check_all.py", config)[1]

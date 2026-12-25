@@ -1,6 +1,6 @@
 ---
 name: paper-writing
-description: Write, restructure or review a research paper or technical report to top-venue standard. Use when drafting or revising any part of a paper (abstract, introduction, method, evaluation, related work, figures, layout) or when asked whether a paper reads as mature. Covers argument, structure, experiment design and setting, coherence, tone, numbers, citations, figures and typesetting; not literature search.
+description: Write, restructure or review a research paper or technical report to top-venue standard. Use when drafting or revising any part of a paper (abstract, introduction, method, evaluation, related work, figures, layout) or when asked whether a paper reads as mature. Covers argument, structure, presenting results, coherence, tone, numbers, citations, figures and typesetting. Starts from finished material; planning and recording experiments, related work and claims is paper-research.
 ---
 
 # Paper writing
@@ -239,7 +239,7 @@ them.
 | --- | --- |
 | **Thinking** (`references/thinking/`) | |
 | finding the hook and the name, being retold, being found, going public | `telling.md` |
-| planning experiments, choosing a setting, turning numbers into insight | `experiments.md` |
+| presenting the evidence, writing up a result | `results.md` |
 | planning the figures and tables; Figure 1, Figure 2, the main table | `figures.md` |
 | **Craft** (`references/craft/`) | |
 | writing any part, from the title to the appendix, stop by stop | `sections.md` |
@@ -250,7 +250,15 @@ them.
 | **Review** | |
 | testing each stop on fresh readers, reviewing, closing findings | `references/review.md` |
 
-1. **Write the story file first**, beside the paper's sources, and keep it
+1. **Start from settled material.** Writing selects one story from what is
+   known; it does not find out what is true. Begin with one page the author has
+   agreed to: the one sentence, the findings that carry it with their data, the
+   closest work and the difference, the known weaknesses, and what is left out.
+   A project kept with `paper-research` has it as `brief.md`; otherwise draw it
+   up from the material and have the author settle it. When writing shows that
+   evidence is missing, the gap goes back to the research. It is not closed by
+   wording.
+2. **Write the story file first**, beside the paper's sources, and keep it
    true. It holds, in this order: the reader and what they know on arrival; the
    one sentence; the title; the hook; the language (word, colour, icon, example
    for each concept); the story table; the echoes; the chain, with what each
@@ -258,24 +266,24 @@ them.
    its sentence in the abstract, the point of its paragraph in the
    introduction, its carrier, the sections and evidence behind it, and the
    appendix items it rests on; the table of the set, one row per figure or
-   table (`figures.md`); and the evidence table of `experiments.md`, one row
-   per claim, filled before the experiments are run. A paper without this file,
-   or whose text has moved away from it, is not finished.
-2. **Outline, then write**: one sentence for each planned paragraph, saying its
+   table (`figures.md`); and the evidence table of `results.md`, one row per
+   claim. A paper without this file, or whose text has moved away from it, is
+   not finished.
+3. **Outline, then write**: one sentence for each planned paragraph, saying its
    role in the story, with the display it leans on beside it, before any prose.
    Sketch the displays at this point, and write the text around them. Start
    early, because writing shows what is not yet understood. Spend time where
    readers are: the outline and the first three stops before the rest.
-3. **Change from the top.** A change that touches the story (the reader, the
+4. **Change from the top.** A change that touches the story (the reader, the
    idea, a link of the chain, a term, the strength of a finding) is made in the
    story file first, and every part from the earliest stop affected onward is
    written again from it. A new result or a reviewer's point goes into the file
    first, too, and from there to the parts.
-4. **Rewrite, do not patch.** A unit every reader sees (the abstract, a
+5. **Rewrite, do not patch.** A unit every reader sees (the abstract, a
    paragraph of the introduction, a caption) is edited as a whole: write its
    chain again and rewrite it from the chain. A unit patched sentence by
    sentence keeps each sentence correct and loses the logic between them.
-5. **Test on cold readers.** A reader can read a paper for the first time only
+6. **Test on cold readers.** A reader can read a paper for the first time only
    once. Give drafts to readers who have not seen the work and ask what it says
    and where they got lost, which matters more than their corrections. Fix the
    paper; do not answer the reader.

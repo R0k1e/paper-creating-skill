@@ -1,7 +1,7 @@
 {
-  "name": "paper-writing",
-  "description": "Write, restructure or review a research paper to top-venue standard, with checks for layout, figures, citations and claims.",
-  "version": "2.2.0",
+  "name": "paper-creating",
+  "description": "Two skills for making a paper: run the research and keep its material, then write it, each with checks that decide when it is done.",
+  "version": "3.0.0",
   "author": { "name": "R0k1e" },
   "license": "MIT"
 }

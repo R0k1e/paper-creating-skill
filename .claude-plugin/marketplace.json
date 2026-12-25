@@ -1,11 +1,11 @@
 {
-  "name": "paper-writing",
+  "name": "paper-creating",
   "owner": { "name": "R0k1e" },
   "plugins": [
     {
-      "name": "paper-writing",
+      "name": "paper-creating",
       "source": "./",
-      "description": "Write, restructure or review a research paper to top-venue standard."
+      "description": "Two skills for making a paper: paper-research and paper-writing."
     }
   ]
 }

@@ -287,7 +287,7 @@ works.
 ### Experiments
 
 How to get from a claim to its evidence, choose the setting, write each result
-and turn numbers into insight is in `thinking/experiments.md`. The section is
+and turn numbers into insight is in `thinking/results.md`. The section is
 planned as a sequence of displays (`thinking/figures.md`), the main table or
 plot first, then one for each claim that has to be seen; each subsection is the
 text around one of them, or has none. The main table opens the results, since

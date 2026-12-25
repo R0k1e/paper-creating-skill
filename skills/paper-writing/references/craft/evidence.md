@@ -4,7 +4,7 @@
 
 - State each claim at exactly the strength its evidence allows. Organize the
   exposition so that each part maps to the evidence that supports it.
-- Keep causal and correlational evidence apart (`thinking/experiments.md`): an
+- Keep causal and correlational evidence apart (`thinking/results.md`): an
   intervention shows a cause only for the subjects it ran on. The title and the
   central idea claim only what holds across the evidence; an explanation
   supported by one subject or one intervention is offered as an explanation,
