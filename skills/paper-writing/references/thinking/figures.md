@@ -81,6 +81,9 @@ by the question; a wrong kind is the commonest reason a figure does not work.
   rows that every system has; conditions run on one system only get their own
   table, with a caption that says so. Where a plot then shows the pattern,
   the numbers go to the appendix.
+- **One table holds all main results:** every system, every condition, every
+  group, best in bold, totals last. The plots beside it each take one pattern
+  out of it, and the prose stops reciting its cells.
 - **Plot or table?** A plot if the claim is a pattern, a table if the reader
   will look a number up or cite it. The same numbers never appear as both in
   the main text.

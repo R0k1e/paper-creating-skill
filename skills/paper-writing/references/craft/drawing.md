@@ -65,6 +65,11 @@ words, everything aligned, and one thing that stands out.
   errors, layers by origin) has to be learned before it can be read; keep it
   only where no common form shows the claim, and then in the appendix if a
   common one carries the main point.
+- Several bar charts in a row say little: each bar is one number. Give each
+  figure the form of its claim: a line for a trend or a gap that opens, a line
+  that splits for alternatives from one state, a heat map for kind by
+  condition. Numbers of one structure (system by condition by group) go into
+  one table, not into several bar charts.
 - Order the bars or rows by the claim: by size, or baselines first and the
   subject last, the same in every figure.
 - Examples shown side by side have the same input, crop and scale; mark the
