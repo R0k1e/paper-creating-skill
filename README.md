@@ -34,7 +34,10 @@ skills/paper-writing/
 │   │   ├── drawing.md        size, colour, diagrams, plots, tables, captions
 │   │   └── layout.md         pages, space and care per part, floats, template
 │   └── review.md             cold reads, review against the skill, checks
+├── assets/figures/           one style for diagrams and plots, three worked examples
 └── scripts/
+    ├── icons.py              find open-source icons, save them as vectors with their licence
+    ├── build_figures.py      build a set of figures, check it, show it on one sheet
     ├── check_layout.py       short last lines, empty column bottoms, page limit (PDF)
     ├── check_tightness.py    columns that look full but were stretched (LaTeX source)
     ├── check_figures.py      low-resolution rasters, unembedded or Type 3 fonts (PDF)
@@ -62,8 +65,8 @@ ln -s "$PWD/paper-writing-skill/skills/paper-writing" ~/.claude/skills/paper-wri
 ln -s "$PWD/paper-writing-skill/skills/paper-writing" ~/.codex/skills/paper-writing    # Codex
 ```
 
-The scripts run with [uv](https://docs.astral.sh/uv/); the three that read
-PDFs declare PyMuPDF inline, so `uv run scripts/check_layout.py paper.pdf`
+The scripts run with [uv](https://docs.astral.sh/uv/); those that
+read or draw PDFs declare PyMuPDF inline, so `uv run scripts/check_layout.py paper.pdf`
 needs no setup. The others use only the standard library.
 
 ## Use
@@ -80,6 +83,7 @@ A review has two passes. Fresh agents that know nothing of the paper each read
 one piece and say what they understood; then a fresh agent reviews the whole
 paper against the skill, from the top layer down.
 
+`icons.py` sends only search words and icon names to Iconify.
 `check_citations.py` sends only titles, DOIs, arXiv identifiers, ISBNs and
 URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, DBLP,
 OpenReview, Open Library, doi.org and the entries' own URLs. `check_tightness.py` needs tectonic

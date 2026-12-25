@@ -1,0 +1,20 @@
+% Flow: how the parts work together (an overview, full width). Left to right is time. What is new carries the
+% subject colour, what is reused is grey. Under each part stands what a running example looks like there.
+\documentclass[border=0pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,0) rectangle (\pagew,4.2);
+\foreach \x/\s/\i/\n/\w in {1.6/panel/user/Question/what is asked,5.87/panel/search/Retriever/finds passages,10.13/subjectfill/scales/Selector/keeps what is needed,14.4/panel/pencil/Writer/writes the answer} {
+  \fill[area=\s] (\x-1.6,2.3) rectangle (\x+1.6,4.2);
+  \node at (\x,3.72) {\icon[0.7cm]{\i}};
+  \node[line] at (\x,3.05) {\head\n}; \node[line] at (\x,2.65) {\textcolor{quiet}{\w}};}
+\foreach \x in {3.2,7.47,11.73} \draw[flow] (\x,3.25)--(\x+1.07,3.25);
+\node at (3.73,3.52) {$q$}; \node at (8,3.52) {$P$}; \node at (12.27,3.52) {$P'$};
+\draw[rule,line width=0.5pt] (0,2.0)--(\pagew,2.0);
+\node[align=center] at (1.6,1.1) {``When did it reopen,\\and who paid?''};
+\node[align=center] at (5.87,1.1) {``reopened in May 2021''\\``the county's grant''\\``its new roof''};
+\node[align=center] at (10.13,1.1) {``reopened in \hi[good]{May 2021}''\\``the \hi[good]{county}'s grant''\\\textcolor{quiet!60}{``its new roof''}};
+\node[align=center] at (14.4,1.1) {``In May 2021;\\the county paid.''};
+\end{tikzpicture}
+\end{document}

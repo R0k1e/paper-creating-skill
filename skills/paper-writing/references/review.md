@@ -152,7 +152,8 @@ rule itself is in the files named.
 - Each figure has been looked at on the compiled page at 100% and in grey: its
   text is readable, the first thing seen is its claim, and no difference rests
   on colour alone.
-- All figures have been looked at together on one sheet: one typeface, one
+- All figures have been looked at together on one sheet
+  (`scripts/build_figures.py --sheet`): one typeface, one
   drawing style, and each word, colour and icon with one meaning, the same as
   in the text.
 - Every caption has the four parts in the same order, and explains every mark.

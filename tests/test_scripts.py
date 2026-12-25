@@ -1,6 +1,7 @@
 """Offline tests for the skill's scripts. The searches of check_citations are
 replaced by canned answers, and check_tightness reads a canned TeX log."""
 
+import argparse
 import json
 import pathlib
 import subprocess
@@ -233,3 +234,40 @@ def test_openreview_counts_accepted_papers_only(monkeypatch):
     data = {"notes": [note("NeurIPS 2025 poster", ["Ann Moreau"]), note("Submitted to ICLR 2025", ["B C"]),
                       note("CoRR 2024", ["B C"]), note("ICLR 2025", None), {"content": {}}]}
     assert [(c["year"], c["authors"]) for c in cc.openreview_records(data)] == [(2025, ["ann moreau"])]
+
+
+def test_icons_refuse_restrictive_licences_and_record_the_source(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import icons
+    info = {"name": "Set", "author": {"url": "https://example.org"}, "license": {"spdx": "MIT"}}
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 8 8"><path fill="#f00" d="M0 0h8v8z"/></svg>'
+    monkeypatch.setattr(icons, "fetch", lambda path: json.dumps({"set": info}) if "collections" in path else svg)
+    args = argparse.Namespace(name="set:robot", save="agent", out=tmp_path, color=None, swap=["f00=00f"])
+    icons.get(args)
+    icons.get(args)  # a second time replaces the line
+    assert (tmp_path / "SOURCES.md").read_text().count("| agent | set:robot, recoloured") == 1
+    assert "#00f" in (tmp_path / "agent.svg").read_text()
+    page = pymupdf.open(tmp_path / "agent.pdf")[0]
+    assert page.get_drawings() and not page.get_images()
+    info["license"]["spdx"] = "CC-BY-SA-4.0"
+    with pytest.raises(SystemExit, match="permissive"):
+        icons.get(args)
+
+
+def test_figure_set_check_sees_small_and_cut_text(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import build_figures
+    doc = pymupdf.open()
+    page = doc.new_page(width=200, height=100)
+    page.insert_text((10, 20), "fits well", fontsize=8)
+    assert build_figures.check(_saved(doc, tmp_path))[2] == []
+    page.insert_text((10, 40), "tiny", fontsize=5)
+    page.insert_text((170, 60), "runs over the edge", fontsize=8)
+    problems = " ".join(build_figures.check(_saved(doc, tmp_path))[2])
+    assert "5.0 pt: tiny" in problems and "over the edge: runs over" in problems
+
+
+def _saved(doc, folder):
+    path = folder / f"{len(list(folder.iterdir()))}.pdf"
+    doc.save(path)
+    return path

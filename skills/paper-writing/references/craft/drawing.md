@@ -48,11 +48,9 @@ words, everything aligned, and one thing that stands out.
 - Boxes carry the names and symbols of the text and nothing the text does not
   define.
 - Arrows have one style and one meaning, run straight, and do not cross.
-- Take icons from a mature open set rather than drawing them: Fluent Emoji
-  (MIT), Noto Emoji (Apache 2.0), Twemoji (CC BY 4.0), or a line set such as
-  Lucide or Tabler. Check the licence, use the vector files, note the source
-  beside the figure's code, and stay with one set. An icon stands for one thing
-  in all figures and helps the reader recognise it, or goes.
+- Icons come from a mature open set, never drawn by hand or by a model, and all
+  from one set (see "Building the set"). An icon stands for one thing in all
+  figures and helps the reader recognise it, or goes.
 
 **Plots.**
 - Remove the top and right frame; keep the grid faint or leave it out.
@@ -67,8 +65,8 @@ words, everything aligned, and one thing that stands out.
   caption says what they are.
 
 **One visual language.** Font, palette, icon set, line weights and the meaning
-of colours are the same in every figure; put them in one style file that every
-figure loads.
+of colours are the same in every figure, from one style file that every figure
+loads.
 
 **Little text inside.** Titles, labels and the single sentence the figure must
 say; explanation goes to the caption and the text. Text inside a figure
@@ -91,6 +89,29 @@ output looks like the tool that made it, and is never the final one.
    sizes, frames or colours; uneven gaps; default colours and fonts.
 5. **Look at the whole set on one sheet.** Two typefaces, two drawing styles, or
    one colour with two meanings are seen only there.
+
+**Building the set.** Once the content and form of each figure are settled:
+1. Copy `assets/figures/` to `figs/src/` of the paper. `style.tex` holds the
+   typeface, sizes, column widths, marks and colours, named by what they mean;
+   set them for this paper first. `style.py` gives plots the same ones.
+2. Choose icons by eye, one per concept of the story file:
+   `uv run scripts/icons.py search robot "open book" --sheet icons.png`
+   shows candidates side by side. Fluent Emoji Flat, Noto and Twemoji are
+   coloured; Tabler and Lucide are line icons, for a sober look.
+   `uv run scripts/icons.py get fluent-emoji-flat:robot --as agent` saves it as
+   a vector file named after the concept and records source and licence;
+   `--color` and `--swap` recolour it.
+3. Draw. `contrast.tex`, `grid.tex` and `flow.tex` are worked examples of three
+   forms, there for the style and the technique. Take the form the message
+   needs, even if none of them has it: a figure made by filling in an example
+   says what the example said, and papers that share one all look alike.
+4. `uv run scripts/build_figures.py figs/src --sheet set.png` builds all, checks
+   text size, cut-off text, typefaces and rasters, and draws the whole set at printed scale.
+   Look at the sheet after each change.
+
+Text stays text and shapes stay vector throughout, so a changed word is a change
+in one line. Do not trace or redraw a generated image. A figure begun in slides
+is exported to PDF and cropped; its icons and colours come from the same place.
 
 **Look at it as the reader will:** on the compiled page at 100%, then in grey,
 then from arm's length. What stands out from there should be the claim.
