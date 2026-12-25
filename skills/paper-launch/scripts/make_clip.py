@@ -109,7 +109,10 @@ def main():
                 pathlib.Path(folder, "sound.raw").write_bytes(base64.b64decode(sound))
                 audio = ["-f", "f32le", "-ar", "48000", "-ac", "2", "-i", f"{folder}/sound.raw", "-c:a", "aac", "-b:a", "160k"]
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(args.fps), "-i", f"{folder}/%05d.jpg", *audio,
-                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-movflags", "+faststart", str(args.out)], check=True)
+                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709",
+                            "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "21", "-movflags", "+faststart", f"{folder}/clip.mp4"], check=True)
+            args.out.unlink(missing_ok=True)  # a new file: a player that has the old one open would freeze
+            shutil.move(f"{folder}/clip.mp4", args.out)
         print(f"{args.out}: {length:g} s, {count} frames, {args.out.stat().st_size / 2**20:.1f} MB{', with sound' if sound else ''}")
     return 0
 
