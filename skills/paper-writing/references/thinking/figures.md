@@ -154,7 +154,10 @@ finding, so that a reader who stops there knows what the paper claims.
    the same form and place, so that the only change is the one that matters;
    mark it in one strong colour and keep everything else quiet. Say who or what
    each side is.
-5. **Test it** on a cold reader before any polishing.
+5. **Test it** on a cold reader before any polishing. From the figure alone they
+   say what was being done and for whom, what went wrong or got better, and why
+   that matters. The last is the one most often missing: if the harm or gain
+   needs background, name it on the thing itself in two or three words.
 
 What Figure 1 can be, by what the paper contributes:
 
