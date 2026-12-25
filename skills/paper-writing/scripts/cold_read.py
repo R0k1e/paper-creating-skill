@@ -21,7 +21,7 @@ review.json, beside the paper:
      "main_table": "Table 1",
      "expect": {"title": ["what the reader must say", ...], "glance": [...], ...}}
 Pieces: title, search, glance, table, abstract, introduction, front (first three pages
-as text), whole (all text), "Figure N" (without its caption), "section: HEADING".
+as text), summary and skim (the PDF itself, as a user hands it to an agent), "Figure N" (without its caption), "section: HEADING".
 Optional: "readers" (2), "reader" and "grader" (commands that take the prompt on stdin
 and can read files in the current folder), "kept"
 ({"glance": [{"what": "as printed", "why": "answered in Section 2"}]}: unclear things left so), "crop" ({"Figure 1": [page, x0, y0, x1, y1]}).
@@ -45,7 +45,8 @@ COMMAND = "claude -p --model claude-sonnet-5-6 --tools Read --allowedTools Read 
 CAPTION = re.compile(r"\s*(Figure|Fig\.|Table)\s+(\d+)\s*[:.|]")
 RETELL = "What is new in it, what should a user do with it, and how far can it be trusted? "
 UNCLEAR = "End with a list headed UNCLEAR: at most three things that most kept you from understanding it, the worst first. Leave out what you could work out, and details you merely missed. Write NONE if there is nothing."
-POINTS_ONLY = ("title", "search", "figure")  # too short, or without its caption: something is always missing
+POINTS_ONLY = ("title", "search", "figure", "summary", "skim")  # too short, without its caption, or asked as a user would
+PDF = ("summary", "skim")  # the reader gets the PDF itself and turns its pages as it likes
 ASK = {
     "title": "This is the title of a research paper in {field}. What is it about, what do you think was done or found, and what else could it mean? ",
     "search": "Someone has this problem: {problem} List the twelve queries you would search with to find research on it, most likely first, one per line and nothing else.",
@@ -55,7 +56,8 @@ ASK = {
     "abstract": "Retell this paper in three sentences, with its main number and what that is a share of. ",
     "introduction": "From this introduction alone: what kind of thing is it about, why care, what shows that it really happens, what is unknown and why can existing work not settle it, what was done, what was found? " + RETELL,
     "front": "These are the first pages of a paper, as extracted text, so drawings are lost. A busy colleague asks whether it is worth their time. Tell them what it is about, why it matters, what was done and found, with numbers. " + RETELL,
-    "whole": "This is the extracted text of a paper, so drawings are lost. Summarise it for a colleague, with its main numbers, what its figures and main table show, what to do with the finding, and its limits. ",
+    "summary": "I searched for papers on this and found this one. Summarise it for me.",
+    "skim": "I found this paper. Is it worth my time? Have a quick look and tell me.",
     "section": "This is one section of a research paper. What does it claim or define, on what evidence, and what would you as a reviewer not yet believe? ",
 }
 
@@ -68,6 +70,7 @@ def clean(text):
 
 class Paper:
     def __init__(self, path, crop):
+        self.file = pathlib.Path(path).read_bytes()
         self.doc = pymupdf.open(path)
         sizes = collections.Counter()
         for page in self.doc:
@@ -187,8 +190,8 @@ def pieces(paper, config):
             text = paper.section("Introduction")
         elif kind == "front":
             text = paper.text(3)
-        elif kind == "whole":
-            text = paper.text()
+        elif kind in PDF:
+            files = {"paper.pdf": paper.file}
         elif kind == "section":
             text = paper.section(name.split(":", 1)[1].strip())
         out[name] = (ask[kind], text, files)
@@ -199,12 +202,32 @@ def run(command, prompt, files):
     with tempfile.TemporaryDirectory(prefix="read") as folder:
         for name, data in files.items():
             pathlib.Path(folder, name).write_bytes(data)
-        if files:
+        pdf = [n for n in files if n.endswith(".pdf")]
+        if pdf:
+            prompt += f"\n\n{pathlib.Path(folder, pdf[0])}"
+            if command.startswith("claude "):  # also report which pages it opens
+                command += " --output-format stream-json --verbose"
+        elif files:
             prompt += "\n\nFirst open these image files: " + ", ".join(str(pathlib.Path(folder, n)) for n in files)
         done = subprocess.run(shlex.split(command), input=prompt, capture_output=True, text=True, cwd=folder, timeout=600, check=False)
     if done.returncode or not done.stdout.strip():
         raise RuntimeError((done.stderr or done.stdout or "no answer").strip()[-300:])
-    return done.stdout.strip()
+    return unpack(done.stdout) if "stream-json" in command else done.stdout.strip()
+
+
+def unpack(stream):
+    """The answer in a stream of events, after a line with the pages that were opened."""
+    pages, answer = [], ""
+    for line in stream.splitlines():
+        event = json.loads(line)
+        if event.get("type") == "result":
+            answer = event.get("result", "")
+        for part in event.get("message", {}).get("content", []) if event.get("type") == "assistant" else []:
+            if part.get("type") == "tool_use" and "file_path" in part.get("input", {}):
+                pages.append(str(part["input"].get("pages", "all")))
+    if not answer.strip():
+        raise RuntimeError("the reader gave no answer")
+    return f"[pages opened: {', '.join(pages) or 'none'}]\n{answer.strip()}"
 
 
 GRADE = """Readers were given one piece of a paper and asked about it. Below are the points a reader should take from it, and their answers. Judge only what the answers say; do not help them.
@@ -289,7 +312,7 @@ def main():
     log = json.loads(log_path.read_text()) if log_path.exists() else {}
     count, reader = config.get("readers", 2), config.get("reader", COMMAND)
     keys = {
-        name: hashlib.sha256(repr((question, text, sorted(files.items()))).encode()).hexdigest()[:16]
+        name: hashlib.sha256(repr((question, text, paper.text() if "paper.pdf" in files else sorted(files.items()))).encode()).hexdigest()[:16]
         for name, (question, text, files) in parts.items()
     }
 
@@ -356,6 +379,9 @@ def main():
         print(f"{'ok  ' if now == 'ok' else 'FAIL'} {name}" + ("" if now in ("ok", "failed") else f": {now}"))
         if now not in ("ok", "failed"):
             continue
+        for n, answer in enumerate(entry["answers"], 1):
+            if answer.startswith("[pages opened"):
+                print(f"     reader {n} {answer.splitlines()[0].strip('[]')}")
         for miss in entry["missed"]:
             print(f"     not taken in by reader {', '.join(map(str, miss['readers']))} of {count}: {miss['point']}")
         for item in kept(name):

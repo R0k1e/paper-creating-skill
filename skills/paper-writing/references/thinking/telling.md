@@ -81,8 +81,8 @@ through an agent, and a search sees the title and the abstract, seldom more.
 
 An agent reads text from the front: a few pages if asked whether the paper is
 worth it, most of it if asked for a summary. How it reads differs between tools
-and changes, so test it on the paper at hand (`review.md`, the pieces "front"
-and "whole").
+and changes, so test it on the paper at hand (`review.md`, the pieces `skim`,
+`summary` and `front`).
 - The first three pages hold, in words, what a person takes from Figures 1 and
   2 and the main table.
 - A number stands in one sentence with what it is a share of and what it is
@@ -90,6 +90,8 @@ and "whole").
 - What to do with the finding is one sentence that can be copied, near the
   front.
 - The limits stand where the claim is, or the summary leaves them out.
+- It often stops before the appendix. What a reader must know to use or to
+  trust the result stands in the main text.
 
 This also serves a person who skims. What serves only the agent and is hidden
 from people (invisible text, instructions to a model, stuffed keywords) is

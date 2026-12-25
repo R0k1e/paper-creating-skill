@@ -34,9 +34,10 @@ hint of the answer.
    | 2 | `glance`: title, Figures 1 and 2 and the main table with captions, as pictures | the first look, with nothing read |
    | 2 | `table`, `Figure N` (without its caption) | whether each display speaks for itself |
    | 3 | `abstract`, `introduction` | a person deciding whether to read |
-   | 3 | `front`: the first three pages, as text | an agent asked whether it is worth the time |
+   | 3 | `front`: the first three pages, as text | an agent whose tool gives it text only |
    | 4 | `section: HEADING` | a skeptical reader of one section |
-   | 4 | `whole`: all text | an agent asked for a summary |
+   | 3 | `skim`: the PDF | an agent that is handed the paper: "is it worth my time?" |
+   | 4 | `summary`: the PDF | an agent that is handed the paper: "summarise it for me" |
 
    Two readers get each piece. A separate model compares their answers with the
    points and must quote the words that state each; the script checks the
@@ -174,10 +175,11 @@ not repeated here; each line says what to do to test them, and what to report.
 - Rebuild the evidence table from the paper alone, one row per claim. Report
   each claim with no comparison, each whose strongest doubt is unanswered, each
   that no result could contradict, and each experiment that serves no claim.
-- Go through "The evidence table" and "Writing it" there: the strongest baselines, a fair
-  protocol, standard metrics, an ablation for each key design, tuning, cost,
-  denominators, intervals, unequal counts. Is the benefit larger than the
-  complexity the method adds? Could a knowledgeable reader reproduce the work?
+- Go through "The evidence table" and "Writing it" there: the strongest
+  baselines, a fair protocol, standard metrics, an ablation for each key
+  design, tuning, cost, denominators, intervals, unequal counts. Is the benefit
+  larger than the complexity the method adds? Could a knowledgeable reader
+  reproduce the work?
 
 **Medium** (`thinking/figures.md`, `craft/drawing.md`)
 - Write the chain with the carrier of each link. Report a central claim with no

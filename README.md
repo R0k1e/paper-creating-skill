@@ -85,7 +85,7 @@ skills/paper-writing/
 **Claude Code, as a plugin:**
 
 ```
-/plugin marketplace add R0k1e/paper-writing-skill
+/plugin marketplace add R0k1e/paper-creating-skill
 /plugin install paper-creating@paper-creating
 ```
 
@@ -93,9 +93,9 @@ skills/paper-writing/
 its skills directory, for example:
 
 ```sh
-git clone https://github.com/R0k1e/paper-writing-skill
+git clone https://github.com/R0k1e/paper-creating-skill
 for s in paper-research paper-writing; do
-  ln -s "$PWD/paper-writing-skill/skills/$s" ~/.claude/skills/$s   # Claude Code; ~/.codex/skills for Codex
+  ln -s "$PWD/paper-creating-skill/skills/$s" ~/.claude/skills/$s   # Claude Code; ~/.codex/skills for Codex
 done
 ```
 
@@ -119,7 +119,7 @@ Ask the agent for the work; the skill loads when the task is about a paper.
 one piece and say what they understood; then a fresh agent reviews the whole
 paper against the skill, stop by stop.
 
-`cold_read.py` starts readers with the command set in `review.json` (Claude Code by
+`cold_read.py` hands pieces of the paper, and the PDF itself, to fresh agents. It starts them with the command set in `review.json` (Claude Code by
 default), which sends them the pieces of the paper. `icons.py` sends only search words and icon names to Iconify.
 `check_citations.py` sends only titles, DOIs, arXiv identifiers, ISBNs and
 URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, DBLP,

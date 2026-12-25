@@ -355,3 +355,12 @@ def test_check_all_holds_the_paper_to_the_brief(tmp_path):
     (tmp_path / "brief.md").write_text("## B1: Cats sleep\n- decided: author, 2026-01-01\n- never say: count how long\n")
     config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["cats sleep"]}, {"brief": "brief.md"})
     assert "must not be in the paper: count how long" in _run("check_all.py", config)[1]
+
+
+def test_cold_read_hands_over_the_pdf_itself(tmp_path):
+    config = _tiny_paper(tmp_path, "cats sleep most of the day", {"summary": ["cats sleep"]})
+    (tmp_path / "reader.py").write_text(
+        "import pathlib, sys\npath = sys.stdin.read().split()[-1]\n"
+        "print('cats sleep' if pathlib.Path(path).read_bytes()[:4] == b'%PDF' else 'nothing')")
+    code, out = _run("cold_read.py", config)
+    assert code == 0, out
