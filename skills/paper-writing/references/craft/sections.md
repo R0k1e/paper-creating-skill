@@ -1,8 +1,10 @@
 # Parts of the paper
 
 How to write each part, once the reader, the idea and the story table are
-settled (`SKILL.md`, sections 2 to 4). What each part is for, and the test it
-must pass, is in section 7 there.
+settled (`SKILL.md`, sections 2 to 4). What each part is for, the display it
+usually has and the test it must pass are in section 7 there. A part that has a
+display is written around it: draw or sketch it first, then write what it
+cannot say.
 
 ## Title
 
@@ -127,6 +129,12 @@ reader expects the paper to deliver; deliver exactly that.
 - Credit what predecessors achieved before naming their shortcomings. Credit
   given to others takes none from the paper.
 
+**With Figure 1.** The figure and the first two paragraphs are one piece of
+work. The prose gives the general statement, the figure the case; the text
+points to it where the thing that goes wrong is first named, and does not
+describe it. The figure uses no word the introduction has not said by then, and
+its case is the one the later sections return to.
+
 **Contribution.** State the idea, what was done and the principal findings, as
 the answer to the problem. Give the novel part the most space.
 - Write the contributions first of all: they drive the paper, and the body
@@ -169,7 +177,9 @@ not the moment it was noticed.
 
 ## Problem definition
 
-It states the scope: the settings, data and assumptions the claim covers.
+It states the scope: the settings, data and assumptions the claim covers. Its
+definitions are shown on the case of Figure 1, so that it seldom needs a figure
+of its own.
 
 ## Method
 
@@ -180,7 +190,15 @@ it works.
 - **Intuition first.** A reader who has it can follow the details, and one who
   skips the details still keeps something: an example, then the general case.
 - The overview paragraph says what is given and what is produced, the core
-  contribution, where the overview figure is and what each subsection covers.
+  contribution, and what each subsection covers. Figure 2 stands beside it, and
+  the subsections follow the order of the figure and use its names. What the
+  figure shows (which part feeds which) is not told again; the text says why it
+  is so.
+- After Figure 2 only the new part gets a display: a zoom if its idea can be
+  seen, an algorithm if a reader has to rebuild it.
+- A study without a method (a benchmark, an analysis) has the same section:
+  how an instance is made, what varies, how it is scored. Figure 2 follows a
+  few real instances through it; the full lists go to the appendix.
 - Each module gets its design (input, steps, output), its motivation (a
   concrete failure without it, kept apart from implementation detail) and its
   technical advantage. Explain a component in the sentence that names it.
@@ -194,9 +212,12 @@ it works.
 
 ## Experiments
 
-How to get from a claim to the evidence for it, choose the setting and write
-the section, and how to get from the numbers to something worth telling, is
-in `thinking/experiments.md`.
+How to get from a claim to the evidence for it, choose the setting, choose the
+form in which each comparison is shown and write the section, and how to get
+from the numbers to something worth telling, is in `thinking/experiments.md`.
+The section is planned as a sequence of displays, the main table or plot first,
+then one for each claim that has to be seen; each subsection is the text around
+one of them, or has none.
 
 ## Related work
 
@@ -226,7 +247,9 @@ A difference counts only if it matters to the problem: another dataset or a
 newer model is not one. Use technical, not promotional, language, and explain
 what is gained rather than listing every flaw. Unless the venue's convention
 says otherwise, the section comes after the idea: before it, the reader cannot
-follow a compressed comparison.
+follow a compressed comparison. A table is worth its space only when several
+works differ on the same few properties and those are the ones the paper turns
+on.
 
 ## Conclusion
 
@@ -257,6 +280,16 @@ not advance the argument belongs here, where completeness matters more than
 polish.
 - Every item is reached from a claim in the main text, and nothing the
   argument depends on lives only here.
+- It is written, not filled. Each section opens with what it adds to which
+  claim, and every table and figure has a few sentences that say what it shows
+  beyond the main text. A table about which nothing can be said is cut or
+  released with the data.
+- **Pages of tables with no text** have one of three causes. The same runs are
+  tabulated several ways: merge them into one table per question (one for the
+  systems, one for the conditions with values and intervals together). Tables of an
+  earlier state of the study were left in: cut them. The text that belongs to them
+  stands elsewhere: give them a section of their own and put it beside them.
+  Moving the floats comes last, since it only spreads the pile.
 - A knowledgeable reader can reproduce the work from the paper and the
   appendix.
 - Every design choice a reader would not assume (a component

@@ -24,8 +24,8 @@ really holds, with a source where there is one, not one made up to be beaten.
 
 Fill one row per claim, in the story file, before running anything:
 
-| Claim | Strongest doubt | Comparison that answers it | Result that supports it | Result that narrows or refutes it | Where it is reported |
-| --- | --- | --- | --- | --- | --- |
+| Claim | Strongest doubt | Comparison that answers it | Result that supports it | Result that narrows or refutes it | Shown as | Where it is reported |
+| --- | --- | --- | --- | --- | --- | --- |
 
 1. **Make the claim refutable.** Say of whom it holds, compared with what, in
    which direction and under which conditions. If no result could contradict
@@ -41,7 +41,11 @@ Fill one row per claim, in the story file, before running anything:
    narrows it and which refutes it.
 5. **Run the decisive comparison first**, small, before building the full
    grid. Then give it the size the claim needs.
-6. **Drop what serves no row**, and either find evidence for a row with none
+6. **Sketch the display of each main row** with made-up numbers, once as the
+   claim would have it and once as its rival would. If the two look alike, the
+   comparison does not decide, or the form hides it. Better found before the
+   runs than after.
+7. **Drop what serves no row**, and either find evidence for a row with none
    or give up its claim.
 
 What the comparison has to be depends on the kind of claim:
@@ -113,6 +117,28 @@ the scoring can be trusted. The rest goes to the appendix.
 One paragraph makes one claim. Never just "better": say where and why. Later
 subsections build on earlier conclusions. Setup details, chronology, "we then
 ran" and "Table N shows the results" sentences go entirely.
+
+**Displays.** The comparison decides the form:
+
+| The comparison is | Show it as |
+| --- | --- |
+| all systems under all conditions, the numbers others will cite | the main table: one, with every system, condition and group, the best in bold, totals last |
+| one quantity along time, size, distance or difficulty | a line |
+| two quantities that should agree and do not | two lines or paired marks, with the gap between them as the subject |
+| what each of several actions makes of the same state | one line that splits, or the same cases before and after |
+| kinds of case by condition | a heat map or a grid |
+| two costs traded against each other | a scatter, one labelled point per system |
+| how values spread, not only their mean | the distribution, or the points themselves |
+| a few amounts, once | bars, or a sentence |
+
+- The main table comes first and holds the numbers. Each plot after it takes
+  one pattern out of it, and no two results in a row are shown in the same form
+  unless they are the same comparison: a row of bar charts is a table that was
+  not made.
+- A table with many empty cells is two tables. The conditions that only some
+  systems ran get their own, usually in the appendix.
+- Once a display holds the numbers, the prose keeps the one to three that carry
+  the claim.
 
 **Numbers.**
 - Every percentage says of what, and every comparison gives both sides.

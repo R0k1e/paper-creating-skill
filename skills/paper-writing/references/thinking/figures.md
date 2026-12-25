@@ -1,4 +1,8 @@
-# Which figures, and what each one says
+# The set of figures and tables
+
+`SKILL.md` section 5 gives each link of the chain its carrier, and section 7
+says which display each part usually has. This file turns that into a set, and
+each entry of the set into a figure that is understood at sight.
 
 ## What a figure is for
 
@@ -6,10 +10,51 @@ A figure does at once what prose cannot: it holds much, it is understood at
 sight, and it asks for little reading. The three fail separately:
 - It holds much when it shows the thing itself, its amount, place, order or
   change. A box with a name in it holds only the name.
-- It is understood at sight when its point is a shape: something stays, piles
-  up, breaks off, crosses over, goes missing.
+- It is understood at sight when its point is a shape (something stays, piles
+  up, breaks off, crosses over, goes missing) in a form the reader already knows.
 - It asks for little reading when the words are few. Sentences laid out in
   coloured boxes are a decorated table, as tiring as the paragraph.
+
+## Planning the set
+
+Fill one table before drawing any, from the links that were given a display:
+
+| Link | Part of the paper | The sentence | Seen without words | Kind | Hands on |
+| --- | --- | --- | --- | --- | --- |
+
+- **In order.** The rows follow the chain, and so the paper. Each stands where
+  its question comes up in the reader's mind, not where the numbers were
+  produced; one that answers a question the text has not raised yet moves or
+  goes.
+- **One sentence each.** No two rows share one. "The sentence" and "seen without
+  words" agree in every row.
+- **Different forms for different claims.** Read down the column of kinds: the
+  same kind three times running usually means that the form was taken from habit
+  and not from the claim.
+- **Joined.** Each hands something to the next: a name, a colour, an order, the
+  case. Figure 1 gives the case, Figure 2 the names and the order, the results
+  keep both.
+- **Balanced.** About one display per page, none of the central claims without,
+  no page with two large tables.
+- **By what the paper offers.** A method needs structure or process, a main table
+  and an ablation, often an algorithm; an empirical finding, a case, the main
+  table and plots; a dataset or benchmark, how one instance is made and scored,
+  its make-up and a main table; a system, structure, process and cost; a theory
+  paper, one picture of the idea and a plot that checks it.
+
+When the set is drawn, fill the table again from the blurred sheet. When it is
+too large, the first to go to the appendix is a table whose pattern a plot
+already shows, then setup tables, then second examples; never the main result.
+The appendix continues the set, in the same order.
+
+**One column or two.** Width follows the content, not the importance. Draw it at
+one column first, at the final type size. It takes the full width when the
+sentence needs a long left-to-right run (a process of four stages or more), more
+than about five columns of numbers, or panels that must be compared in one row.
+A full-width figure with air in it, or whose parts would stack as well, belongs
+in one column: it costs twice the space and often stands a page away from its
+text. In a one-column venue the same question is full width or text wrapped
+around it.
 
 ## Building one
 
@@ -32,7 +77,7 @@ rescue it.
 
    | The verb of the claim | A picture that says it |
    | --- | --- |
-   | stays, accumulates | layers that keep their height from one step to the next |
+   | stays, accumulates | what has entered and what is still there, two lines that run together |
    | says one thing, does another | the same object twice, one change between them |
    | drops out, is lost | a thing present on one side and an empty place on the other |
    | grows, falls, saturates | a line, labelled at the change |
@@ -41,7 +86,8 @@ rescue it.
    | depends on both | a grid whose pattern is a shape: a staircase, a diagonal, a block |
    | passes through, becomes | left to right, the same instance at each stage |
 
-4. **The kind** (next section), then **the picture**: what the subject looks like
+4. **The kind** (next section), in its common form: an unusual one has to be
+   learned before it can be read. Then **the picture**: what the subject looks like
    and what happens to it. Draw a document as a page, a queue as a queue, a
    search as the paths it tried. Where the real data can be the drawing, let it
    be. Only what has no look of its own is left to a box.
@@ -57,8 +103,7 @@ caption, to a reader who has not seen the paper: what they say is step 1.
 
 ## The kinds
 
-A paper has few kinds of display, and each answers a different question. Choose
-by the question; a wrong kind is the commonest reason a figure does not work.
+Each kind answers a different question. Choose by the question; a wrong kind is the commonest reason a figure does not work.
 
 | Kind | Answers | What it must show | Usual fault |
 | --- | --- | --- | --- |
@@ -77,71 +122,12 @@ by the question; a wrong kind is the commonest reason a figure does not work.
 - **Process or algorithm?** The figure carries the idea, the algorithm the
   details needed to rebuild it. Branches and loops that matter go to the
   algorithm. If the steps are three in a row, a sentence does.
-- **A table with many empty cells is two tables.** The main text keeps the
-  rows that every system has; conditions run on one system only get their own
-  table, with a caption that says so. Where a plot then shows the pattern,
-  the numbers go to the appendix.
-- **One table holds all main results:** every system, every condition, every
-  group, best in bold, totals last. The plots beside it each take one pattern
-  out of it, and the prose stops reciting its cells.
 - **Plot or table?** A plot if the claim is a pattern, a table if the reader
-  will look a number up or cite it. The same numbers never appear as both in
-  the main text.
+  will look a number up or cite it. The main table holds all results once; a plot
+  shows a pattern in them that the table cannot, never the same cells again.
+  Which plot fits which comparison is in `experiments.md`, Displays.
 - **Case, gallery and look inside** show that something happens, not how often.
   Say how the example was chosen, and give the count beside it.
-- By what the paper offers: a method needs structure or process, a main table,
-  an ablation, often an algorithm; an empirical finding needs a case and plots;
-  a dataset or benchmark needs one instance, how it was made, its make-up and
-  a main table; a system needs structure, process and cost; a theory paper needs
-  one picture of the idea and a plot that checks it.
-
-## The set
-
-The figures and tables tell the story to a reader who only turns the pages:
-Figure 1, what is wrong or surprising; Figure 2, how this paper sees it; the
-results, one claim each, in the order of the chain; the last, what resolves it.
-
-Plan them together, in one table, before drawing any, and fill it again from the
-blurred sheet when they are drawn:
-
-| Figure | The sentence | Seen without words | Kind | Hands on |
-| --- | --- | --- | --- | --- |
-
-- The second and third columns must agree in every row.
-- No two rows have the same sentence; a link of the argument that has to be seen
-  and has no row is the first place to add one.
-- Each hands something to the next: a name, a colour, an order, a case.
-- The appendix continues the sequence, in the paper's order.
-
-## Where each goes, and how wide
-
-A display stands where its question comes up in the reader's mind, not where the
-numbers were produced.
-
-| Place | The reader asks | Usually |
-| --- | --- | --- |
-| first page | why should I care? | the case or the one telling plot (Figure 1) |
-| end of the introduction, start of the method | how does it hang together? | structure or process (Figure 2) |
-| method | what exactly happens in this part? | a zoom into the new part; the algorithm |
-| setup | what was tested on what? | one small table of data, conditions or make-up; often none |
-| main result | does it hold? | the main table, or the plot of the central finding, on the first page of the results |
-| after it | why, when, at what cost? | ablation, trend, trade-off: one display per claim, in the order of the claims |
-| end of the results | what does it look like, where does it fail? | gallery or look inside |
-| related work, conclusion | | none; at most a table comparing properties |
-| appendix | can I check or rebuild it? | full tables, per-group results, prompts, more examples |
-
-- A display that answers no question the text has raised by then moves or goes.
-- Cut to the appendix first: a table whose pattern a plot already shows, then
-  setup tables, then second examples. Never the main result.
-
-**One column or two.** Width follows the content, not the importance. Draw it at
-one column first, at the final type size. It takes the full width when the
-sentence needs a long left-to-right run (a process of four stages or more), more
-than about five columns of numbers, or panels that must be compared in one row.
-A full-width figure with air in it, or whose parts would stack as well, belongs
-in one column: it costs twice the space, and it can only stand at the top of a
-page, often a page away from its text. In a one-column venue the same question is
-full width or text wrapped around it.
 
 ## Figure 1: the teaser
 
@@ -214,8 +200,3 @@ statistics is for the appendix.
 Figures 1 and 2 use the same names and symbols, and when both draw the system
 they show the same parts. A pipeline usually needs the full width; a grid or a
 model of a few parts fits one column.
-
-## Results figures
-
-Each answers one question. Its axes and groups follow the structure of
-Figure 2, and it draws the comparison its sentence names, not all that were run.

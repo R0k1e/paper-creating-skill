@@ -23,7 +23,9 @@ an unfinished paper. Open this file when the content is settled.
   since each fix moves everything after it, and only once the text is settled.
 - **Floats.** Figure 1 is on the first page. Every float is on the page of its
   first mention or the next, beside the text that discusses it: check after
-  any edit that changes the length of the pages before it.
+  any edit that changes the length of the pages before it. Width follows the
+  content (`thinking/figures.md`): a full-width float can only stand at the top
+  of a page.
 - **Template.** It is untouched, and footnotes and captions follow its style.
   The test is scope: a setting that applies to every page or to every element
   of a kind (text width, margins, line spacing, font size, spacing around all
@@ -31,11 +33,13 @@ an unfinished paper. Open this file when the content is settled.
   template command) is a template change, wherever it is written. A setting on
   one element (the spacing of one list, the size of one table, the placement
   of one figure) is not. Venues reject papers for the first kind.
-- **Appendix.** It starts on a new page. Each float stands beside the
-  paragraph that discusses it: split a section of many tables into paragraphs
-  by topic, put each group of tables after its paragraph, allow floats in place
-  (`[!ht]`, or `[H]` in a run of tables with little text), and stop floats at a
-  section's end only where they would otherwise run into the next.
+- **Appendix.** It starts on a new page, and is laid out with the same care:
+  readable type (no table below the size of a caption), space between rows, each
+  float beside its paragraph. Narrow tables stand in pairs across the page; a
+  wide one is placed in the source a section early, since it can only appear at
+  the top of a later page, and one that is taller than the template allows holds
+  up all that follow. If pages of tables remain, there are too many tables
+  (`sections.md`, Appendix).
 - **Engine.** Line and page breaks depend on the engine that builds the PDF.
   Check every build of the paper (anonymous and named) on a PDF built the way
   the reader's copy is built, not on another engine's output.

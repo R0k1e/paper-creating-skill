@@ -144,13 +144,20 @@ rule itself is in the files named.
   settings are explained.
 
 **Medium** (`SKILL.md` 5, `thinking/figures.md`, `craft/drawing.md`)
+- Write the chain with the carrier of each link. Report a central claim with no
+  display, a display that carries no link, and one that stands before its
+  question is raised or a page after it is discussed.
 - For each figure and table, write its claim, its relation and what is lost
   without it. The cold reader stated the claim, and only that one.
 - Blurred until no word can be read, each still shows its main line. The subject
   is drawn as itself, not as text in boxes, and every colour has a stated reason.
 - The figures and tables, read in order without the text, tell the story. The
   set covers the central claims, with no two answering the same question, and
-  names, order and colours fixed in Figure 2 hold in all that follow.
+  names, order and colours fixed in Figure 2 hold in all that follow. There is
+  one main table with every system and condition, and neighbouring results are
+  not all shown in the same form.
+- The prose beside a display does not recite it, and the appendix has text for
+  each of its tables, none of which repeats another's runs.
 - Each figure has been looked at on the compiled page at 100% and in grey: its
   text is readable, the first thing seen is its claim, and no difference rests
   on colour alone.

@@ -20,7 +20,7 @@ not opened until that one is settled.
 | 1. **Reader** | who opens the paper, what they know on arrival, what they should remember | every choice below |
 | 2. **Idea** | the one sentence the paper argues for | what stays and what goes |
 | 3. **Story** | how each layer of the paper answers each of the reader's questions | what every part says, and that all parts say the same |
-| 4. **Medium** | whether an answer is carried by prose, a figure or a table | what is drawn and what is written |
+| 4. **Medium** | what carries each link of the story: prose, a figure or a table | the set of displays, where each stands, and what the prose beside it still has to say |
 | 5. **Expression** | sentences, statement of evidence, drawing, layout | how little effort the rest costs the reader |
 
 Work goes down the steps; diagnosis goes up. A complaint about expression
@@ -101,6 +101,9 @@ It is found backward and written forward:
    are one, or the item belongs under another link.
 4. Take out each link in turn. If the ones after it still hold, it is not
    part of the chain and moves to where it supports one.
+5. Write beside each link what will carry it: prose, a figure or a table
+   (section 5). A paper is read twice, once by its displays and once by its
+   prose, and both readings follow this list.
 
 **The story table.** Every layer answers every question at its own size. The
 story runs broad, narrow, broad: the scope is opened as wide as the audience
@@ -214,16 +217,35 @@ and make one point.
 
 ## 5. Medium
 
-Prose carries reasoning. A figure exists to do what a sentence cannot: to let
-the reader see a relation at once (contrast, trend, proportion, structure,
-trade-off) or to leave an impression that outlasts the text. A table holds
-exact values to look up or compare. Prose is the default, and the other two
-have to earn their place. A central claim that has neither figure nor table is
-the first place to add one. What a figure says, and what the eye sees of it
-when no word can be read, are settled before any drawing and have to be the same
-thing; when a figure is weak, the fault is nearly always there and not in its
-fonts or colours. The kinds of figure, and how to choose and build one, are in
-`references/thinking/figures.md`.
+Figures and tables are not added to a finished text. They are a second telling
+of the story, the one most readers get, since they turn the pages before they
+read them. So the medium is chosen link by link along the chain, before the
+prose is written.
+
+| Carrier | Does | Take it when |
+| --- | --- | --- |
+| **Prose** | reasons: because, so, unless | the link is an inference, a definition or one or two numbers. The default |
+| **Figure** | shows a relation at once: contrast, order, trend, gap, trade-off | the link is something to be seen, or has to be remembered |
+| **Table** | holds exact values to compare or look up | several systems meet several conditions, or a reader will cite the number |
+
+1. **Give each link its carrier.** The links that are new or will be doubted get
+   a display; those the reader already accepts get none. A central claim with
+   neither figure nor table is the first place to add one, and a display that
+   carries no link goes.
+2. **Read the displays alone, in order.** They tell the whole story: what is
+   wrong or surprising, how this paper sees it, each result, what resolves it.
+   A gap is a link without a carrier; two that say the same are one.
+3. **Divide the work.** The display holds the content and the numbers, the
+   caption says how to read it and its one conclusion, the prose says why it
+   is so and what follows. What one holds the others do not repeat, so
+   a new display makes the text beside it shorter.
+4. **Say what is seen** before drawing: the one sentence of the display, and
+   what the eye takes from it when no word can be read. The two are the same,
+   or the figure is wrong whatever its fonts and colours.
+
+Section 7 says which display each part of the paper usually has;
+`references/thinking/figures.md` how to plan the set and choose the kind;
+`references/craft/drawing.md` how to draw it.
 
 ## 6. Expression
 
@@ -236,19 +258,21 @@ pages in `layout.md`.
 
 ## 7. What each part is for
 
-| Part | What it does for the reader | It works when the reader |
-| --- | --- | --- |
-| Title | decides whether to open the paper | can guess the idea |
-| Abstract | decides whether to read on | can retell the story without the paper |
-| Figure 1 | leaves the impression | can say its point without the caption |
-| Introduction | leads from arriving cold to the contribution | answers the four questions, one sentence each |
-| Problem definition | fixes what the claim covers | knows what is in and out of scope |
-| Method | makes the design read as inevitable | can say why each part is there |
-| Experiments | make the claims believable: the problem is real, the claim holds, for this reason, this far, and it was not known | can name, for each claim, the evidence and the doubt it answers |
-| Related work | shows what is new | can say how this differs from the closest work |
-| Conclusion | leaves the answer | can answer the question the paper opened with |
-| Limitations | marks where the contribution applies | knows when to use it and when not |
-| Appendix | completes and lets others reproduce | was sent there by a claim in the main text |
+| Part | What it does for the reader | Its display | It works when the reader |
+| --- | --- | --- | --- |
+| Title | decides whether to open the paper | | can guess the idea |
+| Abstract | decides whether to read on | | can retell the story without the paper |
+| Introduction | leads from arriving cold to the contribution | **Figure 1**, on the first page: the one case or plot that makes them care | says the figure's point without its caption, and answers the four questions, one sentence each |
+| Problem definition | fixes what the claim covers | the example of Figure 1, taken further; rarely a new one | knows what is in and out of scope |
+| Method, or how the study is built | makes the design read as inevitable | **Figure 2**: how it hangs together, one instance passing through. Then a zoom or an algorithm for the new part only | can say why each part is there |
+| Setup | lets them trust the first result | at most one small table | knows what was compared with what |
+| Main result | makes the claim believable | **the main table**, or the plot of the central finding | can name the claim, the evidence and the doubt it answers |
+| Further results | say why, how far, at what cost | one display per claim, each in the form of its comparison | the same, for each claim |
+| Discussion | says what it means | none, or one that brings the results together | knows what to do differently |
+| Related work | shows what is new | none, or one table of properties | can say how this differs from the closest work |
+| Conclusion | leaves the answer | | can answer the question the paper opened with |
+| Limitations | marks where the contribution applies | | knows when to use it and when not |
+| Appendix | completes and lets others reproduce | the full tables, prompts and examples behind the main ones, each with its own text | was sent there by a claim in the main text |
 
 A part whose purpose cannot be named is removed. How to write each is in
 `references/craft/sections.md`.
@@ -265,7 +289,7 @@ all of them.
 | **Thinking** (`references/thinking/`) | |
 | finding the hook, making the story worth following and easy to retell | `telling.md` |
 | planning experiments, choosing a setting, writing up results | `experiments.md` |
-| deciding which figures and tables there are and what each says | `figures.md` |
+| planning the set of figures and tables, choosing the kind of each, Figures 1 and 2 | `figures.md` |
 | **Craft** (`references/craft/`) | |
 | writing the title or any part | `sections.md` |
 | writing or revising sentences, terms, tone | `sentences.md` |
@@ -281,13 +305,15 @@ all of them.
    example for each concept); the story table; the echoes; the chain, with
    what each link takes from the one before and hands to the one after; for
    each link, its sentence in the abstract, the point of its paragraph in the
-   introduction, the sections and evidence that carry it, and the appendix
-   items it rests on; for each figure and table, its claim and its relation;
+   introduction, its carrier, the sections and evidence behind it, and the
+   appendix items it rests on; the table of the set, one row per figure or
+   table (`figures.md`);
    and the evidence table of `experiments.md`, one row per claim, filled
    before the experiments are run. A paper without this file, or whose text
    has moved away from it, is not finished.
 2. **Outline, then write**: one sentence for each planned paragraph, saying
-   its role in the story, before any prose. Start early, because writing shows
+   its role in the story, with the display it leans on beside it, before any
+   prose. Sketch the displays at this point, and write the text around them. Start early, because writing shows
    what is not yet understood. Spend time where readers are: the title, the
    abstract, the figures and the outline first.
 3. **Change from the top.** A change that touches the story (the reader, the

@@ -6,8 +6,8 @@ paper is, rules that follow from it, a review procedure, and scripts that
 check what can be checked mechanically.
 
 **The model.** A paper is worked out in five steps, each settled before the
-next: the reader, the one idea, the story, the medium (prose, figure or table)
-and the expression. The story is told at four resolutions: one sentence, then
+next: the reader, the one idea, the story, the medium (what carries each link:
+prose, a figure or a table) and the expression. The story is told at four resolutions: one sentence, then
 title, abstract and Figure 1, then the introduction, then the body. Each layer
 tells the whole story and is unfolded from the layer above it. Work goes down
 the steps, and a fault found in the prose is first looked for in the steps
@@ -25,8 +25,8 @@ skills/paper-writing/
 ├── references/               read when needed
 │   ├── thinking/             what to say, and why a reader would care
 │   │   ├── telling.md        the hook, building it up, making it easy to retell
-│   │   ├── experiments.md    from a claim to the comparison, the setting, the write-up and the insight
-│   │   └── figures.md        what a figure is for, the kinds, the set; Figures 1 and 2
+│   │   ├── experiments.md    from a claim to the comparison, its display, the setting, the write-up and the insight
+│   │   └── figures.md        planning the set, building one, the kinds; Figures 1 and 2
 │   ├── craft/                how it looks and sounds
 │   │   ├── sections.md       title, abstract, introduction ... appendix
 │   │   ├── sentences.md      paragraphs, sentences, terms, tone
