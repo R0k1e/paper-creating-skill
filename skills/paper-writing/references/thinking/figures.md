@@ -29,9 +29,24 @@ Decide in this order, and stop at the first step that fails.
    emphasis follow the claim, not the order in the data. Plot what the claim
    needs, not every available metric; what does not serve the relation goes to
    a table in the appendix.
-5. **The details**, in `craft/drawing.md`. They cannot rescue a figure that
-   failed a step above: when one looks wrong, return to step 1 before
-   adjusting any of them.
+5. **The arrangement of the information.** Do it in words, before drawing:
+   - *Content.* List what the reader must see to say the sentence, taken from
+     real material: which items, whose words, which numbers. A figure of
+     abstract boxes, or of one quotation, is usually too thin; aim for enough
+     that a reader finds more on a second look, while the point is seen on the
+     first.
+   - *Layout.* Say what a row, a column, a shaded region and a mark each stand
+     for. Things to be compared are aligned on one line. A grid with real items
+     in it often says more, in less space, than boxes with arrows.
+   - *Reading order.* Say what is seen first, second and third.
+   - *Links.* Reuse the items, icons and colours of the earlier figures, so that
+     each figure starts from what the last one taught.
+   Sketch it as a text table. If the table does not make the point, no drawing
+   will.
+6. **The details**, in `craft/drawing.md`. They cannot rescue a figure that
+   failed a step above: when one looks wrong, return to steps 1 to 5
+   before adjusting any of them. Changing fonts and colours on a figure whose
+   arrangement is wrong is wasted work.
 
 **The test** is a reader who has not seen the paper. Shown the figure without
 its caption, they say its point, and it is the sentence of step 1. If it is

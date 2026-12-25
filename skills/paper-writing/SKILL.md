@@ -179,6 +179,17 @@ and drawn once in the overview figure, so the reader never works out which
 problem a part answers. Two groupings of one thing are one grouping. Every
 term that carries the map is defined where it first appears.
 
+**One language, in words and in pictures.** The reader learns the paper's
+language once, on the first pages, and reads the rest in it. One thing has one
+name, one colour, one icon and one example; one name, colour or icon means one
+thing; and lists keep one order. This holds across title, text, figures,
+tables, captions and appendix, not only within one of them. The words in a
+figure are the words of the text, and a colour that means "wrong" in Figure 1
+does not mark the best method in Figure 4. Settle the language before drawing or
+writing, as a short table in the story file: concept, word, colour, icon,
+running example. A second word, colour or example has to earn its place by
+meaning something else.
+
 **Everything is a statement, and so is its absence.** The reader takes each
 sentence, section, figure and number to be there for a reason, and reads the
 reason. What is said is taken to matter or to be in doubt; what is left out is
@@ -208,7 +219,10 @@ the reader see a relation at once (contrast, trend, proportion, structure,
 trade-off) or to leave an impression that outlasts the text. A table holds
 exact values to look up or compare. Prose is the default, and the other two
 have to earn their place. A central claim that has neither figure nor table is
-the first place to add one. How to choose and build one is in
+the first place to add one. What a figure
+says and how its information is arranged is settled before any drawing; when a
+figure is weak, the fault is nearly always there and not in its fonts or
+colours. How to choose and build one is in
 `references/thinking/figures.md`.
 
 ## 6. Expression
@@ -263,7 +277,8 @@ all of them.
 
 1. **Write the story file first**, beside the paper's sources, and keep it
    true. It holds, in this order: the reader and what they know on arrival;
-   the one sentence; the title; the hook; the story table; the echoes; the chain, with
+   the one sentence; the title; the hook; the language (word, colour, icon,
+   example for each concept); the story table; the echoes; the chain, with
    what each link takes from the one before and hands to the one after; for
    each link, its sentence in the abstract, the point of its paragraph in the
    introduction, the sections and evidence that carry it, and the appendix

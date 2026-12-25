@@ -48,8 +48,11 @@ words, everything aligned, and one thing that stands out.
 - Boxes carry the names and symbols of the text and nothing the text does not
   define.
 - Arrows have one style and one meaning, run straight, and do not cross.
-- Icons come from one set, with one line weight and one size, under a licence
-  that allows use. An icon replaces a word or goes.
+- Take icons from a mature open set rather than drawing them: Fluent Emoji
+  (MIT), Noto Emoji (Apache 2.0), Twemoji (CC BY 4.0), or a line set such as
+  Lucide or Tabler. Check the licence, use the vector files, note the source
+  beside the figure's code, and stay with one set. An icon stands for one thing
+  in all figures and helps the reader recognise it, or goes.
 
 **Plots.**
 - Remove the top and right frame; keep the grid faint or leave it out.
@@ -101,9 +104,25 @@ then from arm's length. What stands out from there should be the claim.
 
 ## Captions
 
-They stand alone, in a fixed order. First a bold title that says what the
-figure or table is (what is plotted or listed, for which systems and data);
-then how to read it (panels, axes, markers); last, one sentence with the
-conclusion. A caption that opens with the conclusion leaves the reader not
-knowing what they are looking at. The caption says what a table is; the prose
-beside it says what it shows.
+A caption is read by people who have not read the text. It stands alone, in a
+fixed order:
+
+| Part | Says | Example |
+| --- | --- | --- |
+| 1. **Bold title** | what is shown, of what: a noun phrase, not a sentence | **Errors left by three requests, by agent.** |
+| 2. How to read it | panels, axes, marks, colours, units, what a good value is | Each arrow starts at the plain request and ends at another. Down and left is better. |
+| 3. What it is based on | how many, what the interval is, only if needed to read it | 96 documents per point. |
+| 4. The conclusion | one sentence, the claim of the figure | Asking for both checks lowers one error without raising the other in two of three agents. |
+
+- A caption that opens with the conclusion leaves the reader not knowing what
+  they are looking at. Some venues and authors prefer it that way round; then do
+  it in every caption. Mixing the two is the fault.
+- It explains every mark, abbreviation and colour in the figure, in the words
+  the figure uses, and nothing that is not in it.
+- What the figure already shows is not described ("the blue bar is higher").
+  Setup, reasons and further findings go to the text.
+- Two to four sentences, 30 to 60 words; Figure 1 may take more. A table's
+  caption is usually shorter. All captions have the same form and end mark.
+- The text beside it interprets; it does not repeat the caption.
+- Write it with the figure: when part 4 is hard to write, the figure has no
+  claim.

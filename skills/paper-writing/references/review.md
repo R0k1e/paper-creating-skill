@@ -149,7 +149,9 @@ rule itself is in the files named.
   text is readable, the first thing seen is its claim, and no difference rests
   on colour alone.
 - All figures have been looked at together on one sheet: one typeface, one
-  drawing style, and each colour with one meaning.
+  drawing style, and each word, colour and icon with one meaning, the same as
+  in the text.
+- Every caption has the four parts in the same order, and explains every mark.
 - Words inside every figure match the text; the text interpreting it is beside
   it. `scripts/check_figures.py` reports nothing.
 
