@@ -87,10 +87,21 @@ stands without the ones below it.
 | 2 | introduction | why it matters, what was done, where the evidence is |
 | 3 | body | why each claim holds |
 
-These are layers, not an order of reading. Many readers go from the title
-straight to the main table, look for the baseline and what the numbers mean, and
-open the abstract only if that looks useful. So the main table, with its caption,
-has to be understood by someone who has read the title and nothing else.
+**The path of attention.** Attention is won before it is spent. Each stop
+decides whether there is a next one:
+
+| Stop | The reader does | So this stop |
+| --- | --- | --- |
+| 1. title, Figures 1 and 2, main table | glances, with no context, and forms a first impression | makes one point each, understood without the text; crowded means skipped |
+| 2. abstract, introduction | checks whether the impression holds | gives the reason and the evidence for what was just seen |
+| 3. body, its figures and tables | looks for why, and for doubts | answers them in the order they arise |
+| 4. appendix | looks something up | is complete and easy to search |
+
+Detail belongs at the stop where the reader has asked for it. The main point
+returns at every stop, and each time adds something: the case in Figure 1, the
+size in the main table, the reason in the introduction, the proof in the body. The
+same sentence again is repetition; the same point carried further is emphasis.
+Agents take another path: see `references/thinking/telling.md`.
 
 The appendix is not a layer: it does not retell the story but is the base the
 main text stands on.
