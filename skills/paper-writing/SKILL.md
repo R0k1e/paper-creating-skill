@@ -209,15 +209,16 @@ trade-off) or to leave an impression that outlasts the text. A table holds
 exact values to look up or compare. Prose is the default, and the other two
 have to earn their place. A central claim that has neither figure nor table is
 the first place to add one. How to choose and build one is in
-`references/figures.md`.
+`references/thinking/figures.md`.
 
 ## 6. Expression
 
 Expression serves the steps above and adds nothing of its own. What the
 evidence is belongs to the story; how strongly it is stated and what it is
-traced to belongs here. The rules are in the reference files: sentences, tone
-and terms in `prose.md`, claims, numbers and citations in `evidence.md`,
-drawing in `figures.md`, pages in `layout.md`.
+traced to belongs here. The rules are in `references/craft/`: titles and parts
+in `sections.md`, sentences, terms and tone in `sentences.md`, claims, numbers
+and citations in `evidence.md`, colour, size and drawing in `drawing.md`,
+pages in `layout.md`.
 
 ## 7. What each part is for
 
@@ -236,26 +237,33 @@ drawing in `figures.md`, pages in `layout.md`.
 | Appendix | completes and lets others reproduce | was sent there by a claim in the main text |
 
 A part whose purpose cannot be named is removed. How to write each is in
-`references/parts.md`.
+`references/craft/sections.md`.
 
 ## 8. How to work
 
-Read a reference file when it is needed, not before. A reviewer reads all of
-them.
+The reference files are on two levels. `thinking/` settles what to say and
+why a reader would care (steps 1 to 4); `craft/` settles how it looks and
+sounds (step 5). Read a file when it is needed, not before; a reviewer reads
+all of them.
 
 | When | Read |
 | --- | --- |
-| writing or restructuring a part | `references/parts.md` |
-| planning experiments, choosing a setting, writing up results | `references/experiments.md` |
-| choosing, drawing or judging a figure or table | `references/figures.md` |
-| writing or revising prose | `references/prose.md` |
-| stating results, numbers, claims about the world, citations | `references/evidence.md` |
-| the content is settled and the pages are being finished | `references/layout.md` |
+| **Thinking** (`references/thinking/`) | |
+| finding the hook, making the story worth following and easy to retell | `telling.md` |
+| planning experiments, choosing a setting, writing up results | `experiments.md` |
+| deciding which figures and tables there are and what each says | `figures.md` |
+| **Craft** (`references/craft/`) | |
+| writing the title or any part | `sections.md` |
+| writing or revising sentences, terms, tone | `sentences.md` |
+| stating results, numbers, claims about the world, citations | `evidence.md` |
+| drawing: size, colour, diagrams, plots, tables, captions | `drawing.md` |
+| dividing the pages, finishing the layout | `layout.md` |
+| **Review** | |
 | reviewing, or closing the findings of a review | `references/review.md` |
 
 1. **Write the story file first**, beside the paper's sources, and keep it
    true. It holds, in this order: the reader and what they know on arrival;
-   the one sentence; the title; the story table; the echoes; the chain, with
+   the one sentence; the title; the hook; the story table; the echoes; the chain, with
    what each link takes from the one before and hands to the one after; for
    each link, its sentence in the abstract, the point of its paragraph in the
    introduction, the sections and evidence that carry it, and the appendix
@@ -302,4 +310,6 @@ the research article; the expectations for sentences follow Gopen and Swan,
 "The Science of Scientific Writing" (1990); the rules on contributions,
 intuition and readers follow Peyton Jones, "How to write a great research
 paper"; the requirement that the end answer the beginning follows Schimel,
-"Writing Science" (2012).
+"Writing Science" (2012). The
+counts for award papers come from the Best-Paper-Writing-Skill project
+(gulucaptain, CC BY 4.0), which annotated 55 of them.

@@ -23,12 +23,16 @@ literature.
 skills/paper-writing/
 ├── SKILL.md                  the model, what each part is for, how to work
 ├── references/               read when needed
-│   ├── parts.md              title, abstract, introduction ... appendix; space and care per part
-│   ├── experiments.md        from a claim to the comparison, the setting and the write-up
-│   ├── figures.md            whether, what and how to draw; Figures 1 and 2; tables; captions
-│   ├── prose.md              paragraphs, sentences, terms, tone
-│   ├── evidence.md           strength of claims, numbers, references
-│   ├── layout.md             pages, floats, template
+│   ├── thinking/             what to say, and why a reader would care
+│   │   ├── telling.md        the hook, building it up, making it easy to retell
+│   │   ├── experiments.md    from a claim to the comparison, the setting and the write-up
+│   │   └── figures.md        which figures, what each says; Figures 1 and 2
+│   ├── craft/                how it looks and sounds
+│   │   ├── sections.md       title, abstract, introduction ... appendix
+│   │   ├── sentences.md      paragraphs, sentences, terms, tone
+│   │   ├── evidence.md       strength of claims, numbers, references
+│   │   ├── drawing.md        size, colour, diagrams, plots, tables, captions
+│   │   └── layout.md         pages, space and care per part, floats, template
 │   └── review.md             cold reads, review against the skill, checks
 └── scripts/
     ├── check_layout.py       short last lines, empty column bottoms, page limit (PDF)
@@ -88,7 +92,9 @@ sequence is the hourglass model of the research article; the expectations for
 sentences follow Gopen and Swan, "The Science of Scientific Writing" (1990);
 the rules on contributions, intuition and readers follow Peyton Jones, "How to
 write a great research paper"; the requirement that the end answer the
-beginning follows Schimel, "Writing Science" (2012).
+beginning follows Schimel, "Writing Science" (2012). The counts for award papers
+come from [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill)
+(CC BY 4.0).
 
 ## License
 

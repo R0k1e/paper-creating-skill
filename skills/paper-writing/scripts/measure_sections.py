@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pymupdf"]
 # ///
-"""Pages taken by each part of a compiled paper, for comparison with "Space" in references/parts.md.
+"""Pages taken by each part of a compiled paper, for comparison with "Space" in references/craft/layout.md.
 
 Usage: uv run measure_sections.py paper.pdf [more.pdf ...] [--heading-size 12]
 

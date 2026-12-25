@@ -1,4 +1,4 @@
-# Prose
+# Sentences
 
 Paragraphs, sentences, terms and tone. The first four sections describe what
 readers expect, and a writer may depart from one on purpose, for effect. The
@@ -23,6 +23,15 @@ rules from "Logic and interruption" on hold without exception.
   links backward; the end holds the new information to stress. A sentence is
   too long when it has more candidates for stress than places to stress them,
   whatever its word count.
+- Vary the length. In 55 award papers surveyed by others the introductions
+  average 23 words a sentence, and about one sentence in nine has 12 words or
+  fewer. The short ones stand where the argument turns: the problem, the
+  cause, the idea. Many short ones in a row read as notes.
+- Keep a claim and its number in one sentence, and join facts by their relation
+  (because, while, by, which), not by a trailing "..., making ..." or
+  "..., enabling ...".
+- Order carries most of the logic; one "however" or "therefore" per hundred
+  words is usual.
 - Give the context before asking the reader to consider anything new.
 - A sentence says who does what to what. Every pronoun has one referent the
   reader can point to, and a participle or noun that names an act ("designed",
@@ -102,6 +111,10 @@ sentences:
 
 ## Tone
 
+- Words that praise or fill are replaced by the fact behind them: "efficient"
+  by the time, "robust" by the range tested. "Extensive experiments
+  demonstrate", "plays a crucial role", "it is worth noting", "delve",
+  "pivotal", "seamlessly" and "simple yet effective" go.
 - State facts at their strength and stop. No pre-emptive caveats, no
   apologies, no answers to questions nobody asked, no promises.
 - State a result by what was measured, in positive form ("as accurate as

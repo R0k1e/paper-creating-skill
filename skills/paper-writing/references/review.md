@@ -88,7 +88,7 @@ rule itself is in the files named.
   abstract, introduction, contributions, section titles and conclusion say the
   same. It holds for every subject the paper reports, or says for which.
 
-**Story** (`SKILL.md` 4, `parts.md`)
+**Story** (`SKILL.md` 4, `craft/sections.md`)
 - The story file exists and matches the paper; the story table is filled.
 - Each paragraph of related work names the link of the chain it guards, runs in
   the order of the chain and ends on what this paper takes up; the closest
@@ -113,7 +113,13 @@ rule itself is in the files named.
 - Every optional section has a reason, and every appendix item is reached from
   the main text.
 
-**Solidity of the evidence** (`experiments.md`)
+**Telling** (`thinking/telling.md`)
+- Name the hook, the handle and the one number. The cold reader of the title
+  and abstract repeated them.
+- Results and claims live up to the hook as a whole, and each word of praise
+  has its evidence beside it.
+
+**Solidity of the evidence** (`thinking/experiments.md`)
 - What does the reader learn that they did not know? Point to the result, and
   to the expectation it departs from.
 - What shows that the problem is real outside the authors' setting and is not
@@ -133,7 +139,7 @@ rule itself is in the files named.
   appendix. Settable properties are described as settable, and unusual
   settings are explained.
 
-**Medium** (`SKILL.md` 5, `figures.md`)
+**Medium** (`SKILL.md` 5, `thinking/figures.md`, `craft/drawing.md`)
 - For each figure and table, write its claim, its relation and what is lost
   without it. The cold reader stated the claim, and only that one.
 - The figures and tables, read in order without the text, tell the story. The
@@ -145,7 +151,7 @@ rule itself is in the files named.
 - Words inside every figure match the text; the text interpreting it is beside
   it. `scripts/check_figures.py` reports nothing.
 
-**Expression** (`prose.md`)
+**Expression** (`craft/sentences.md`)
 - Paragraph openings alone read as the argument.
 - Read the abstract and introduction one sentence at a time: each has a
   nameable job, answers the question the previous one raised, and implies
@@ -163,7 +169,7 @@ rule itself is in the files named.
   who found it feel misled?
 - No promise or trace of development.
 
-**Evidence** (`evidence.md`; for proposals, `parts.md`, Abstract)
+**Evidence** (`craft/evidence.md`; for proposals, `craft/sections.md`, Abstract)
 - List the claims of the abstract and introduction and mark the basis of each:
   a citation, or the section and number that support it (the text need not
   point to it). None is stronger than its basis; each causal word ("causes",
@@ -172,11 +178,11 @@ rule itself is in the files named.
 - `scripts/check_citations.py` reports nothing, and every sentence about a
   cited work has been checked against that work.
 
-**Layout** (`layout.md`)
-- The parts marked "every word" in `parts.md` have been read on their own, one
+**Layout** (`craft/layout.md`)
+- The parts marked "every word" there have been read on their own, one
   sentence at a time, after the last edit to them.
 - The pages each part takes are measured and compared with "Space" in
-  `parts.md`; the main claims have the most room.
+  `craft/layout.md`; the main claims have the most room.
 - `scripts/check_layout.py` reports nothing, and every page has been looked
   at.
 

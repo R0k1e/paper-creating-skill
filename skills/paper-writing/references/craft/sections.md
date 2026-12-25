@@ -4,69 +4,6 @@ How to write each part, once the reader, the idea and the story table are
 settled (`SKILL.md`, sections 2 to 4). What each part is for, and the test it
 must pass, is in section 7 there.
 
-## Space
-
-Space tells the reader what matters. Divide the pages before writing, by the
-chain: the links that are new or will be doubted get the most, what the reader
-already accepts gets the least.
-
-What is usual, from 56 long papers drawn at random from ACL 2025 (published
-versions, main text about 8.5 pages; middle half in brackets; figures and
-tables count to the section they stand in):
-
-| Part | Pages | Share |
-| --- | --- | --- |
-| Introduction, with Figure 1 | 1.3 (1.1-1.5) | 15% |
-| Related work | 0.7 (0.5-0.9) | 8% |
-| Problem, method or data | 2.5 (2.0-3.3) | 29% |
-| Experiments and results | 3.4 (2.5-4.0) | 40% |
-| Discussion, where there is one | 0.7 (0.4-1.0) | 8% |
-| Conclusion | 0.2 (0.2-0.3) | 2% |
-| Figures and tables, together | 9 (8-10) | |
-
-`scripts/measure_sections.py` measures a paper, or a set of papers.
-
-These are a check, not a target. A method paper moves space to the method, an
-analysis to the results. For another venue, measure a few of its recent papers
-of the same kind. A part far outside the range has a reason, or is telling the
-reader the wrong thing:
-- a setup longer than the results says that the work is the instrument;
-- a long introduction usually holds definitions or results that belong below;
-- a main claim with less room than a side finding has been misplaced.
-
-**By page.** A reader turns the pages before reading them.
-- Page 1 holds the title, the abstract, Figure 1 and the problem.
-- The contribution is on page 2 at the latest, and the first result by the
-  middle of the paper.
-- Each page has one point that a reader who only turns the pages would take
-  away, usually carried by its figure or table. Two pages in a row of text
-  alone, or two large tables side by side, are a sign to redistribute.
-
-**Care is not divided like space.** The parts most readers see, and those on
-which a reviewer decides, are read word by word, however short; the parts in
-which things are looked up need to be correct and easy to search.
-
-| Care | Parts | What it means |
-| --- | --- | --- |
-| **Every word** | title; abstract; first paragraph; the sentences that state the problem and the contribution; Figure 1; every caption's bold title; the sentence that states each main result; the description of the closest work | each word is weighed: what it claims, what it leaves out, how else it can be read. Cold reads until nobody stumbles |
-| **Every sentence** | the rest of the introduction; definitions; what was compared and how it was scored; the argument around each main result; limitations; conclusion | each sentence is needed, follows from the last and is no stronger than its evidence |
-| **Every fact** | the rest of the setup; side findings; the body of related work; appendix | numbers, names, prompts and citations are right and complete; plain wording is enough |
-
-The first and last sentence of a paragraph, and the first of a section, move up
-one row: a reader who skims reads these.
-
-**What can shrink.** Setup detail that no doubt depends on (versions,
-settings, full lists); side findings, to a sentence and an appendix; a number
-the table already shows; works in related work that serve neither end of their
-paragraph; a discussion that repeats the results. **What cannot:** the problem
-and why it is open; the definition a result rests on; how far the measure can
-be trusted; the comparison that decides a main claim; a cost or an exception
-that changes it.
-
-**When it is too long**, cut in this order: what serves no link; what is said
-twice; detail that belongs in the appendix; side findings. The evidence for the
-main claims goes last, and the template is never squeezed.
-
 ## Title
 
 It is the one part every reader sees, and most see nothing else. It gives the
@@ -214,7 +151,7 @@ the answer to the problem. Give the novel part the most space.
 Each section is the story in small: it opens by saying why it follows from the
 last and what it will establish, gives the support, and closes on what has
 been shown. Titles of sections and results state what they establish; a
-figure's title says what it is (`figures.md`, Captions).
+figure's title says what it is (`drawing.md`, Captions).
 
 **From the example to the formalism.** A section that defines something builds
 it in steps: a concrete example; the intuition it shows; the formal
@@ -258,7 +195,7 @@ it works.
 ## Experiments
 
 How to get from a claim to the evidence for it, choose the setting and write
-the section is in `references/experiments.md`.
+the section is in `thinking/experiments.md`.
 
 ## Related work
 
