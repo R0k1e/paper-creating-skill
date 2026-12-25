@@ -122,7 +122,7 @@ ran" and "Table N shows the results" sentences go entirely.
 
 | The comparison is | Show it as |
 | --- | --- |
-| all systems under all conditions, the numbers others will cite | the main table: one, with every system, condition and group, the best in bold, totals last |
+| the methods against the baselines, the numbers others will cite | the main table |
 | one quantity along time, size, distance or difficulty | a line |
 | two quantities that should agree and do not | two lines or paired marks, with the gap between them as the subject |
 | what each of several actions makes of the same state | one line that splits, or the same cases before and after |
@@ -131,10 +131,23 @@ ran" and "Table N shows the results" sentences go entirely.
 | how values spread, not only their mean | the distribution, or the points themselves |
 | a few amounts, once | bars, or a sentence |
 
-- The main table comes first and holds the numbers. Each plot after it takes
-  one pattern out of it, and no two results in a row are shown in the same form
-  unless they are the same comparison: a row of bar charts is a table that was
-  not made.
+- The main table comes first. It is often read straight after the title, so it
+  answers by itself what a stranger asks of it:
+
+  | The stranger asks | The table answers with |
+  | --- | --- |
+  | What is compared? | methods as rows, named by what they do, not by a code name; systems or datasets as columns |
+  | Against what? | the baseline first, called the baseline, and the paper's own rows set apart |
+  | What does the number mean? | a head that reads as a sentence with the number ("% of answers that are correct"), and one unit for the whole table where possible |
+  | Is it high or low? | a rate, not a count, so that the scale is known; an arrow for the good direction; what is perfect, or what chance, people or the best earlier system reach |
+  | What should I see? | few columns, the measure that decides first and the others after it, the best in bold |
+
+  Raw counts without a total, two units side by side and every breakdown at once
+  are what makes a table unreadable. The breakdowns and the counts go to a full
+  table in the appendix, and the text quotes the numbers in the unit of the table.
+- Each plot after it takes one pattern out of it, and no two results in a row are
+  shown in the same form unless they are the same comparison: a row of bar
+  charts is a table that was not made.
 - A table with many empty cells is two tables. The conditions that only some
   systems ran get their own, usually in the appendix.
 - Once a display holds the numbers, the prose keeps the one to three that carry

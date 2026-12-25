@@ -123,8 +123,8 @@ Each kind answers a different question. Choose by the question; a wrong kind is 
   details needed to rebuild it. Branches and loops that matter go to the
   algorithm. If the steps are three in a row, a sentence does.
 - **Plot or table?** A plot if the claim is a pattern, a table if the reader
-  will look a number up or cite it. The main table holds all results once; a plot
-  shows a pattern in them that the table cannot, never the same cells again.
+  will look a number up or cite it. The main table gives the main comparison
+  once; a plot shows a pattern the table cannot, never the same cells again.
   Which plot fits which comparison is in `experiments.md`, Displays.
 - **Case, gallery and look inside** show that something happens, not how often.
   Say how the example was chosen, and give the count beside it.

@@ -20,6 +20,7 @@ The briefs are fixed.
 | Title alone | "This is the title of a research paper in FIELD. What is it about, what do you think it found, and what else could it mean?" |
 | Title and abstract | "Retell the paper in three sentences. Then list each term or number you could not place." |
 | Each main-text figure, without its caption | "Say in one sentence the point of this image. If it makes more than one, list them. Then: what did you notice first, and what did you have to guess?" |
+| Title and main table with its caption, nothing else | "You skim papers title first, then the main table. What is compared, and which row is the baseline? What does each measure mean, which direction is good, what is perfect? What came out, with numbers? What in the caption do the numbers contradict? What could you not understand?" |
 | Introduction | "In one sentence each, from the text alone: what kind of thing is this about, why care, what is unknown and why can existing work not settle it, what was done and what do we now know? Then list each sentence you had to reread or guess at, and why." |
 | Setup | "Describe one run from start to end and what is measured from it. What does each measurement show, and what can it not? Which terms are unexplained? What would you, as a reviewer, not yet trust?" |
 | Each main result | "What is claimed, on what evidence, and what else could explain it? What is missing for you to believe it?" |
@@ -154,7 +155,8 @@ rule itself is in the files named.
 - The figures and tables, read in order without the text, tell the story. The
   set covers the central claims, with no two answering the same question, and
   names, order and colours fixed in Figure 2 hold in all that follow. There is
-  one main table with every system and condition, and neighbouring results are
+  one main table with the baseline marked and a known scale, its breakdowns are
+  in the appendix, the text quotes it in its own unit, and neighbouring results are
   not all shown in the same form.
 - The prose beside a display does not recite it, and the appendix has text for
   each of its tables, none of which repeats another's runs.

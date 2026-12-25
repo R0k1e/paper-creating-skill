@@ -83,9 +83,14 @@ stands without the ones below it.
 | Layer | Holds | A reader who stops here knows |
 | --- | --- | --- |
 | 0 | the one sentence | what the paper is about |
-| 1 | title, abstract, Figure 1 | what the paper claims |
+| 1 | title, main table, abstract, Figure 1 | what the paper claims |
 | 2 | introduction | why it matters, what was done, where the evidence is |
 | 3 | body | why each claim holds |
+
+These are layers, not an order of reading. Many readers go from the title
+straight to the main table, look for the baseline and what the numbers mean, and
+open the abstract only if that looks useful. So the main table, with its caption,
+has to be understood by someone who has read the title and nothing else.
 
 The appendix is not a layer: it does not retell the story but is the base the
 main text stands on.
@@ -266,7 +271,7 @@ pages in `layout.md`.
 | Problem definition | fixes what the claim covers | the example of Figure 1, taken further; rarely a new one | knows what is in and out of scope |
 | Method, or how the study is built | makes the design read as inevitable | **Figure 2**: how it hangs together, one instance passing through. Then a zoom or an algorithm for the new part only | can say why each part is there |
 | Setup | lets them trust the first result | at most one small table | knows what was compared with what |
-| Main result | makes the claim believable | **the main table**, or the plot of the central finding | can name the claim, the evidence and the doubt it answers |
+| Main result | makes the claim believable, and for many decides whether to read the paper at all | **the main table**, or the plot of the central finding | from the title and the table alone, says what is compared with what, what a good number is and what came out |
 | Further results | say why, how far, at what cost | one display per claim, each in the form of its comparison | the same, for each claim |
 | Discussion | says what it means | none, or one that brings the results together | knows what to do differently |
 | Related work | shows what is new | none, or one table of properties | can say how this differs from the closest work |

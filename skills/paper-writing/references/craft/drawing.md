@@ -178,6 +178,9 @@ The caption keeps a fixed order:
   in the words of the text.
 - The test: someone who sees only this figure and its caption says what was
   compared, how to read it and what came out.
+- The main table is the exception in length: a reader may come to it from the
+  title, so its caption also says in one sentence what was done, and explains each
+  measure with an example. Its conclusion is checked against every cell.
 - What the figure already shows is not described ("the blue bar is higher").
   Setup, reasons and further findings go to the text.
 - Three sentences or so, about 25 to 45 words. Parts 2 and 3 are left out where
