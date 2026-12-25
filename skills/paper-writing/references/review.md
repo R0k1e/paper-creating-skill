@@ -148,6 +148,8 @@ rule itself is in the files named.
 - Each figure has been looked at on the compiled page at 100% and in grey: its
   text is readable, the first thing seen is its claim, and no difference rests
   on colour alone.
+- All figures have been looked at together on one sheet: one typeface, one
+  drawing style, and each colour with one meaning.
 - Words inside every figure match the text; the text interpreting it is beside
   it. `scripts/check_figures.py` reports nothing.
 

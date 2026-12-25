@@ -71,6 +71,24 @@ figure loads.
 say; explanation goes to the caption and the text. Text inside a figure
 follows the paper's terms and claims, and changes with them.
 
+**Taste.** Rules prevent faults; they do not make a figure good. A first
+output looks like the tool that made it, and is never the final one.
+1. **Start from a reference.** Pick two or three published figures of the same
+   kind that the author likes, and say what exactly is good in each: spacing,
+   typeface, palette, line weight, amount of text. Take these, not the drawing.
+   Ask the author for them once and keep them beside the paper.
+2. **Draw two or three versions that really differ** in form or style, not in
+   shade, at printed size, from the same data.
+3. **Choose side by side.** Taste is reliable in comparison and vague in
+   description: ask "which one, and what bothers you in it", not "is it good".
+   The author's choice settles the style for the whole set.
+4. **Look, name, fix, look again.** Render it, name the ugliest thing in it,
+   fix that one, and render again, until nothing stands out but the claim. Most
+   often it is: things almost aligned; text touching text or a frame; too many
+   sizes, frames or colours; uneven gaps; default colours and fonts.
+5. **Look at the whole set on one sheet.** Two typefaces, two drawing styles, or
+   one colour with two meanings are seen only there.
+
 **Look at it as the reader will:** on the compiled page at 100%, then in grey,
 then from arm's length. What stands out from there should be the claim.
 
