@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "paper-creating: agent skills for research, writing and launch of a paper"
+message: "If you use these skills, please cite this repository."
+type: software
+authors:
+  - alias: R0k1e
+repository-code: "https://github.com/R0k1e/paper-creating-skill"
+license: MIT
+version: 3.1.0

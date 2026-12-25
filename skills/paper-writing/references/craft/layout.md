@@ -3,6 +3,17 @@
 A reviewer sees the pages before reading a sentence, and ragged pages read as
 an unfinished paper. Open this file when the content is settled.
 
+- **The venue's rules come first.** They differ by venue, year and track, so
+  they are looked up on its own site when the venue is chosen, again when it
+  changes and before submitting: pages for the main text and what counts
+  towards them, the heading after which nothing counts, one or two columns,
+  length of the abstract, required sections and checklists, anonymity, file
+  format. Download the template of this year into a folder of its own. The
+  answers stand once, in `review.json` (`venue`, `main_pages`, `checks`; format
+  in `scripts/check_all.py`), and every script reads them from there. Moving to
+  another venue means a new template and new answers there, then the space
+  divided anew ("Space" below), Figure 1 and full-width floats placed anew, and
+  every page looked at.
 - **Page budget.** It is used in full, and the main text ends within it. How it
   is divided is settled before writing: see "Space" below.
 - **Lines and columns.** No paragraph, caption or abstract ends on a few words,
@@ -32,6 +43,9 @@ an unfinished paper. Open this file when the content is settled.
   template command) is a template change, wherever it is written. A setting on
   one element (the spacing of one list, the size of one table, the placement of
   one figure) is not. Venues reject papers for the first kind.
+  `scripts/check_template.py main.tex --official FOLDER` compares the style files
+  with the venue's and finds such settings; `--loads "[review]{style}"` makes
+  sure that the option for an anonymous submission is on.
 - **Appendix.** It starts on a new page, and is laid out with the same care:
   readable type (no table below the size of a caption), space between rows,
   each float beside its paragraph. Narrow tables stand in pairs across the

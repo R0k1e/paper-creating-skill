@@ -1,18 +1,19 @@
 # paper-creating
 
-Two Agent Skills that take a paper from question to submission.
+Three Agent Skills that take a paper from question to readers.
 
 | Skill | Use it | Ends when |
 | --- | --- | --- |
 | **paper-research** | from the first idea on: is it worth asking, what to test, which baselines, what did the data say | the claims stand against their strongest doubt, and the author has agreed to a one-page brief |
 | **paper-writing** | from the brief on: story, figures, text, review | strangers who read each part can retell it, and no finding is open |
+| **paper-launch** | from the finished PDF on: code and data for others, preprint, README, project page, icon, clip | a stranger can run it, every piece agrees with the paper, and the author has said go |
 
-They are two because they want opposite things. Research keeps everything that was
+Research and writing are apart because they want opposite things. Research keeps everything that was
 tried and several claims at once; a paper keeps one story and drops its history.
 One page connects them, `research/brief.md`, and a gap found in writing goes back.
 Each skill also works alone.
 
-Both work the same way: what has to be there is written down beforehand, fresh
+They work the same way: what has to be there is written down beforehand, fresh
 agents that do not know the answer look at the result, and a script compares and
 decides. The agent repairs what is found and runs it again; the author is asked
 only about the idea, the claims and the money.
@@ -71,6 +72,7 @@ skills/paper-writing/
     ├── build_figures.py      build a set of figures, check it, show it on one sheet
     ├── check_layout.py       short last lines, empty column bottoms, page limit (PDF)
     ├── check_tightness.py    columns that look full but were stretched (LaTeX source)
+    ├── check_template.py     the venue's template as published, nothing squeezed (LaTeX source)
     ├── check_figures.py      low-resolution rasters, unembedded or Type 3 fonts (PDF)
     ├── check_citations.py    references that cannot be found or disagree with their record
     ├── check_claims.py       ledger of citing sentences checked against the cited work
@@ -79,6 +81,28 @@ skills/paper-writing/
     ├── check_layers.py       symbols, equations and numbers where the abstract and introduction exclude them
     └── measure_sections.py   pages taken by each part, for one paper or a set (PDF)
 ```
+
+Page limit, template and rules are looked up for the venue at hand and stand once in
+`review.json`; nothing in the skill is tied to one venue.
+
+## paper-launch
+
+```
+skills/paper-launch/
+├── SKILL.md              the seven steps, who does what, the checks
+├── references/
+│   ├── opensource.md     what to release, licences, a repository that works for a stranger
+│   ├── entries.md        arXiv, Hugging Face, project page, something to try, posts, the day
+│   └── showing.md        icon, cover, clip
+├── assets/clip.html      an example clip: a page that can be moved in time
+└── scripts/
+    ├── check_release.py  secrets and private words (also in the history), missing files, a fresh copy that runs
+    ├── check_launch.py   every piece agrees with the paper and is understood by fresh readers
+    └── make_clip.py      page to mp4, cover and a sheet of still moments
+```
+
+It publishes nothing by itself. `check_launch.py` sends the README, the page and stills
+of the clip to the model that reads them; `make_clip.py` needs Chrome and ffmpeg.
 
 ## Install
 
@@ -89,12 +113,12 @@ skills/paper-writing/
 /plugin install paper-creating@paper-creating
 ```
 
-**Any agent tool that reads Agent Skills:** copy or link both skill folders into
+**Any agent tool that reads Agent Skills:** copy or link the three skill folders into
 its skills directory, for example:
 
 ```sh
 git clone https://github.com/R0k1e/paper-creating-skill
-for s in paper-research paper-writing; do
+for s in paper-research paper-writing paper-launch; do
   ln -s "$PWD/paper-creating-skill/skills/$s" ~/.claude/skills/$s   # Claude Code; ~/.codex/skills for Codex
 done
 ```

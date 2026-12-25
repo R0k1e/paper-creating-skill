@@ -107,6 +107,8 @@ The story is the same; the wrapping is not.
 | Identity | anonymous; no logos, names or links that identify | logos, project page, code, data and demo links on the first page |
 | Persuades by | title, abstract, Figure 1, tidy pages | the same, plus something to try |
 
+Making the public version and everything around it is `paper-launch`.
+
 Learn presentation from papers that spread widely, and what counts as sound
 from papers that were reviewed well. Votes and likes measure reach: large
 teams, a release, promotion. They are no evidence that a claim or a way of

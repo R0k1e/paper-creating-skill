@@ -348,7 +348,10 @@ def test_check_all_does_not_take_the_writers_word(tmp_path):
     assert code == 1 and "the words are still there" in out
     (tmp_path / "findings.json").write_text(json.dumps([{**entry, "fault": "gone words"}]))
     code, out = _run("check_all.py", config)
-    assert "ok   findings and brief" in out and "ok   cold_read.py" in out
+    assert "look up the rules of this venue" in out and "FAIL findings" in out
+    config.write_text(json.dumps({**json.loads(config.read_text()), "main_pages": 9, "venue": {"name": "Any", "rules": "https://example.org", "checked": "2026-01-01"}}))
+    code, out = _run("check_all.py", config)
+    assert "ok   findings, brief and venue" in out and "ok   cold_read.py" in out
 
 
 def test_check_all_holds_the_paper_to_the_brief(tmp_path):
@@ -378,3 +381,17 @@ def test_an_unconfirmed_reference_does_not_pass_in_silence(monkeypatch, tmp_path
     with pytest.raises(SystemExit) as done:
         cc.main()
     assert done.value.code == code
+
+
+def test_sections_of_a_one_column_paper_with_plain_headings(tmp_path):
+    doc = pymupdf.open()
+    for heads in (["1 INTRODUCTION", "2 METHOD"], ["3 RESULTS", "REFERENCES"]):
+        page = doc.new_page()
+        for i, head in enumerate(heads):
+            page.insert_text((72, 80 + 330 * i), head, fontsize=13, fontname="tiro")
+            for k in range(15):
+                page.insert_text((72, 100 + 330 * i + 14 * k), "Cats sleep for most of the day, and nobody has counted for how long they do.", fontsize=10, fontname="tiro")
+    doc.save(tmp_path / "one.pdf")
+    code, out = _run("measure_sections.py", tmp_path / "one.pdf")
+    assert code == 0 and "1 of 1 papers read" in out
+    assert [line.split()[-1] for line in out.splitlines() if "%" in line] == ["INTRODUCTION", "METHOD", "RESULTS"], out

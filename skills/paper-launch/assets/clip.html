@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- A clip as a function of time. seek(t) draws the moment t from nothing, so frames never depend on each other.
+     Build: uv run scripts/make_clip.py assets/clip.html --out clip.mp4 --sheet sheet.png -->
+<meta charset="utf-8">
+<style>
+  :root { --ink: #092034; --quiet: #5F6B76; --rule: #C9D0D6; --good: #14866A; --good-fill: #E6F6F0; --bad: #C0392B; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 720px; overflow: hidden; position: relative; color: var(--ink); background: #fff; font: bold 34px/1.35 "Comic Neue", "Source Sans 3", sans-serif; }
+  .say { position: absolute; left: 90px; right: 90px; top: 56px; font-size: 46px; opacity: 0; }
+  .doc { position: absolute; left: 90px; width: 560px; height: 62px; border: 3px solid var(--rule); border-radius: 10px; padding: 6px 20px; background: #fff; }
+  .doc.hit { border-color: var(--good); background: var(--good-fill); color: var(--good); }
+  #cut { position: absolute; left: 60px; width: 640px; border-top: 5px dashed var(--bad); }
+  #answer { position: absolute; left: 790px; top: 330px; width: 400px; font-size: 40px; }
+</style>
+<p class="say" data-from="0" data-to="4">A search finds eight pages.</p>
+<p class="say" data-from="4" data-to="8">Only the first five are read.</p>
+<p class="say" data-from="8" data-to="13">The page with the answer was found. It was cut.</p>
+<div id="docs"></div><div id="cut"></div><div id="answer"></div>
+<script>
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const ease = x => x * x * (3 - 2 * x);
+  const during = (t, from, length = 0.5) => ease(clamp((t - from) / length));   // 0 before `from`, 1 after it
+  const $ = s => document.querySelector(s);
+  for (let i = 0; i < 8; i++) $("#docs").insertAdjacentHTML("beforeend", `<div class="doc" style="top:${170 + 66 * i}px">page ${i + 1}</div>`);
+  window.duration = 13;
+  window.seek = t => {
+    for (const s of document.querySelectorAll(".say")) s.style.opacity = during(t, +s.dataset.from, 0.3) * (1 - during(t, +s.dataset.to - 0.3, 0.3));
+    document.querySelectorAll(".doc").forEach((d, i) => {
+      d.style.opacity = during(t, 0.3 + 0.2 * i) * (i > 4 ? 1 - 0.65 * during(t, 5) * (i === 5 ? 1 - during(t, 8.5) : 1) : 1);
+      d.classList.toggle("hit", i === 5 && t > 8.5);
+    });
+    $("#cut").style.top = 170 + 66 * 5 - 5 + "px"; $("#cut").style.opacity = during(t, 4.4);
+    $("#answer").textContent = t > 6 ? "“No page has the answer.”" : ""; $("#answer").style.opacity = during(t, 6);
+  };
+  seek(0);
+</script>

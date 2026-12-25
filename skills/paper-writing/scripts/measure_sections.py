@@ -5,11 +5,11 @@
 # ///
 """Pages taken by each part of a compiled paper, for comparison with "Space" in references/craft/layout.md.
 
-Usage: uv run measure_sections.py paper.pdf [more.pdf ...] [--heading-size 12]
+Usage: uv run measure_sections.py paper.pdf [more.pdf ...] [--heading-size N]
 
-One paper: one line per section. Several papers: median and middle half per kind of part. Two-column layouts with bold
-numbered section headings of one size (ACL and similar); set --heading-size for another template. Floats count to the
-section they stand in. Kinds are guessed from heading words, so read the per-section output for a paper that matters.
+One paper: one line per section. Several papers: median and middle half per kind of part. One or two columns and the
+size of the section headings are read from each paper (the size of its "Introduction"). Floats count to the section
+they stand in. Kinds are guessed from heading words, so read the per-section output for a paper that matters.
 """
 import argparse
 import collections
@@ -31,18 +31,24 @@ def kind(title):
 
 def sections(path, size):
     """[(title, start)] with positions in pages, and the number of captions before the end of the main text."""
-    heads, captions = [], []
-    for n, page in enumerate(pymupdf.open(path)):
+    heads, captions, doc = [], [], pymupdf.open(path)
+    everything = [(max(s["size"] for s in line["spans"]), "".join(s["text"] for s in line["spans"]).strip(), line["bbox"][0] > page.rect.width / 2 - 5)
+                  for page in doc for block in page.get_text("dict")["blocks"] for line in block.get("lines", []) if line["spans"]]
+    size = size or next((s for s, t, _ in everything if re.fullmatch(r"(1\.?\s*)?introduction", t.lower())), 0)
+    body = max(collections.Counter(round(s, 1) for s, t, _ in everything if len(t) > 30).items(), key=lambda x: x[1], default=(0,))[0]
+    two = sum(right for _, t, right in everything if len(t) > 30) > 0.2 * sum(len(t) > 30 for _, t, _ in everything)
+    for n, page in enumerate(doc):
         w, h, number = page.rect.width, page.rect.height, None
         for block in page.get_text("dict")["blocks"]:
             for line in block.get("lines", []):
                 text = "".join(s["text"] for s in line["spans"]).strip()
                 x, y = line["bbox"][:2]
-                at = n + (x > w / 2) / 2 + max(0, min(1, (y - 70) / (h - 140))) / 2
+                down = max(0, min(1, (y - 70) / (h - 140)))
+                at = n + (x > w / 2) / 2 + down / 2 if two else n + down
                 if re.match(r"(Figure|Table) \d+:", text):
                     captions.append(at)
                 big = abs(max((s["size"] for s in line["spans"]), default=0) - size) < 0.2
-                if not big or not any(re.search("Bold|Medi|BX", s["font"]) for s in line["spans"]):
+                if not big or size < body + 0.5 and not any(re.search("Bold|Medi|BX", s["font"]) for s in line["spans"]):
                     continue
                 numbered = re.match(r"\d{1,2}\.?\s+([A-Z].+)$", text)
                 if re.fullmatch(r"\d{1,2}\.?", text):
@@ -60,7 +66,7 @@ def sections(path, size):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pdf", nargs="+")
-    ap.add_argument("--heading-size", type=float, default=12)
+    ap.add_argument("--heading-size", type=float, default=0)
     args = ap.parse_args()
     found = {p: r for p in args.pdf if (r := sections(p, args.heading_size))}
     print(f"{len(found)} of {len(args.pdf)} papers read")

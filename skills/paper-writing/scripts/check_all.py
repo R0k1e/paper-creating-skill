@@ -7,7 +7,12 @@ Exit 0 only if every script passes, every piece has been read cold in its presen
 and understood, and no finding is open. It reads nothing itself: run cold_read.py first.
 
 review.json holds, besides what cold_read.py uses:
-    "checks": [["check_layout.py", "{pdf}", "--page-limit", "8", "--end-marker", "Limitations"],
+    "main_pages": the pages the venue allows for the main text
+    "venue": {"name": "...", "rules": "address of its call and format rules", "checked": "2026-01-31"}
+        looked up for this venue and year, never remembered. Its folder of official style files
+        goes to check_template.py
+    "checks": [["check_layout.py", "{pdf}", "--page-limit", "{pages}", "--end-marker", "HEADING AFTER THE MAIN TEXT"],
+               ["check_template.py", "main.tex", "--official", "FOLDER"],
                ["check_figures.py", "{pdf}"],
                ["check_citations.py", "refs.bib", "--tex", "main.tex"]]
         paths are relative to review.json
@@ -76,7 +81,7 @@ def main():
         sys.exit('review.json names no "checks"')
 
     def call(command):
-        words = [str(HERE / command[0]), *(w.replace("{pdf}", config["pdf"]) for w in command[1:])]
+        words = [str(HERE / command[0]), *(w.replace("{pdf}", config["pdf"]).replace("{pages}", str(config.get("main_pages"))) for w in command[1:])]
         return subprocess.run([sys.executable, *words], capture_output=True, text=True, cwd=folder, check=False)
 
     commands = [*config["checks"], ["cold_read.py", path.name, "--check"]]
@@ -89,10 +94,13 @@ def main():
                 lines = (done.stdout + done.stderr).strip().splitlines()
                 print(*(f"     {x}" for x in lines[-12:]), sep="\n")
     left = findings(path.with_name("findings.json"), folder / config["pdf"])
+    venue = config.get("venue") or {}
+    left += [f'review.json: "venue" has no "{x}": look up the rules of this venue and year' for x in ("name", "rules", "checked") if not venue.get(x)]
+    left += [] if config.get("main_pages") else ['review.json has no "main_pages"']
     if config.get("brief"):
         left += brief(folder / config["brief"], folder / config["pdf"])
     failed += bool(left)
-    print(f"{'FAIL' if left else 'ok  '} findings and brief", *(f"     {x}" for x in left), sep="\n")
+    print(f"{'FAIL' if left else 'ok  '} findings, brief and venue", *(f"     {x}" for x in left), sep="\n")
     print("not finished" if failed else "finished")
     return 1 if failed else 0
 

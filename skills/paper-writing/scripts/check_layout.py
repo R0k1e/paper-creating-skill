@@ -25,7 +25,7 @@ code, numbered algorithm lines and indented lines are skipped.
 
 Usage:
     uv run check_layout.py paper.pdf \
-        [--end-marker Limitations] [--page-limit 8] [--short 0.5] [--gap 1]
+        [--end-marker HEADING] [--page-limit N] [--short 0.5] [--gap 1]
 
 Exit status is 1 if any problem is found, so it can gate a build.
 """
@@ -181,6 +181,7 @@ def main():
             room += full * (1 + two) * (args.page_limit - end_page - 1)
             print(f"about {max(0, int(room))} lines left before the page limit")
 
+    abstract = min((r.y0 for r in doc[0].search_for("Abstract")), default=0)
     for number, page in enumerate(doc):
         lines = page_lines(page, size)
         for index, col in enumerate(columns(page, lines)):
@@ -195,9 +196,11 @@ def main():
                     continue
                 if abs((x0 + x1) / 2 - (left + right) / 2) < 2 and x1 < right - 10:
                     continue  # centred: an equation or a caption line
+                if number == 0 and y1 < abstract:
+                    continue  # title and authors
                 if text.rstrip().endswith(":") or re.match(r"\d+:\s", text):
                     continue
-                if re.search(r"\d+(\.\d+)+\s*$", text):
+                if re.search(r"\d+(\.\d+)+\s*$", text) or re.match(r"([A-Z]|\d+)(\.\d+)+\s", text):
                     continue  # numbered heading
                 if x1 - x0 < args.short * width:
                     problems += 1
