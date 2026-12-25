@@ -57,6 +57,10 @@ title card or a moment that only makes sense later.
 **3. The story.** One case from start to end: who does what for whom; what goes wrong; the
 turn that makes it surprising; that it is common; what helps, and what it leaves;
 the name. Something changes every one or two seconds.
+- The name of the paper is spoken at the moment the viewer sees what it means, not
+  for the first time at the end. It names the problem; the remedy need not fit under it.
+- Where the obvious fix fails, show it failing: that is why the paper's remedy is needed.
+- The end answers the cover: what to do now, in one line, beside the name.
 
 **4. Clean, but not abstract.** These pull against each other, and both are needed.
 - *Clean*: an empty background, two or three things that are known at once, one thing
