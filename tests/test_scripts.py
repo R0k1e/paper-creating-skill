@@ -368,6 +368,8 @@ def test_cold_read_hands_over_the_pdf_itself(tmp_path):
 
 @pytest.mark.parametrize(("extra", "code"), [([], 1), (["--by-hand", "a: the book itself"], 0)])
 def test_an_unconfirmed_reference_does_not_pass_in_silence(monkeypatch, tmp_path, extra, code):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import check_citations as cc
     bib = tmp_path / "r.bib"
     bib.write_text("@book{a,\n title = {A Rare Book},\n author = {Doe, Jane},\n year = {1950}\n}\n")
     monkeypatch.setattr(cc, "arxiv_lookup_batches", lambda *_: {})
