@@ -80,7 +80,8 @@ imitated voice of a real person is not used without that person's consent.
 **6. True.** The case is a recorded one, shortened, and the crowd is drawn from the results, one
 mark for each case, by a script. Look at the data before writing the line over it: what
 one expects to see happening may not be there. Numbers follow the paper's own rule of
-counting. Cases that the remedy leaves wrong stay in the picture, and a cost that the
+counting. A number does not roll from one value to the next: stopped half-way it reads as a
+result. Cases that the remedy leaves wrong stay in the picture, and a cost that the
 clip leaves out is told to the author and stands in the README.
 
 **7. The author chooses.** Two or three ideas that differ in what is seen moving, as rough
