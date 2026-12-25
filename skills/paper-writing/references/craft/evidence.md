@@ -52,8 +52,10 @@ at.
   preprint. Give such an entry the URL of its page at the venue, which then
   decides. It queries Crossref, arXiv, Semantic Scholar, DBLP, OpenReview and
   Open Library with the .bib's own titles and identifiers, and skips a service
-  that answers with a rate limit or bot check. It cannot judge whether a work
-  says what the paper attributes to it.
+  that answers with a rate limit or bot check. An entry that no service
+  confirms, or whose authors it could not compare, fails until it is compared
+  by hand and named with its source (`--by-hand`). It cannot judge whether a
+  work says what the paper attributes to it.
 - `scripts/check_claims.py LEDGER.json FILE.tex ...`: the sentences that cite a
   work and are not yet recorded as checked against it. A reader checks each
   against the work and records the result with `--record ID --verdict supported

@@ -36,8 +36,10 @@ bot check or a rate limit is reported as unavailable, not bypassed.
 Usage:
     uv run check_citations.py references.bib [--tex main.tex sections/]
         [--cache citations_cache.json] [--only KEY ...]
+        [--by-hand "KEY: where it was checked" ...]
 
-Exit status is 1 if any problem is found.
+Exit status is 1 if any problem is found, or if an entry could not be confirmed, or its
+authors not compared with the version cited, and --by-hand does not say who did.
 """
 
 import argparse
@@ -682,7 +684,9 @@ def main():
     ap.add_argument("--tex", nargs="*", help=".tex files or folders, to compare cited and listed keys")
     ap.add_argument("--cache", help="JSON file that keeps lookups between runs")
     ap.add_argument("--only", nargs="*", help="check only these keys")
+    ap.add_argument("--by-hand", nargs="*", default=[], metavar="KEY: SOURCE", help="entries compared with a source by hand")
     args = ap.parse_args()
+    by_hand = {k.strip(): v.strip() for k, _, v in (x.partition(":") for x in args.by_hand) if v.strip()}
 
     entries, dup_keys = parse_bib(pathlib.Path(args.bib).read_text(encoding="utf-8"))
     cache = {}
@@ -748,13 +752,16 @@ def main():
 
     for host in sorted(unavailable_hosts):
         print(f"  note: {host} had lookups skipped (rate limited / unavailable)")
+    for key in sorted({*unconfirmed, *other_version} & set(by_hand)):
+        print(f"  note: {key}: checked by hand against {by_hand[key]}")
+    unconfirmed, other_version = ([k for k in ks if k not in by_hand] for ks in (unconfirmed, other_version))
     if unconfirmed:
         print(f"  not confirmed, run again later or check by hand: {', '.join(unconfirmed)}")
     if other_version:
         print(f"  authors not checked against the version cited, compare by hand: {', '.join(other_version)}")
-    print(f"{len(keys)} entries checked, {problems} problems")
+    print(f"{len(keys)} entries checked, {problems} problems, {len({*unconfirmed, *other_version})} left to check by hand")
     print(f"{skipped} entries had lookups skipped because a service was unavailable")
-    sys.exit(1 if problems else 0)
+    sys.exit(1 if problems or unconfirmed or other_version else 0)
 
 
 if __name__ == "__main__":

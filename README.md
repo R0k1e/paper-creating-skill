@@ -119,12 +119,14 @@ Ask the agent for the work; the skill loads when the task is about a paper.
 one piece and say what they understood; then a fresh agent reviews the whole
 paper against the skill, stop by stop.
 
-`cold_read.py` hands pieces of the paper, and the PDF itself, to fresh agents. It starts them with the command set in `review.json` (Claude Code by
-default), which sends them the pieces of the paper. `icons.py` sends only search words and icon names to Iconify.
-`check_citations.py` sends only titles, DOIs, arXiv identifiers, ISBNs and
-URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, DBLP,
-OpenReview, Open Library, doi.org and the entries' own URLs. `check_tightness.py` needs tectonic
-or latexmk, and builds a temporary copy of the paper.
+`cold_read.py` hands pieces of the paper, and the PDF itself, to fresh agents.
+It starts them with the command set in `review.json` (Claude Code by default),
+which sends them the pieces of the paper. `icons.py` sends only search words
+and icon names to Iconify. `check_citations.py` sends only titles, DOIs, arXiv
+identifiers, ISBNs and URLs from the `.bib` file to Crossref, arXiv, Semantic
+Scholar, DBLP, OpenReview, Open Library, doi.org and the entries' own URLs.
+`check_tightness.py` needs tectonic or latexmk, and builds a temporary copy of
+the paper.
 
 ## Sources
 

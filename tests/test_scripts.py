@@ -364,3 +364,15 @@ def test_cold_read_hands_over_the_pdf_itself(tmp_path):
         "print('cats sleep' if pathlib.Path(path).read_bytes()[:4] == b'%PDF' else 'nothing')")
     code, out = _run("cold_read.py", config)
     assert code == 0, out
+
+
+@pytest.mark.parametrize(("extra", "code"), [([], 1), (["--by-hand", "a: the book itself"], 0)])
+def test_an_unconfirmed_reference_does_not_pass_in_silence(monkeypatch, tmp_path, extra, code):
+    bib = tmp_path / "r.bib"
+    bib.write_text("@book{a,\n title = {A Rare Book},\n author = {Doe, Jane},\n year = {1950}\n}\n")
+    monkeypatch.setattr(cc, "arxiv_lookup_batches", lambda *_: {})
+    monkeypatch.setattr(cc, "check_entry", lambda _e, _c, _i, unavailable: unavailable.add(cc.UNCONFIRMED) or [])
+    monkeypatch.setattr(sys, "argv", ["check_citations.py", str(bib), *extra])
+    with pytest.raises(SystemExit) as done:
+        cc.main()
+    assert done.value.code == code
