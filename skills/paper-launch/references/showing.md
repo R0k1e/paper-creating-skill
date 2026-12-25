@@ -55,11 +55,17 @@ writing the line over it: what one expects to see happening may not be there.
 
 **Attention.** The first second shows the strangest true thing, large, not a title or a
 calm beginning. Something changes every one or two seconds, one thing at a time, and
-the eye is led by size, colour and movement. A wall of detail is welcome as a picture
-when only one thing in it has to be seen.
+the eye is led by size, colour and movement.
 
-**Words** are captions: up to eight, over a picture that already says it, away from what is
-to be seen, for a second and then a quarter of a second for each word. The last picture
+**Clean.** Movement tells it, not text. An empty background, two or three shapes a viewer
+knows at once, one strong colour with one meaning, kept from the first second to the
+last. Text on a page becomes grey bars; only the line that matters is marked. No
+legends, counters, labels or second measures: what needs a legend is drawn too
+richly. Many cases may fill the screen when each is the same simple shape. For every
+thing on the screen ask what is lost without it, and take out what is not missed.
+
+**Words** are few, a dozen or two in the whole clip: up to four at a time, next to a picture
+that already says it, away from what is to be seen, for a second and then a quarter of a second for each word. The last picture
 is the name and where to find it, for two seconds.
 
 It passes when
