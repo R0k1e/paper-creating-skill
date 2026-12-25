@@ -106,6 +106,36 @@ blurred sheet when they are drawn:
 - Each hands something to the next: a name, a colour, an order, a case.
 - The appendix continues the sequence, in the paper's order.
 
+## Where each goes, and how wide
+
+A display stands where its question comes up in the reader's mind, not where the
+numbers were produced.
+
+| Place | The reader asks | Usually |
+| --- | --- | --- |
+| first page | why should I care? | the case or the one telling plot (Figure 1) |
+| end of the introduction, start of the method | how does it hang together? | structure or process (Figure 2) |
+| method | what exactly happens in this part? | a zoom into the new part; the algorithm |
+| setup | what was tested on what? | one small table of data, conditions or make-up; often none |
+| main result | does it hold? | the main table, or the plot of the central finding, on the first page of the results |
+| after it | why, when, at what cost? | ablation, trend, trade-off: one display per claim, in the order of the claims |
+| end of the results | what does it look like, where does it fail? | gallery or look inside |
+| related work, conclusion | | none; at most a table comparing properties |
+| appendix | can I check or rebuild it? | full tables, per-group results, prompts, more examples |
+
+- A display that answers no question the text has raised by then moves or goes.
+- Cut to the appendix first: a table whose pattern a plot already shows, then
+  setup tables, then second examples. Never the main result.
+
+**One column or two.** Width follows the content, not the importance. Draw it at
+one column first, at the final type size. It takes the full width when the
+sentence needs a long left-to-right run (a process of four stages or more), more
+than about five columns of numbers, or panels that must be compared in one row.
+A full-width figure with air in it, or whose parts would stack as well, belongs
+in one column: it costs twice the space, and it can only stand at the top of a
+page, often a page away from its text. In a one-column venue the same question is
+full width or text wrapped around it.
+
 ## Figure 1: the teaser
 
 It leaves the impression of the central idea. It shows the problem and the
@@ -142,9 +172,8 @@ In 44 award papers surveyed by others, two-column papers had Figure 1 on page 1
 in 21 of 26 cases, with the longest caption of the paper (median 65 words,
 against 42 for all figures), and about one figure or table per page.
 
-In two-column venues it is usually a one-column figure at the top of the
-right column; in one-column venues, a full-width figure under the title or
-the first paragraph.
+In two-column venues it usually stands at the top of the right column; in
+one-column venues, under the title or the first paragraph.
 
 ## Figure 2: the overview
 
@@ -167,8 +196,8 @@ structure depends on what the paper contributes:
    that no box is abstract.
 
 Figures 1 and 2 use the same names and symbols, and when both draw the system
-they show the same parts. It stands early in the method and is usually full
-width; one column is enough when the structure fits it.
+they show the same parts. A pipeline usually needs the full width; a grid or a
+model of a few parts fits one column.
 
 ## Results figures
 
