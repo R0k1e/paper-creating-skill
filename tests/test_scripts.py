@@ -282,3 +282,70 @@ def test_figure_kit_is_consistent():
         assert 'href="style.css"' in text and 'src="fit.js"' in text and "The sentence:" in text, page.name
         for name in re.findall(r"var\((--[\w-]+)\)", text + css):
             assert f"{name}:" in css, f"{page.name}: {name}"
+
+
+def _tiny_paper(folder, reader_says, expect, extra=None):
+    """A one-page paper, a reader that always gives one answer, and a grader that quotes it honestly."""
+    import json
+
+    import pymupdf
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 80), "Cats Sleep Most of the Day", fontsize=18)
+    page.insert_text((72, 120), "We watch cats and count how long they sleep in a day.", fontsize=10)
+    doc.save(folder / "main.pdf")
+    (folder / "reader.py").write_text(f"import sys; sys.stdin.read(); print({reader_says!r})")
+    (folder / "grader.py").write_text(
+        "import json, re, sys\n"
+        "t = sys.stdin.read(); a = t.split('=== ANSWER OF READER 1 ===')[1].split('===')[0].strip()\n"
+        "ps = re.findall(r'(?m)^(\\d+)\\. (.*)$', t.split('POINTS')[-1].split('===')[0])\n"
+        "print(json.dumps({'points': [{'point': int(n), 'quotes': [p if p in a else ''] * 2} for n, p in ps], 'unclear': []}))\n"
+    )
+    config = {"pdf": "main.pdf", "expect": expect, "checks": [["check_figures.py", "{pdf}"]], **(extra or {})}
+    config["reader"] = f"{sys.executable} {folder / 'reader.py'}"
+    config["grader"] = f"{sys.executable} {folder / 'grader.py'}"
+    (folder / "review.json").write_text(json.dumps(config))
+    return folder / "review.json"
+
+
+def _run(script, *args):
+    done = subprocess.run([sys.executable, str(SCRIPTS / script), *map(str, args)], capture_output=True, text=True, check=False)
+    return done.returncode, done.stdout + done.stderr
+
+
+def test_cold_read_passes_only_what_the_reader_said(tmp_path):
+    config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["cats sleep"]})
+    assert _run("cold_read.py", config, "--check")[0] == 1  # nothing has been read yet
+    assert _run("cold_read.py", config)[0] == 0
+    assert _run("cold_read.py", config, "--check")[0] == 0
+    config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["dogs bark"]})
+    code, out = _run("cold_read.py", config)
+    assert code == 1 and "dogs bark" in out and "no longer expected: cats sleep" in out
+
+
+def test_cold_read_result_is_stale_after_an_edit(tmp_path):
+    import pymupdf
+
+    config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["cats sleep"]})
+    assert _run("cold_read.py", config)[0] == 0
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 80), "Cats Hardly Ever Sleep", fontsize=18)
+    doc.save(tmp_path / "main.pdf")
+    code, out = _run("cold_read.py", config, "--check")
+    assert code == 1 and "changed since it was read" in out
+
+
+def test_check_all_does_not_take_the_writers_word(tmp_path):
+    import json
+
+    config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["cats sleep"]})
+    _run("cold_read.py", config)
+    assert "no review has been recorded" in _run("check_all.py", config)[1]
+    entry = {"where": "Section 1", "fault": "count how long they sleep", "problem": "vague", "status": "fixed"}
+    (tmp_path / "findings.json").write_text(json.dumps([entry]))
+    code, out = _run("check_all.py", config)
+    assert code == 1 and "the words are still there" in out
+    (tmp_path / "findings.json").write_text(json.dumps([{**entry, "fault": "gone words"}]))
+    code, out = _run("check_all.py", config)
+    assert "ok   findings" in out and "ok   cold_read.py" in out

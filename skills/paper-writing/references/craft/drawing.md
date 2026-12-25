@@ -7,10 +7,11 @@ words, everything aligned, and one thing that stands out.
 
 **Format.**
 - Diagrams and plots are vector, always, included as PDF, with the source kept.
-  Diagrams are drawn in HTML/CSS with inline SVG, which aligns, wraps and spaces
-  by itself, and printed to PDF; plots in a plotting library. TikZ suits a
-  diagram made mostly of formulas; slides or Figma, one the author draws by hand. Raster only for photographs and screenshots, at 300 dpi or
-  more at printed size.
+  Diagrams are drawn in HTML/CSS with inline SVG, which aligns, wraps and
+  spaces by itself, and printed to PDF; plots in a plotting library. TikZ suits
+  a diagram made mostly of formulas; slides or Figma, one the author draws by
+  hand. Raster only for photographs and screenshots, at 300 dpi or more at
+  printed size.
 - Embed all fonts; avoid Type 3 fonts (in matplotlib, `pdf.fonttype: 42`).
 - `uv run scripts/check_figures.py paper.pdf` reports low-resolution rasters,
   inline rasters to review, and fonts that are not embedded or are Type 3.
@@ -26,8 +27,8 @@ words, everything aligned, and one thing that stands out.
 **Colour.**
 - Start in grey. Where one system or condition is the subject, it has the
   strong colour and is drawn last, on top; the others stay pale. Where all are
-  equals, no colour is louder than the rest. Give colour only to what the claim is about, and one strong
-  colour to the thing the reader should see first.
+  equals, no colour is louder than the rest. Give colour only to what the claim
+  is about, and one strong colour to the thing the reader should see first.
 - Three hues at most beside grey; four or more groups are better split into
   panels or labelled directly. A colour means one thing, and keeps it in every
   figure.
@@ -44,12 +45,12 @@ words, everything aligned, and one thing that stands out.
 - No gradients, shadows, 3D or decorative backgrounds.
 
 **Diagrams.**
-- Align everything to a grid, with equal gaps and equal sizes for things of
-  the same kind. Leave white space; do not frame what spacing already groups.
+- Align everything to a grid, with equal gaps and equal sizes for things of the
+  same kind. Leave white space; do not frame what spacing already groups.
 - What is new is in colour, what is reused in grey.
-- Whatever can be drawn as itself is not a box. Draw the operation of an equation
-  (selects, merges, drops), not only its name; typeset formulas, and show no raw
-  code or variable names.
+- Whatever can be drawn as itself is not a box. Draw the operation of an
+  equation (selects, merges, drops), not only its name; typeset formulas, and
+  show no raw code or variable names.
 - Boxes carry the names and symbols of the text and nothing the text does not
   define.
 - Arrows have one style and one meaning, run straight, and do not cross.
@@ -69,16 +70,16 @@ words, everything aligned, and one thing that stands out.
 - Error bars or bands appear where the claim rests on a difference, and the
   caption says what they are.
 
-**One visual language.** Font, palette, icon set, line weights and the meaning
-of colours are the same in every figure, from one style file that every figure
-loads.
+**One style.** Font, palette, icon set and line weights come from one style
+file that every figure loads; what each colour and icon means is settled in the
+story file (`SKILL.md`, "One language").
 
 **Little text inside.** Titles, labels and the single sentence the figure must
-say; explanation goes to the caption and the text. Text inside a figure
-follows the paper's terms and claims, and changes with them.
+say; explanation goes to the caption and the text. Text inside a figure follows
+the paper's terms and claims, and changes with them.
 
-**Taste.** Rules prevent faults; they do not make a figure good. A first
-output looks like the tool that made it, and is never the final one.
+**Taste.** Rules prevent faults; they do not make a figure good. A first output
+looks like the tool that made it, and is never the final one.
 1. **Start from a reference.** Pick two or three published figures of the same
    kind that the author likes, and say what exactly is good in each: spacing,
    typeface, palette, line weight, amount of text. Take these, not the drawing.
@@ -92,24 +93,24 @@ output looks like the tool that made it, and is never the final one.
    fix that one, and render again, until nothing stands out but the claim. Most
    often it is: things almost aligned; text touching text or a frame; too many
    sizes, frames or colours; uneven gaps; default colours and fonts.
-5. **Look at the whole set on one sheet.** Two typefaces, two drawing styles, or
-   one colour with two meanings are seen only there.
+5. **Look at the whole set on one sheet.** Two typefaces, two drawing styles,
+   or one colour with two meanings are seen only there.
 
 **Building the set.** Once the table of the set (`thinking/figures.md`) is
 settled:
 1. Copy `assets/figures/` to `figs/src/` of the paper. `style.css` holds the
-   typeface, sizes, widths, marks and colours, named by what they mean; set them
-   for this paper first. `style.py` gives plots the same ones.
-2. Choose icons by eye, one per concept of the story file:
-   `uv run scripts/icons.py search robot "open book" --sheet icons.png`
-   shows candidates side by side. Fluent Emoji Flat, Noto and Twemoji are
-   coloured; Tabler and Lucide are line icons, for a sober look.
-   `uv run scripts/icons.py get fluent-emoji-flat:robot --as agent` saves it as
-   a vector file named after the concept and records source and licence;
-   `--color` and `--swap` recolour it.
-3. Draw. `contrast.html` (the same page twice), `grid.html` and `flow.html` show
-   the style and the technique. Take the picture the sentence needs, even if
-   none of them has it: a filled-in example says what the example said, and
+   typeface, sizes, widths, marks and colours, named by what they mean; set
+   them for this paper first. `style.py` gives plots the same ones.
+2. Choose icons by eye, one per concept of the story file: `uv run
+   scripts/icons.py search robot "open book" --sheet icons.png` shows
+   candidates side by side. Fluent Emoji Flat, Noto and Twemoji are coloured;
+   Tabler and Lucide are line icons, for a sober look. `uv run scripts/icons.py
+   get fluent-emoji-flat:robot --as agent` saves it as a vector file named
+   after the concept and records source and licence; `--color` and `--swap`
+   recolour it.
+3. Draw. `contrast.html` (the same page twice), `grid.html` and `flow.html`
+   show the style and the technique. Take the picture the sentence needs, even
+   if none of them has it: a filled-in example says what the example said, and
    papers that share one all look alike.
 4. `uv run scripts/build_figures.py figs/src --sheet set.png --squint blur.png`
    builds all, checks text size, cut-off text, typefaces and rasters, and draws
@@ -135,16 +136,17 @@ then from arm's length. What stands out from there should be the claim.
   every row. A small frame or zoom marks where to look.
 - Attention and embedding plots carry their control beside them, and one colour
   scale with its bar.
-- A prompt or transcript is cut to what is discussed, with the cuts shown and the
-  telling words marked; the whole goes to the appendix.
+- A prompt or transcript is cut to what is discussed, with the cuts shown and
+  the telling words marked; the whole goes to the appendix.
 
 ## Tables
 
 - Numbers are aligned at the decimal point, with as many digits as the
-  uncertainty supports; units and direction (higher or lower is better) stand in
-  the head.
-- Rules at top, head and bottom only; space separates groups. Bold marks the best
-  in a comparison, by one rule stated in the caption, and ties are all bold.
+  uncertainty supports; units and direction (higher or lower is better) stand
+  in the head.
+- Rules at top, head and bottom only; space separates groups. Bold marks the
+  best in a comparison, by one rule stated in the caption, and ties are all
+  bold.
 - A table does the comparison for the reader: never make them hunt for which
   rows to compare, and repeat a baseline row if that helps.
 - One that compares systems on properties uses marks (yes, in part, no), with
@@ -158,8 +160,8 @@ not read either. Both hold only if the figure does most of the work:
 - **In the figure:** labels on the things themselves, a heading for each part,
   a key to marks and colours, units, names written out. A real case shows its
   own content.
-- **In the caption:** what cannot be drawn. If it has to explain an abbreviation
-  or which panel is which, change the figure first.
+- **In the caption:** what cannot be drawn. If it has to explain an
+  abbreviation or which panel is which, change the figure first.
 - **In the text:** setup, reasons, exceptions, further findings.
 
 The caption keeps a fixed order:
@@ -172,15 +174,13 @@ The caption keeps a fixed order:
 | 4. The conclusion | one sentence, the claim of the figure | Asking for both checks lowers one error without raising the other in two of three agents. |
 
 - A caption that opens with the conclusion leaves the reader not knowing what
-  they are looking at. Some venues and authors prefer it that way round; then do
-  it in every caption. Mixing the two is the fault.
+  they are looking at. Some venues and authors prefer it that way round; then
+  do it in every caption. Mixing the two is the fault.
 - Between them, figure and caption explain every mark, abbreviation and colour,
   in the words of the text.
 - The test: someone who sees only this figure and its caption says what was
   compared, how to read it and what came out.
-- The main table is the exception in length: a reader may come to it from the
-  title, so its caption also says in one sentence what was done, and explains each
-  measure with an example. Its conclusion is checked against every cell.
+- The main table's caption may run longer: see `thinking/figures.md`.
 - What the figure already shows is not described ("the blue bar is higher").
   Setup, reasons and further findings go to the text.
 - Three sentences or so, about 25 to 45 words. Parts 2 and 3 are left out where

@@ -1,6 +1,6 @@
 # Telling it well
 
-The story (`SKILL.md`, section 4) makes the argument hold. This file is about
+The story (`SKILL.md`, "Story") makes the argument hold. This file is about
 making a reader want to follow it and remember it. Everything here presents
 what the evidence shows; nothing here adds to it.
 
@@ -25,9 +25,9 @@ hook is true of the results, the idea is not settled; do not invent one.
 1. **Make the old way reasonable.** Say what it got right and for whom. A
    problem that only a careless person would have is not interesting, and the
    authors of the old way are often the reviewers.
-2. **Show the turn on one small case** the reader can picture, with its
-   number: the same command, the same budget, and what differs. One case told
-   in three sentences does more than a list of applications.
+2. **Show the turn on one small case** the reader can picture, with its number:
+   the same command, the same budget, and what differs. One case told in three
+   sentences does more than a list of applications.
 3. **Say why it happens**, in one plain sentence. This is where the reader
    starts to agree before seeing the result.
 4. **State the idea as an observation**, not as an announcement: write the
@@ -35,15 +35,15 @@ hook is true of the results, the idea is not settled; do not invent one.
 5. **Give the result in the terms of the tension.** If the tension was cost
    against quality, the result has both.
 
-The gap is reached by the second paragraph. Two sentences of general
-background are enough.
+The gap is reached by the second paragraph. Two sentences of general background
+are enough.
 
 ## Make it easy to retell
 
 - **One handle.** Give the phenomenon or the idea a short name in ordinary
-  words, once, and use it everywhere. Do not name what is used only once, and
-  do not name every part.
-- **One picture.** Figure 1 shows the hook, not the pipeline.
+  words that already carry its meaning ("lost in the middle"), once, and use it
+  everywhere. Do not name what is used only once, and do not name every part.
+- **One picture.** Figure 1 shows the hook, not the pipeline (`figures.md`).
 - **One number.** Choose the one a reader would quote, and give it in the
   abstract, the introduction and the conclusion in the same form. Prefer one
   that means something without the setup: "one in five" before a score on an
@@ -63,41 +63,37 @@ two sentences, and it is still right.
 | benchmark | the question, one instance, how far the best system gets | open with the number of items |
 | analysis | the finding that departs from expectation, then its cause | name it like a product, or lead with the instrument |
 
-## Being found, and being read by agents
+## Found by words
 
-Many readers now meet a paper through an agent that searched for it and sums it
-up. The agent has two moments of attention.
-
-**It is found by words.** A search sees the title and the abstract, seldom more.
-- Write down the ten queries someone would type who has the problem but does not
-  know the paper; let a few fresh agents write theirs too. The two or three terms
-  that most of them share stand in the title or the abstract.
+A reader who has the problem but does not know the paper searches, alone or
+through an agent, and a search sees the title and the abstract, seldom more.
+- Write down the ten queries such a reader would type; let a few fresh agents
+  write theirs too. The two or three terms that most of them share stand in the
+  title or the abstract, usually in its first sentence.
 - A coined name brings back those who know it. Beside it stands the plain name
   of the thing: the field's word for the subject, the object and the problem.
-- Terms the paper does not use are not added for the search. They come in where
-  they are the right word, usually in the first sentence of the abstract.
+- A term that is not right for the paper is not added for the search.
 - The title, abstract and keywords are the same wherever the paper is listed,
-  and the PDF carries its title.
+  and the repository and project page use their words. The PDF carries its
+  title.
 
-**It is read as text, from the front.** Asked for a summary, an agent reads much
-of the paper; asked whether it is worth reading, a few pages. Often it has only the
-extracted text: drawn lines, colour, bold and position are gone.
-- What a figure shows is also said once in words, in its caption or beside it,
-  with its number.
-- A table keeps its meaning when flattened: full row names, units in the head, the
-  main result in the caption.
+## Read by an agent
+
+An agent reads text from the front: a few pages if asked whether the paper is
+worth it, most of it if asked for a summary. How it reads differs between tools
+and changes, so test it on the paper at hand (`review.md`, the pieces "front"
+and "whole").
+- The first three pages hold, in words, what a person takes from Figures 1 and
+  2 and the main table.
 - A number stands in one sentence with what it is a share of and what it is
   compared with, since it will be quoted alone.
-- What to do with the finding is one sentence that can be copied, near the front.
-- The limits are stated where the claim is, or the summary leaves them out.
+- What to do with the finding is one sentence that can be copied, near the
+  front.
+- The limits stand where the claim is, or the summary leaves them out.
 
-Nearly all of this also serves a person who skims. What serves only the agent and
-is hidden from people (invisible text, instructions to a model, stuffed keywords)
-is never used: it is deception, and venues reject papers for it.
-
-**Test:** give a fresh agent the PDF and "summarise this", another the first pages
-and "is this worth my time?". Their answers name the handle, the main number with
-its meaning, and the limit. What they get wrong is what the paper says badly.
+This also serves a person who skims. What serves only the agent and is hidden
+from people (invisible text, instructions to a model, stuffed keywords) is
+never used: it is deception, and venues reject papers for it.
 
 ## Submission and preprint
 

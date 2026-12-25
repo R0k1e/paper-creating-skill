@@ -1,66 +1,104 @@
 # Review
 
-A review has two passes. The first asks what the paper says to someone who
-knows nothing of it; the second asks whether it meets this skill. They need
-different readers, because whoever has seen the whole paper supplies what a
-paragraph or a figure leaves out, and so cannot see that it is missing.
+A check that lives only in the writer's memory is not done: it is forgotten in
+a long session, and whoever wrote a sentence is the last to see what it leaves
+out. So each check is a file with its answer written down beforehand, a reader
+who does not know it, and a script that compares the two. The writer repairs
+and runs it again, and does not come back to the author with a list.
+
+| What is checked | By what | Counts as done when |
+| --- | --- | --- |
+| What a stranger takes from each piece | `scripts/cold_read.py`: fresh readers, and points written down before | every point is in every reader's own words, for the piece as it is now |
+| Rules a program can test: layout, figures, citations | the other scripts | they report nothing |
+| Rules that need judgment | pass 2, a fresh reviewer; `findings.json` | no finding is open |
+| All of it | `scripts/check_all.py review.json` | it prints "finished" |
 
 ## Pass 1: cold reads
 
-Each cold reader is an agent started fresh that gets one piece of the paper
-and nothing else: no skill, no title of the project, no other piece, no hint
-of what the piece should say. Extract each piece into its own empty folder and
-start the reader there, outside the project: started inside it, an agent also
-loads the project's memory and instructions, which can give the paper away.
-The briefs are fixed.
+Each reader is an agent started fresh in an empty folder that gets one piece of
+the paper and one fixed question, and nothing else: no skill, no project, no
+hint of the answer.
+
+1. **Write the points first**, from the story file and not from the draft, into
+   `review.json` beside the paper: for each piece, what a reader must be able
+   to say after it. The format is at the top of the script. A point is a
+   statement a reader would make in their own words, not a phrase to be found
+   again.
+2. **Run** `scripts/cold_read.py review.json`. It cuts the pieces out of the
+   PDF:
+
+   | Stop | Piece | What it imitates |
+   | --- | --- | --- |
+   | 1 | `title` | a person scanning a list |
+   | 1 | `search` | someone with the problem, typing queries; words that many use and the title and abstract lack are listed |
+   | 2 | `glance`: title, Figures 1 and 2 and the main table with captions, as pictures | the first look, with nothing read |
+   | 2 | `table`, `Figure N` (without its caption) | whether each display speaks for itself |
+   | 3 | `abstract`, `introduction` | a person deciding whether to read |
+   | 3 | `front`: the first three pages, as text | an agent asked whether it is worth the time |
+   | 4 | `section: HEADING` | a skeptical reader of one section |
+   | 4 | `whole`: all text | an agent asked for a summary |
+
+   Two readers get each piece. A separate model compares their answers with the
+   points and must quote the words that state each; the script checks the
+   quotation, has every miss judged twice, and mixes in a point no answer can
+   contain. Look at the pieces once (`--cut DIR`): a figure cut wrongly fails
+   for no fault of its own.
+3. **Repair.** A point that did not arrive, or something several readers did
+   not understand, is a fault of the piece. Find the step at fault (below),
+   rewrite the piece, build, run again: only what changed or failed is read
+   again. After two failed repairs the fault is one step higher: the point is
+   not in the story, or the piece carries too much.
+4. **Do not repair the test.** A point is changed only when the story has
+   changed. Points that were dropped stay in the log and are reported with the
+   result. What a single reader stumbled on is printed as a note, to be weighed
+   and not obeyed; the piece is not filled with explanations to satisfy it.
+   What several stumble on is repaired, or kept in `review.json` with the
+   reason, such as the place that answers it. A figure whose readers keep
+   asking about one mark loses the mark. When a point is missed, read the
+   answers in `review-log.json` before rewriting: the fault may lie in the
+   judging or in the question.
+
+The opening paragraph, the setup, the related work and the appendix are read
+cold too, by hand, with these briefs:
 
 | Piece | Brief |
 | --- | --- |
 | First paragraph of the introduction | "This opens a research paper in FIELD. You know the field, not the paper. Read one sentence at a time. After each, write what you now think the paper is about and what you must ask to know which things it means. At the end: what does it study, what does it leave out, and which of your questions are still open?" |
-| Title alone | "This is the title of a research paper in FIELD. What is it about, what do you think it found, and what else could it mean?" |
-| Title and abstract | "Retell the paper in three sentences. Then list each term or number you could not place." |
-| Each main-text figure, without its caption | "Say in one sentence the point of this image. If it makes more than one, list them. Then: what did you notice first, and what did you have to guess?" |
-| Title and main table with its caption, nothing else | "You skim papers title first, then the main table. What is compared, and which row is the baseline? What does each measure mean, which direction is good, what is perfect? What came out, with numbers? What in the caption do the numbers contradict? What could you not understand?" |
-| The PDF, whole | "Summarise this paper." A second reader: "Is this worth my time? Look as briefly as you can." |
-| Introduction | "In one sentence each, from the text alone: what kind of thing is this about, why care, what is unknown and why can existing work not settle it, what was done and what do we now know? Then list each sentence you had to reread or guess at, and why." |
 | Setup | "Describe one run from start to end and what is measured from it. What does each measurement show, and what can it not? Which terms are unexplained? What would you, as a reviewer, not yet trust?" |
 | Each main result | "What is claimed, on what evidence, and what else could explain it? What is missing for you to believe it?" |
 | Related work | "For each paragraph: what did earlier work do, and how does this paper differ? Which work is closest, and is the difference clear and fair? Which sentences claim too much?" |
-
-Compare each answer with the story file. An answer that differs, a question
-about the scope still open after the first sentence, a second point in a
-figure and a guess are findings. Cold readers report what happened to them;
-the writer decides the remedy.
-
-**After a change.** A review holds only for the text it read. A piece that was
-rewritten is read cold again by a new reader; a change to the idea, the title
-or a main result reopens every layer that states it. Say which parts have been
-reviewed in their present form and which have not.
+| The appendix, with one claim of the main text | "Find what supports this claim. How long did it take, and is it complete?" |
 
 ## Pass 2: review against the skill
 
-The reviewer is an agent started fresh, given this skill and the paper
-(sources and compiled PDF), and nothing of the conversation, the plan or the
-writer's own account. It edits nothing. It reads every file of this skill and
-the whole paper, judging organization and synthesis as well as facts. It reads
-the layers from the top and reports on each before opening the next: the
-title, writing down what the paper claims; the abstract, against the title;
-the introduction, against the abstract; the body, against the introduction.
-What it expected from a layer and did not find in the next, and what a layer
-holds that `SKILL.md` section 4 excludes, are findings. The story file comes
-after this reading, and the sentence-level checks after that.
+The reviewer is an agent started fresh, given this skill and the paper (sources
+and compiled PDF), and nothing of the conversation, the plan or the writer's
+own account. It edits nothing. It reads every file of this skill and the whole
+paper, judging organization and synthesis as well as facts. It reads the stops
+in order and reports on each before opening the next: the title, writing down
+what the paper claims; the two figures and the main table; the abstract,
+against these; the introduction, against the abstract; the body, against the
+introduction; the appendix, against the claims that send a reader there. The
+checks below come after, one group at a time; a fault found twice is reported
+once, and a check whose file is not there (sources, story file) is named as not
+done. What it expected from one and did not find in the next, and what a part
+holds that `craft/sections.md` ("What each part may hold") excludes, are
+findings. The story file comes after this reading, and the sentence-level
+checks after that.
 
 The brief is fixed and is not rewritten per paper: "Review the paper at PATH
 (sources and compiled PDF) against the skill at PATH, following pass 2 of its
 references/review.md. Read-only. Report each finding with its location, the
 rule it breaks and the text at fault." The writer adds only the paths and the
-decisions the author has fixed, as statements of what the paper intends. A
-list of concerns, a summary or a procedure of one's own steers the reviewer
-away from the standard.
+decisions the author has fixed, as statements of what the paper intends. A list
+of concerns, a summary or a procedure of one's own steers the reviewer away
+from the standard.
 
-Findings of both passes are filed under the highest of the five steps at
-fault, and reported in the order of the steps: a figure with no relation is a
-fault of the medium, not of its colours.
+The findings go into `findings.json`, each with the words at fault copied from
+the paper; the format is at the top of `scripts/check_all.py`. Findings of both
+passes are filed under the highest of the five steps at fault, and reported in
+the order of the steps: a figure with no relation is a fault of the medium, not
+of its colours.
 
 ## Where the fault is
 
@@ -75,122 +113,104 @@ fault of the medium, not of its colours.
 | Does not agree with the conclusion | story: the evidence and its link to the claim |
 | Is left with unanswered objections | story: the conclusion and the scope of the claim |
 | Looks at a figure and sees nothing in particular | medium: no relation was chosen, or the form hides it |
+| Skips a figure or a table | medium: too much in it, or no sign of what a good value is |
+| Retells it right but cannot say what is new, or what to do | story: the introduction leaves it to be inferred |
 | Stumbles on one passage | expression: paragraphs and sentences |
 
 ## Checks
 
-Read the whole paper once per group. Each check says how to test a rule; the
-rule itself is in the files named.
+Read the whole paper once per group. The rules are in the files named and are
+not repeated here; each line says what to do to test them, and what to report.
 
-**Reader and idea** (`SKILL.md` 2, 3)
-- The cold reads of the first paragraph and the introduction left no question
-  about the scope open and answered the four questions, in order. Nothing in
-  the first paragraph assumes more than the reader knows on arrival.
-- The idea fits in one sentence, and every finding follows from it. The title,
-  abstract, introduction, contributions, section titles and conclusion say the
-  same. It holds for every subject the paper reports, or says for which.
+**Reader and idea** (`SKILL.md`, "Reader", "Idea")
+- Write the idea in one sentence and derive every finding from it. Does it hold
+  for every subject the paper reports, or say for which? Is a result that could
+  come out either way without changing the paper written as its main claim?
+- Compare title, abstract, introduction, contributions, section titles and
+  conclusion: report each place where they say something different.
 
-**Story** (`SKILL.md` 4, `craft/sections.md`)
-- The story file exists and matches the paper; the story table is filled.
-- Each paragraph of related work names the link of the chain it guards, runs in
-  the order of the chain and ends on what this paper takes up; the closest
-  work is easy to find, and its authors would accept how it is described.
-- No result that could come out either way without changing the paper is
-  written as its main claim.
+**Story** (`SKILL.md`, "Story"; `craft/sections.md`)
+- Does the story file exist and match the paper? Is every cell of the story
+  table filled?
+- Follow the main point through the five stops and write what each adds. Report
+  a stop where it is missing and one that only says it again.
+- Tick the seven items of "What the introduction tells", with the line of each.
 - Write out the chain of the abstract and of the introduction, one clause per
-  sentence. Every sentence starts from what the previous one ended on, and the
-  two chains run in the same order.
-- Each layer holds only what it may: run `scripts/check_layers.py ABSTRACT.tex
-  INTRODUCTION.tex` for the mechanical part.
-- For each group of items, write its organizing structure in one sentence;
-  "the order we found them" and "one tip per finding" fail. Every grouping is
-  mapped onto the others in one stated place and in the overview figure.
-- Join the links of the chain with "so" or "but"; report each pair where only
-  "also" fits.
+  sentence. Does each start from what the last ended on, in the same order in
+  both? Join the links with "so" or "but"; report each pair where only "also"
+  fits.
 - Fill the table of echoes from the paper itself; report every empty cell and
   every result nothing prepared.
-- Section openings alone read as the argument; every module has a motivation
-  and a place in the evidence; every section that defines something runs from
-  an example to the formalism.
-- Every optional section has a reason, and every appendix item is reached from
-  the main text.
+- For each group of items, write its organizing structure in one sentence. "The
+  order we found them" and "one tip per finding" fail. Where is it mapped onto
+  the others?
+- `scripts/check_layers.py ABSTRACT.tex INTRODUCTION.tex` reports symbols and
+  names that come too early.
+- Section openings alone read as the argument. Each paragraph of related work
+  names the link it guards; would the authors of the closest work accept how it
+  is described? Is every optional section needed, every appendix item reached
+  from the main text? Does every module have a motivation and a place in the
+  evidence, and every definition an example before it?
 
 **Telling** (`thinking/telling.md`)
-- Name the hook, the handle and the one number. The cold reader of the title
-  and abstract repeated them.
-- Results and claims live up to the hook as a whole, and each word of praise
-  has its evidence beside it.
+- Name the hook, the handle and the one number. Did the cold readers of title,
+  glance and abstract repeat them? Which search words listed under `search`
+  belong in the title or abstract?
+- Set each word of praise beside its evidence. Would a reader who goes on to
+  the results feel let down?
 
 **Solidity of the evidence** (`thinking/experiments.md`)
 - What does the reader learn that they did not know? Point to the result, and
   to the expectation it departs from.
-- Cover the numbers in each results paragraph. Report each one that then says
-  nothing: it reads its table aloud. For each main result, say where the
-  effect is concentrated, why it arises, what was checked to know that, and
-  what the reader should now do differently.
+- Cover the numbers in each results paragraph; report each one that then says
+  nothing. For each main result, say where the effect is concentrated, whether
+  it survives without the group or item that carries most of it, why it arises,
+  and what the reader should now do differently.
 - What shows that the problem is real outside the authors' setting and is not
   removed by the obvious fix?
 - Rebuild the evidence table from the paper alone, one row per claim. Report
   each claim with no comparison, each whose strongest doubt is unanswered, each
   that no result could contradict, and each experiment that serves no claim.
-- Are the strongest baselines there, under a fair protocol, with standard
-  metrics, on data hard enough to prove the point? Does every key design have
-  an ablation?
-- Is the setting realistic where the claim needs it, the method free of
-  per-scenario tuning, and its benefit larger than the complexity it adds? Is
-  the cost of the gain measured and stated wherever the gain is?
-- Every percentage has its denominator, every difference relied on its
-  interval, every unequal count its reason.
-- A knowledgeable reader could reproduce the work from the paper and the
-  appendix. Settable properties are described as settable, and unusual
-  settings are explained.
+- Go through "Setting" and "Writing it" there: the strongest baselines, a fair
+  protocol, standard metrics, an ablation for each key design, tuning, cost,
+  denominators, intervals, unequal counts. Is the benefit larger than the
+  complexity the method adds? Could a knowledgeable reader reproduce the work?
 
-**Medium** (`SKILL.md` 5, `thinking/figures.md`, `craft/drawing.md`)
+**Medium** (`thinking/figures.md`, `craft/drawing.md`)
 - Write the chain with the carrier of each link. Report a central claim with no
-  display, a display that carries no link, and one that stands before its
-  question is raised or a page after it is discussed.
-- For each figure and table, write its claim, its relation and what is lost
-  without it. The cold reader stated the claim, and only that one.
-- Blurred until no word can be read, each still shows its main line. The subject
-  is drawn as itself, not as text in boxes, and every colour has a stated reason.
-- The figures and tables, read in order without the text, tell the story. The
-  set covers the central claims, with no two answering the same question, and
-  names, order and colours fixed in Figure 2 hold in all that follow. There is
-  one main table with the baseline marked and a known scale, its breakdowns are
-  in the appendix, the text quotes it in its own unit, and neighbouring results are
-  not all shown in the same form.
-- The prose beside a display does not recite it, and the appendix has text for
-  each of its tables, none of which repeats another's runs.
-- Each figure has been looked at on the compiled page at 100% and in grey: its
-  text is readable, the first thing seen is its claim, and no difference rests
-  on colour alone.
-- All figures have been looked at together on one sheet
-  (`scripts/build_figures.py --sheet`): one typeface, one
-  drawing style, and each word, colour and icon with one meaning, the same as
-  in the text.
-- Every caption has the four parts in the same order, and explains every mark.
-- Words inside every figure match the text; the text interpreting it is beside
-  it. `scripts/check_figures.py` reports nothing.
+  display, a display that carries no link, one that stands before its question
+  is raised or a page after it is discussed, and two that say the same.
+- Read the displays in order without the text: do they tell the story? Fill the
+  table of the set from the blurred sheet (`scripts/build_figures.py
+  --squint`).
+- Go through the five questions of "The main table".
+- Look at each figure on the compiled page at 100% and in grey, and at all of
+  them on one sheet (`--sheet`): report a colour, icon or word with two
+  meanings, a difference that rests on colour alone, a mark no caption
+  explains, a word the text does not use, and neighbours all in one form.
+- Compare each caption with its four parts, and the prose beside each display
+  with the display: report what is only recited, and each appendix table with
+  no text or with runs another table already shows.
+- `scripts/check_figures.py` reports nothing.
 
 **Expression** (`craft/sentences.md`)
-- Paragraph openings alone read as the argument.
-- Read the abstract and introduction one sentence at a time: each has a
-  nameable job, answers the question the previous one raised, and implies
-  nothing the paper does not mean. Then the first and last sentence of every
-  paragraph in the body.
-- List every concept with its variants and keep one. List every name that
-  comes from the code or the team, and every abbreviation and coined word:
-  each is defined at first use, or gone.
-- For each pronoun and compressed phrase, write the expanded sentence and
-  check that the text says it.
+- Read the abstract and introduction one sentence at a time, then the first and
+  last sentence of every paragraph in the body: name the job of each and what
+  it implies. Report each with no job, and each that implies something the
+  paper does not mean.
+- List every concept with its variants and keep one. List every name that comes
+  from the code or the team, every abbreviation and coined word: each is
+  defined at first use, or gone. One used once is gone.
+- For each pronoun and compressed phrase, write the expanded sentence and check
+  that the text says it.
 - List every sentence that denies, concedes or limits something, and apply the
-  test of `SKILL.md` section 4 to each: a defense goes, a fact that changes the
-  claim is stated with its number beside the claim. Then list what the results
-  show and the abstract, introduction and conclusion leave out: would a reader
-  who found it feel misled?
-- No promise or trace of development.
+  test of "Everything is a statement". Then list what the results show and the
+  abstract, introduction and conclusion leave out: would a reader who found it
+  feel misled?
+- Report every promise and trace of development.
 
-**Evidence** (`craft/evidence.md`; for proposals, `craft/sections.md`, Abstract)
+**Evidence** (`craft/evidence.md`; for proposals, `craft/sections.md`,
+Abstract)
 - List the claims of the abstract and introduction and mark the basis of each:
   a citation, or the section and number that support it (the text need not
   point to it). None is stronger than its basis; each causal word ("causes",
@@ -200,12 +220,12 @@ rule itself is in the files named.
   cited work has been checked against that work.
 
 **Layout** (`craft/layout.md`)
-- The parts marked "every word" there have been read on their own, one
-  sentence at a time, after the last edit to them.
+- The parts marked "every word" there have been read on their own, one sentence
+  at a time, after the last edit to them.
 - The pages each part takes are measured and compared with "Space" in
   `craft/layout.md`; the main claims have the most room.
-- `scripts/check_layout.py` reports nothing, `scripts/check_tightness.py`
-  finds no loose column in the main text, and every page has been looked at.
+- `scripts/check_layout.py` reports nothing, `scripts/check_tightness.py` finds
+  no loose column in the main text, and every page has been looked at.
 
 ## Acting on the findings
 
@@ -214,16 +234,22 @@ rule itself is in the files named.
   dropped, not escalated to the author.
 - **Close every finding.** A split into must-fix and optional ranks findings;
   it does not license leaving the optional ones. Every verified finding is
-  fixed in the same pass, from the highest step down. One is left open only
-  for a reason that can be stated: the author has decided the point, the
-  evidence does not exist, or the fix would break a higher rule (the page
-  limit, a claim's basis). It is reported with that reason. "Lower priority",
-  "optional" and "ran out of time" are not reasons. A point is the author's
-  decision only when the author said so in words; an inference from a related
-  decision is not one. The same holds for a pass of one's own: a list of known
-  problems handed to the author is unfinished work.
-- **Report once.** Settle everything the writer can settle before reporting,
-  and bring only the author's choices to the author.
+  fixed in the same pass, from the highest step down. One is left open only for
+  a reason that can be stated: the author has decided the point, the evidence
+  does not exist, or the fix would break a higher rule (the page limit, a
+  claim's basis). It is reported with that reason. "Lower priority", "optional"
+  and "ran out of time" are not reasons. A point is the author's decision only
+  when the author said so in words; an inference from a related decision is not
+  one. The same holds for a pass of one's own: a list of known problems handed
+  to the author is unfinished work.
+- **Settle it without asking.** Whatever the rules and the evidence decide, the
+  writer decides: find, repair, run the check again. Only three things go to
+  the author: a change to the central idea, the title or a claim; evidence that
+  does not exist and would cost new experiments or money; and a conflict with
+  something the author has decided. The other repairs go on meanwhile.
+- **Report once**, when `scripts/check_all.py` prints "finished" or only such
+  questions are left: what was wrong, what was changed, the last output of the
+  script. "Checked" without that output is not a report.
 
 ## How much to check after a change
 

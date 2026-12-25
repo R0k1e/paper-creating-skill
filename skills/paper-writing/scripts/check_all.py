@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Run every check of a paper and say whether it is finished.
+
+    check_all.py review.json
+
+Exit 0 only if every script passes, every piece has been read cold in its present form
+and understood, and no finding is open. It reads nothing itself: run cold_read.py first.
+
+review.json holds, besides what cold_read.py uses:
+    "checks": [["check_layout.py", "{pdf}", "--page-limit", "8", "--end-marker", "Limitations"],
+               ["check_figures.py", "{pdf}"],
+               ["check_citations.py", "refs.bib", "--tex", "main.tex"]]
+        paths are relative to review.json
+findings.json, beside it, holds what a reviewer or the writer found:
+    [{"where": "Section 4.1", "fault": "the words at fault, copied from the paper",
+      "problem": "what is wrong", "status": "open"}]
+    "fixed"   the script checks that the words at fault are gone from the PDF
+    "kept"    needs "why"; "decided by the author" needs the author's own decision
+    "open"    everything else
+"""
+
+import argparse
+import concurrent.futures
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+import pymupdf
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def flat(text):
+    return re.sub(r"\W+", "", re.sub(r"(?m)^\s*\d{1,4}\s*$", "", text)).lower()
+
+
+def findings(path, pdf):
+    if not path.exists():
+        return ["findings.json is missing: no review has been recorded"]
+    text, out = flat("\n".join(page.get_text() for page in pymupdf.open(pdf))), []
+    for item in json.loads(path.read_text()):
+        status, name = item.get("status", "open"), f"{item.get('where', '?')}: {item.get('problem', '?')}"
+        if status == "fixed":
+            fault = flat(item.get("fault", ""))
+            if not fault:
+                out.append(f"marked fixed without the words at fault: {name}")
+            elif fault in text:
+                out.append(f"marked fixed, but the words are still there: {name}")
+        elif status == "kept":
+            if not item.get("why", "").strip():
+                out.append(f"kept without a reason: {name}")
+        else:
+            out.append(f"open: {name}")
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("config", type=pathlib.Path)
+    path = ap.parse_args().config.resolve()
+    config, folder = json.loads(path.read_text()), path.parent
+    if not config.get("checks"):
+        sys.exit('review.json names no "checks"')
+
+    def call(command):
+        words = [str(HERE / command[0]), *(w.replace("{pdf}", config["pdf"]) for w in command[1:])]
+        return subprocess.run([sys.executable, *words], capture_output=True, text=True, cwd=folder, check=False)
+
+    commands = [*config["checks"], ["cold_read.py", path.name, "--check"]]
+    failed = 0
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        for command, done in zip(commands, pool.map(call, commands), strict=True):
+            failed += done.returncode != 0
+            print(f"{'FAIL' if done.returncode else 'ok  '} {command[0]}")
+            if done.returncode:
+                lines = (done.stdout + done.stderr).strip().splitlines()
+                print(*(f"     {x}" for x in lines[-12:]), sep="\n")
+    left = findings(path.with_name("findings.json"), folder / config["pdf"])
+    failed += bool(left)
+    print(f"{'FAIL' if left else 'ok  '} findings", *(f"     {x}" for x in left), sep="\n")
+    print("not finished" if failed else "finished")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

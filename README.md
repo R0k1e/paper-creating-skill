@@ -7,9 +7,10 @@ check what can be checked mechanically.
 
 **The model.** A paper is worked out in five steps, each settled before the
 next: the reader, the one idea, the story, the medium (what carries each link:
-prose, a figure or a table) and the expression. The story is told at four resolutions: one sentence, then
-title, abstract and Figure 1, then the introduction, then the body. Each layer
-tells the whole story and is unfolded from the layer above it. Work goes down
+prose, a figure or a table) and the expression. The story meets its reader at five stops: found by title and abstract; a first
+glance at Figures 1 and 2 and the main table; the abstract and introduction; the body; the
+appendix. Each stop earns the next, for a person who jumps between pictures and for an
+agent that reads text from the front. Work goes down
 the steps, and a fault found in the prose is first looked for in the steps
 above it.
 
@@ -21,14 +22,14 @@ literature.
 
 ```
 skills/paper-writing/
-├── SKILL.md                  the model, what each part is for, how to work
+├── SKILL.md                  the model, the five steps, the five stops, how to work
 ├── references/               read when needed
 │   ├── thinking/             what to say, and why a reader would care
-│   │   ├── telling.md        the hook, building it up, making it easy to retell
-│   │   ├── experiments.md    from a claim to the comparison, its display, the setting, the write-up and the insight
-│   │   └── figures.md        planning the set, building one, the kinds; Figures 1 and 2
+│   │   ├── telling.md        the hook and the name, being retold, found by words, read by agents
+│   │   ├── experiments.md    from a claim to the comparison, the setting, the write-up and the insight
+│   │   └── figures.md        planning the set, building one, the kinds; Figure 1, Figure 2, the main table
 │   ├── craft/                how it looks and sounds
-│   │   ├── sections.md       title, abstract, introduction ... appendix
+│   │   ├── sections.md       every part, in the order readers reach it, title to appendix
 │   │   ├── sentences.md      paragraphs, sentences, terms, tone
 │   │   ├── evidence.md       strength of claims, numbers, references
 │   │   ├── drawing.md        size, colour, diagrams, plots, algorithms, tables, captions
@@ -43,7 +44,9 @@ skills/paper-writing/
     ├── check_figures.py      low-resolution rasters, unembedded or Type 3 fonts (PDF)
     ├── check_citations.py    references that cannot be found or disagree with their record
     ├── check_claims.py       ledger of citing sentences checked against the cited work
-    ├── check_layers.py       symbols, equations and numbers where the top layers exclude them
+    ├── check_all.py          runs every check; prints "finished" or what is left
+    ├── cold_read.py          fresh readers on the title, first glance, first pages ...; compares with points set beforehand
+    ├── check_layers.py       symbols, equations and numbers where the abstract and introduction exclude them
     └── measure_sections.py   pages taken by each part, for one paper or a set (PDF)
 ```
 
@@ -79,11 +82,12 @@ Ask the agent for the work; the skill loads when the task is about a paper.
 > Review the paper in `paper/` (sources and `main.pdf`) against the
 > paper-writing skill.
 
-A review has two passes. Fresh agents that know nothing of the paper each read
+`scripts/check_all.py review.json` says whether a paper is finished. A review has two passes. Fresh agents that know nothing of the paper each read
 one piece and say what they understood; then a fresh agent reviews the whole
-paper against the skill, from the top layer down.
+paper against the skill, stop by stop.
 
-`icons.py` sends only search words and icon names to Iconify.
+`cold_read.py` starts readers with the command set in `review.json` (Claude Code by
+default), which sends them the pieces of the paper. `icons.py` sends only search words and icon names to Iconify.
 `check_citations.py` sends only titles, DOIs, arXiv identifiers, ISBNs and
 URLs from the `.bib` file to Crossref, arXiv, Semantic Scholar, DBLP,
 OpenReview, Open Library, doi.org and the entries' own URLs. `check_tightness.py` needs tectonic
