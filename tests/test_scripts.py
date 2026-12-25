@@ -115,7 +115,7 @@ def _check(monkeypatch, entry, crossref=(), arxiv=None, s2=None, dblp=None):
     """check_entry with canned title searches; None stands for a service that does not answer."""
     monkeypatch.syspath_prepend(str(SCRIPTS))
     import check_citations as cc
-    record = lambda t, a, y, src: {"title": t, "surname": a, "year": y, "source": src, "venue": ""}
+    record = lambda t, a, y, src: {"title": t, "surname": a.split()[0], "authors": a.split(), "year": y, "source": src, "venue": ""}
     build = lambda rows, src: None if rows is None else [record(*r, src) for r in rows]
     monkeypatch.setattr(cc, "crossref_title", lambda *_: build(crossref, "Crossref"))
     monkeypatch.setattr(cc, "s2_title", lambda *_: build(s2, "Semantic Scholar"))
@@ -131,8 +131,8 @@ SIMILAR = [("Actor Prioritized Experience Replay", "saglam", 2023)]
 
 def test_a_similar_title_by_others_is_not_the_record(monkeypatch):
     assert _check(monkeypatch, PER, SIMILAR) == ([], True)  # the rest do not answer: unconfirmed, no problem
-    assert _check(monkeypatch, PER, SIMILAR, [("Prioritized Experience Replay", "schaul", 2015)], []) == ([], False)
-    assert _check(monkeypatch, PER, SIMILAR, [], [], [("Prioritized Experience Replay", "schaul", 2016)]) == ([], False)
+    assert _check(monkeypatch, PER, SIMILAR, [("Prioritized Experience Replay", "schaul quan", 2015)], []) == ([], False)
+    assert _check(monkeypatch, PER, SIMILAR, [], [], [("Prioritized Experience Replay", "schaul quan", 2016)]) == ([], False)
 
 
 def test_the_right_author_wins_over_a_namesake(monkeypatch):
@@ -145,7 +145,7 @@ def test_invented_and_misattributed_works_are_still_reported(monkeypatch):
     problems, _ = _check(monkeypatch, PER, SIMILAR, [], [], [])
     assert "not found in any database" in problems[0]
     wrong = {**PER, "author": "Nobody, Ann"}
-    problems, _ = _check(monkeypatch, wrong, SIMILAR, [("Prioritized Experience Replay", "schaul", 2015)], [], [])
+    problems, _ = _check(monkeypatch, wrong, SIMILAR, [("Prioritized Experience Replay", "schaul quan", 2015)], [], [])
     assert "by others" in problems[0] and "schaul" in problems[0]
 
 
@@ -177,3 +177,21 @@ def test_tightness_adds_up_the_stretched_space(monkeypatch):
     found = list(ct.columns(LOG))
     assert [(p, c, round(n, 2)) for p, c, n, _ in found] == [(1, 1, 2.0), (1, 2, 0)]
     assert round(found[0][3]["parskip"], 2) == 0.25
+
+
+def test_author_lists_that_changed_between_versions(monkeypatch):
+    title, new = "A Study of Things", "moreau adler okafor silva"
+    entry = {"title": title, "author": "Adler, A. and Moreau, B. and Okafor, C.", "year": "2025"}
+    problems, _ = _check(monkeypatch, entry, [], [(title, new, 2025)], [], [])
+    assert len(problems) == 1 and "authors differ" in problems[0] and "silva" in problems[0]
+    old = [(title, "adler moreau okafor", 2024)]  # one record still has the cited list
+    assert _check(monkeypatch, entry, old, [(title, new, 2025)], []) == ([], False)
+    invented = {**entry, "author": "Moreau, B. and Adler, A. and Okafor, C. and Invented, D."}
+    problems, _ = _check(monkeypatch, invented, [], [(title, new, 2025)], [], [])
+    assert "invented" in problems[0]
+
+
+def test_a_venue_year_later_than_the_preprint(monkeypatch):
+    arxiv = [("Prioritized Experience Replay", "schaul quan", 2015)]
+    assert _check(monkeypatch, {**PER, "year": "2017"}, [], arxiv, [], []) == ([], False)
+    assert "year 2012" in _check(monkeypatch, {**PER, "year": "2012"}, [], arxiv, [], [])[0][0]

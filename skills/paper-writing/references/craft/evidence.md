@@ -43,8 +43,8 @@ not against memory. A reference that cannot be found is removed, never guessed
 at.
 
 - `scripts/check_citations.py refs.bib --tex main.tex sections/`: references
-  no database or URL can confirm (possible hallucinations), title, first
-  author or year disagreeing with the record, identifiers resolving to another
+  no database or URL can confirm (possible hallucinations), title,
+  authors or year disagreeing with the record, identifiers resolving to another
   work, arXiv entries with a published version, dead URLs, duplicates, and
   cited keys missing from the .bib. It queries Crossref, arXiv, Semantic
   Scholar and Open Library with the .bib's own titles and identifiers, and

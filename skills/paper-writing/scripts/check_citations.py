@@ -10,9 +10,11 @@ Reports:
     older NeurIPS and ICML papers), so a title search counts as a match only
     if the first author agrees too: another paper with a similar title is not
     the record of this one;
-  - entries found but disagreeing with the record: title, first author's
-    surname or year (a year one off is accepted, as between a preprint and
-    its venue), or an identifier that resolves to a different work;
+  - entries found but disagreeing with the record: title, authors (every
+    surname and who comes first; an entry that agrees with any one record is
+    accepted, since lists change between versions) or year (one
+    year off is accepted, and a venue up to three years after the arXiv
+    preprint), or an identifier that resolves to a different work;
   - arXiv entries that Semantic Scholar lists as published at a venue;
   - web-only entries (software, documentation, blog posts: a repository URL
     or an organization as author) whose URL does not answer;
@@ -146,6 +148,49 @@ def first_surname(author_field):
     return surname_of(first.split(",")[0] if "," in first else first)
 
 
+def surnames(author_field):
+    """Surnames of all listed authors, and whether the list is cut with "and others"."""
+    names = [n for n in re.split(r"\s+and\s+", author_field or "") if n.strip()]
+    cut = any(plain(n) in ("others", "et al") for n in names)
+    return [first_surname(n) for n in names if plain(n) not in ("others", "et al") and first_surname(n)], cut
+
+
+def full_name(name):
+    return plain(latex_name(name).translate(NAME_LETTERS))
+
+
+def listed(surname, authors):
+    """Whether a surname is part of any name in a record, whatever order the name is written in."""
+    return any(f" {surname} " in f" {name} " for name in authors)
+
+
+def author_problems(e, records):
+    """Compare the whole author list with the records of the same work; one that agrees is enough.
+
+    Lists change between versions (an author added, the order changed), and databases follow different
+    versions, so the entry is only reported if it agrees with none of them.
+    """
+    names, cut = surnames(e.get("author"))
+    records = [c for c in records if c.get("authors")]
+    if not names or not records or latex_name(e.get("author")).startswith("{"):
+        return []
+    found = []
+    for c in records:
+        differs = []
+        if not listed(names[0], c["authors"][:1]):
+            differs.append(f"first author '{names[0]}', record has '{c['authors'][0]}'")
+        if extra := [n for n in names[1:] if not listed(n, c["authors"])]:
+            differs.append(f"not in the record: {', '.join(extra)}")
+        if not cut and len(names) < len(c["authors"]):
+            missing = [a for a in c["authors"] if not any(listed(n, [a]) for n in names)]
+            differs.append(f"missing: {', '.join(missing)}" if missing else f"{len(names)} authors, record has {len(c['authors'])}")
+        if not differs:
+            return []
+        text = f"authors differ from {c['source']} ({'; '.join(differs)}); check them against the version cited"
+        found.append((len(differs), text))
+    return [min(found)[1]]
+
+
 def arxiv_id(e):
     for field in ("eprint", "howpublished", "journal", "url", "note"):
         value = e.get(field, "")
@@ -221,6 +266,7 @@ def crossref_record(m):
     authors = m.get("author") or []
     name = (authors[0].get("family") or authors[0].get("name", "")) if authors else ""
     return {"title": (m.get("title") or [""])[0], "surname": surname_of(name), "year": year,
+            "authors": [full_name(f"{a.get('given', '')} {a.get('family') or a.get('name', '')}") for a in authors],
             "source": "Crossref"}
 
 
@@ -254,8 +300,9 @@ def arxiv_records(body, limit, ids):
                 or (ids is not None and aid not in ids)):
             raise ValueError("unexpected arXiv entry")
         author = entry.findtext(f"{ATOM}author/{ATOM}name")
+        authors = [full_name(a.text) for a in entry.findall(f"{ATOM}author/{ATOM}name")]
         year = int(entry.findtext(ATOM + "published", "0")[:4]) or None
-        records[aid] = {"title": title, "surname": surname_of(author), "year": year, "source": "arXiv"}
+        records[aid] = {"title": title, "surname": surname_of(author), "authors": authors, "year": year, "source": "arXiv"}
     return records
 
 
@@ -302,7 +349,8 @@ def arxiv_abs(aid, cache):
     authors, dates = meta("citation_author"), meta("citation_date")
     year = int(dates[0][:4]) if dates and dates[0][:4].isdigit() else None
     return [{"title": " ".join(titles[0].split()), "year": year, "source": "arXiv",
-             "surname": surname_of(authors[0]) if authors else ""}]
+             "authors": [full_name(a) for a in authors],
+             "surname": surname_of(authors[0].split(",")[0]) if authors else ""}]
 
 
 def arxiv_lookup_batches(ids, cache):
@@ -327,6 +375,7 @@ S2_FIELDS = "title,authors,year,venue,externalIds"
 def s2_record(p):
     authors = p.get("authors") or []
     return {"title": p.get("title") or "", "surname": surname_of(authors[0]["name"]) if authors else "",
+            "authors": [full_name(a["name"]) for a in authors],
             "year": p.get("year"), "source": "Semantic Scholar", "venue": p.get("venue") or ""}
 
 
@@ -354,9 +403,10 @@ def dblp_records(data):
     for hit in hits.get("hit", []):
         info = hit["info"]
         authors = info.get("authors", {}).get("author", [])
-        first = authors[0] if isinstance(authors, list) and authors else authors
-        name = re.sub(r"\s+\d{4}$", "", first["text"]) if first else ""  # DBLP numbers people of one name
-        records.append({"title": html.unescape(info["title"]).rstrip("."), "surname": surname_of(html.unescape(name)),
+        authors = authors if isinstance(authors, list) else [authors]
+        names = [re.sub(r"\s+\d{4}$", "", html.unescape(a["text"])) for a in authors]  # DBLP numbers people of one name
+        records.append({"title": html.unescape(info["title"]).rstrip("."), "surname": surname_of(names[0]) if names else "",
+                        "authors": [full_name(n) for n in names],
                         "year": int(info["year"]), "source": "DBLP"})
     return records
 
@@ -460,9 +510,15 @@ def check_entry(e, cache, arxiv_ids, unavailable):
             problems.append(f"{best['source']} identifier resolves to '{best['title']}'")
             return problems
     if not by_id or similar(best["title"], title) < 0.85:
+        names, _ = surnames(e.get("author"))
+
         def same_work(c):
-            return similar(c["title"], title) >= 0.85 and (
-                not surname or not c["surname"] or c["surname"] == surname)
+            """The title, and the first author or half of the list: the order and the list may have changed."""
+            if similar(c["title"], title) < 0.85:
+                return False
+            shared = sum(listed(n, c.get("authors") or []) for n in names)
+            return not surname or not c["surname"] or c["surname"] == surname or (
+                shared >= 2 and 2 * shared >= len(names))
 
         def fit(c):
             return (same_work(c), round(similar(c["title"], title), 2),
@@ -495,12 +551,19 @@ def check_entry(e, cache, arxiv_ids, unavailable):
                 problems.append("not found in any database" + (
                     f" (closest: {best['source']} '{best['title']}')" if best else ""))
             return problems
+        same = [c for c in candidates if same_work(c) and similar(c["title"], title) >= 0.97] or [best]
+    else:
+        same = by_id
 
     if similar(best["title"], title) < 0.97:
         problems.append(f"title differs from {best['source']}: '{best['title']}'")
-    if surname and best["surname"] and surname != best["surname"]:
-        problems.append(f"first author '{surname}' but {best['source']} has '{best['surname']}'")
-    if year and best["year"] and abs(year - best["year"]) > 1:
+    problems += author_problems(e, same)
+    def year_fits(c):
+        # a paper often appears at its venue years after the preprint, never before it
+        late = 3 if c["source"] == "arXiv" and not is_preprint(e) else 1
+        return not c["year"] or -1 <= year - c["year"] <= late
+
+    if year and best["year"] and not any(year_fits(c) for c in same):
         problems.append(f"year {year} but {best['source']} has {best['year']}")
 
     if aid and is_preprint(e):
