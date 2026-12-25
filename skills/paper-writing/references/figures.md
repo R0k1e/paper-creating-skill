@@ -119,14 +119,65 @@ beside it says what it shows.
 
 ## Details
 
-- **Vector, always.** Diagrams and plots are vector PDF (TikZ, matplotlib
-  `savefig(..., format="pdf")`, or slides exported to PDF and cropped). Raster
-  only for photographs and screenshots, at 300 dpi or more at printed size.
-  Embed all fonts; avoid Type 3 fonts. `uv run
-  scripts/check_figures.py paper.pdf` reports low-resolution rasters, inline
-  rasters to review, and fonts that are not embedded or are Type 3.
-- **One visual language.** Same font family, palette, icon set, line weights
-  and colour meaning across every figure; a part keeps its colour everywhere.
-- **Little text inside.** Titles, labels and the single sentence the figure
-  must say; explanation goes to the caption and the text. Text inside a figure
-  follows the paper's terms and claims, and changes with them.
+What makes a figure look good is mostly restraint: few colours, few sizes, few
+words, everything aligned, and one thing that stands out.
+
+**Format.**
+- Diagrams and plots are vector, always. Draw in SVG, TikZ or a plotting
+  library, and include PDF: LaTeX does not take SVG directly, so export it and
+  keep the source. Raster only for photographs and screenshots, at 300 dpi or
+  more at printed size.
+- Embed all fonts; avoid Type 3 fonts (in matplotlib, `pdf.fonttype: 42`).
+- `uv run scripts/check_figures.py paper.pdf` reports low-resolution rasters,
+  inline rasters to review, and fonts that are not embedded or are Type 3.
+
+**Size and type.**
+- Draw at the printed width, one column or the full text width, and include
+  without scaling. Text and lines then come out as drawn.
+- Text in the figure is 7 to 9 pt at printed size, never larger than the body
+  text, in one family, with at most two sizes and one bold.
+- Lines have two weights: about 0.5 pt for axes and frames, 1 to 1.5 pt for
+  what carries the claim.
+
+**Colour.**
+- Start in grey. Give colour only to what the claim is about, and one strong
+  colour to the thing the reader should see first.
+- Three hues at most beside grey; four or more groups are better split into
+  panels or labelled directly. A colour means one thing, and keeps it in every
+  figure.
+- Choose by the kind of data: separate hues for categories; one hue from light
+  to dark for an ordered quantity; two hues meeting in a neutral grey for
+  values on either side of a midpoint. Never a rainbow scale.
+- It has to work for colour-blind readers and in grey print. Do not let red
+  against green carry a difference; back colour up with position, shape, line
+  style or a label. The Okabe-Ito set is a safe start: blue `#0072B2`,
+  vermilion `#D55E00`, green `#009E73`, orange `#E69F00`.
+- In diagrams, fill large areas with a pale tint and use the full colour for
+  outlines and marks. Text stays black or dark grey on any fill.
+- No gradients, shadows, 3D or decorative backgrounds.
+
+**Diagrams.**
+- Align everything to a grid, with equal gaps and equal sizes for things of
+  the same kind. Leave white space; do not frame what spacing already groups.
+- Arrows have one style and one meaning, run straight, and do not cross.
+- Icons come from one set, with one line weight and one size, under a licence
+  that allows use. An icon replaces a word or goes.
+
+**Plots.**
+- Remove the top and right frame; keep the grid faint or leave it out.
+- Label lines and groups directly where there is room, in place of a legend.
+- Bars start at zero. Panels that are compared share their axes. Axes name the
+  quantity and its unit.
+- Error bars or bands appear where the claim rests on a difference, and the
+  caption says what they are.
+
+**One visual language.** Font, palette, icon set, line weights and the meaning
+of colours are the same in every figure; put them in one style file that every
+figure loads.
+
+**Little text inside.** Titles, labels and the single sentence the figure must
+say; explanation goes to the caption and the text. Text inside a figure
+follows the paper's terms and claims, and changes with them.
+
+**Look at it as the reader will:** on the compiled page at 100%, then in grey,
+then from arm's length. What stands out from there should be the claim.

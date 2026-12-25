@@ -139,6 +139,9 @@ rule itself is in the files named.
 - The figures and tables, read in order without the text, tell the story. The
   set covers the central claims, with no two answering the same question, and
   names, order and colours fixed in Figure 2 hold in all that follow.
+- Each figure has been looked at on the compiled page at 100% and in grey: its
+  text is readable, the first thing seen is its claim, and no difference rests
+  on colour alone.
 - Words inside every figure match the text; the text interpreting it is beside
   it. `scripts/check_figures.py` reports nothing.
 
