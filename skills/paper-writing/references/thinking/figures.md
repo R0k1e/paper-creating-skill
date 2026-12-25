@@ -77,6 +77,10 @@ by the question; a wrong kind is the commonest reason a figure does not work.
 - **Process or algorithm?** The figure carries the idea, the algorithm the
   details needed to rebuild it. Branches and loops that matter go to the
   algorithm. If the steps are three in a row, a sentence does.
+- **A table with many empty cells is two tables.** The main text keeps the
+  rows that every system has; conditions run on one system only get their own
+  table, with a caption that says so. Where a plot then shows the pattern,
+  the numbers go to the appendix.
 - **Plot or table?** A plot if the claim is a pattern, a table if the reader
   will look a number up or cite it. The same numbers never appear as both in
   the main text.

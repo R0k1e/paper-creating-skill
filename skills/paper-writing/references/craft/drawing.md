@@ -60,6 +60,11 @@ words, everything aligned, and one thing that stands out.
 **Plots.**
 - Remove the top and right frame; keep the grid faint or leave it out.
 - Label lines and groups directly where there is room, in place of a legend.
+- Use the form readers already know: bars for amounts, lines for change over
+  time, a scatter for a relation. An unusual form (arrows in a plane of two
+  errors, layers by origin) has to be learned before it can be read; keep it
+  only where no common form shows the claim, and then in the appendix if a
+  common one carries the main point.
 - Order the bars or rows by the claim: by size, or baselines first and the
   subject last, the same in every figure.
 - Examples shown side by side have the same input, crop and scale; mark the

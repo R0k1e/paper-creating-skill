@@ -31,7 +31,11 @@ an unfinished paper. Open this file when the content is settled.
   template command) is a template change, wherever it is written. A setting on
   one element (the spacing of one list, the size of one table, the placement
   of one figure) is not. Venues reject papers for the first kind.
-- **Appendix.** It starts on a new page.
+- **Appendix.** It starts on a new page. Each float stands beside the
+  paragraph that discusses it: split a section of many tables into paragraphs
+  by topic, put each group of tables after its paragraph, allow floats in place
+  (`[!ht]`, or `[H]` in a run of tables with little text), and stop floats at a
+  section's end only where they would otherwise run into the next.
 - **Engine.** Line and page breaks depend on the engine that builds the PDF.
   Check every build of the paper (anonymous and named) on a PDF built the way
   the reader's copy is built, not on another engine's output.
