@@ -32,56 +32,70 @@ is what links show when they are shared.
 
 ## Clip
 
-10 to 30 seconds, understood without sound.
+15 to 40 seconds. A stranger who knows nothing of the paper should be able to say what
+was found, and want to know more.
 
-**Why a moving picture.** It is made only if something in the paper happens in time or
-over many cases: a thing grows, stays, spreads, breaks, moves from one to another.
-Slides with sentences that fade in are the usual failure: the viewer reads, and would
-have read faster on a page. Find the verb of the paper ("stays", "forgets", "drifts")
-and let it be seen happening. What a video can do and a figure cannot:
+**1. The idea.** A clip is made only if something in the paper happens in time or over many
+cases: a thing stays, spreads, breaks, is lost. Find that verb and let it be seen
+happening. Sentences that fade in are slides, and are read faster on a page. What a
+video can do and a figure cannot:
 
 | Means | Shows |
 | --- | --- |
-| time-lapse | how it came about, step by step, in seconds |
+| time-lapse | how it came about |
 | the camera pulling out | that the one case is one of hundreds |
 | everything moves but one thing, or the reverse | what is stuck, what is lost |
 | winding back | the end first, then how it got there |
 | all cases changing at once | what an intervention does, and what it leaves |
 
-**Real material moves best.** Play the recorded steps of a real run and the real results,
-one mark for each case, drawn from the data by a script, not an illustration of them.
-It is particular to this paper, and nobody can doubt it. Look at the data before
-writing the line over it: what one expects to see happening may not be there.
+**2. The first frame is the cover.** It is what a stopped video, a list or a shared link
+shows. Alone, it says what the clip is about: the surprise in three to eight large
+words, the one object the story is about with its fault already visible, and the
+name of the paper, small. Held for about two seconds. Never an empty stage, a
+title card or a moment that only makes sense later.
 
-**Attention.** The first second shows the strangest true thing, large, not a title or a
-calm beginning. Something changes every one or two seconds, one thing at a time, and
-the eye is led by size, colour and movement.
+**3. The story.** One case from start to end: who does what for whom; what goes wrong; the
+turn that makes it surprising; that it is common; what helps, and what it leaves;
+the name. Something changes every one or two seconds.
 
-**Clean.** Movement tells it, not text. An empty background, two or three shapes a viewer
-knows at once, one strong colour with one meaning, kept from the first second to the
-last. Text on a page becomes grey bars; only the line that matters is marked. No
-legends, counters, labels or second measures: what needs a legend is drawn too
-richly. Many cases may fill the screen when each is the same simple shape. For every
-thing on the screen ask what is lost without it, and take out what is not missed.
+**4. Clean, but not abstract.** These pull against each other, and both are needed.
+- *Clean*: an empty background, two or three things that are known at once, one thing
+  moving at a time, one strong colour with one meaning from first to last. No legend,
+  counter or second measure. For every thing on the screen ask what is lost
+  without it.
+- *Concrete*: whoever acts is named ("AI agent", "the customer"), and what they handle
+  shows a few short real words, above all the part that matters. Grey bars and bare
+  shapes are right only when a thing has become one of many.
 
-**Words** are few, a dozen or two in the whole clip: up to four at a time, next to a picture
-that already says it, away from what is to be seen, for a second and then a quarter of a second for each word. The last picture
-is the name and where to find it, for two seconds.
+**5. Voice and words.** A narrator says what a picture cannot: who, why, how often. One
+short spoken sentence for each step, in the words one would use to a friend, 60 to 90 in all.
+Write it first; the picture then runs to its clock, and rests while a sentence ends. Never
+say in words exactly what is being seen, nor show something the voice does not reach.
+Many watch without sound, so the same sentence stands below as one quiet line of
+subtitle. On the picture itself stand only a few words: what somebody says, one
+number. Let the author choose the voice from two or three samples; an open speech
+model runs on the author's machine and nothing is sent away. A cloned or
+imitated voice of a real person is not used without that person's consent.
+
+**6. True.** The case is a recorded one, shortened, and the crowd is drawn from the results, one
+mark for each case, by a script. Look at the data before writing the line over it: what
+one expects to see happening may not be there. Numbers follow the paper's own rule of
+counting. Cases that the remedy leaves wrong stay in the picture, and a cost that the
+clip leaves out is told to the author and stands in the README.
+
+**7. The author chooses.** Two or three ideas that differ in what is seen moving, as rough
+moving versions, with a recommendation; then finish one. Pace, music, effects and
+manner come from the subject and the author's taste, not from an earlier clip.
 
 It passes when
-- with the captions hidden, a viewer still sees that something goes wrong and what changes;
-- a fresh reader, given eight stills and nothing else, tells the finding and not only the topic;
-- every number is the paper's, counted by the paper's own rule, and the effect looks no
-  stronger than it is: cases that the remedy leaves wrong stay in the picture.
+- a fresh reader given the cover alone says what the clip is about;
+- given eight moments without the subtitles, they still see what goes wrong and what
+  changes; with the subtitles, they tell the finding and what the marked part is;
+- it has been played once in a real player, picture and sound, from start to end.
 
-**The author chooses the idea.** Two or three ideas that differ in what is seen moving, not
-in wording or order, each as a rough moving version or a sheet of moments, with a
-recommendation. Finish the one chosen.
-
-**What belongs to this paper.** Pace, sound and manner come from the subject and the
-author's taste, not from this page or an earlier clip. Sound is added only when the
-author wants it: `window.sound(ctx)` in the page schedules it on the clock of the
-picture. Use recordings whose licence allows it, and keep their list.
+**Making it.** `window.sound(ctx)` in the page schedules voice and sounds on the clock of the
+picture, so nothing has to be aligned by hand. Recordings need a licence that allows
+it; keep their list, and that of the speech model.
 
 Write it as a page with `window.seek(t)` (`assets/clip.html`), then
 `uv run scripts/make_clip.py clip.html --sheet sheet.png` and look at the sheet
