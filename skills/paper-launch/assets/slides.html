@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Slides: one <section> each, what is said in its <aside>. One case comes back all the way through.
+     Build: uv run scripts/make_pages.py assets/slides.html --out talk.pdf --sheet sheet.png --notes talk.txt -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Example talk</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --ink: #092034; --quiet: #5F6B76; --rule: #C9D0D6; --good: #14866A; --good-fill: #E6F6F0; --bad: #C0392B; }
+  * { box-sizing: border-box; margin: 0; }
+  body { color: var(--ink); font: 30px/1.35 "Comic Neue", "Source Sans 3", sans-serif; -webkit-print-color-adjust: exact; }
+  section { position: relative; width: 1280px; height: 720px; padding: 56px 80px; overflow: hidden; break-after: page; }
+  section:last-of-type { break-after: auto; }
+  aside { display: none; }
+  h1 { font-size: 72px; line-height: 1.12; }
+  h2 { font-size: 46px; line-height: 1.18; margin-bottom: 44px; max-width: 1080px; }
+  .cover { display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+  .quiet { color: var(--quiet); }
+  .pages { display: grid; gap: 10px; width: 560px; }
+  .pages p { border: 3px solid var(--rule); border-radius: 10px; padding: 3px 20px; font-size: 26px; }
+  .pages .hit { border-color: var(--good); background: var(--good-fill); color: var(--good); font-weight: bold; }
+  .pages .cut { border: 0; border-top: 5px dashed var(--bad); border-radius: 0; padding: 0; height: 5px; }
+  .big { font-size: 190px; line-height: 1; font-weight: bold; }
+  .two { display: grid; grid-template-columns: 600px 1fr; gap: 70px; align-items: center; }
+</style>
+<section class="cover">
+  <h1>The answer was found.<br>Then it was cut.</h1>
+  <p class="quiet">Name of the paper · Authors</p>
+  <aside>You ask a question, the search finds the page with the answer, and the reply is still wrong. This talk is about where the page went.</aside>
+</section>
+<section>
+  <h2>A search finds eight pages</h2>
+  <div class="two"><div class="pages"><p>page 1</p><p>page 2</p><p>page 3</p><p>page 4</p><p>page 5</p><p>page 6</p><p class="hit">page 7: the answer</p><p>page 8</p></div><p>“When does the office open?”</p></div>
+  <aside>Here is one question. The search returns eight pages, and the seventh holds the answer. So far everything went well.</aside>
+</section>
+<section>
+  <h2>Only the first five are read</h2>
+  <div class="two"><div class="pages"><p>page 1</p><p>page 2</p><p>page 3</p><p>page 4</p><p>page 5</p><p class="cut"></p><p>page 6</p><p class="hit">page 7: the answer</p><p>page 8</p></div><p>“I could not find opening hours.”</p></div>
+  <aside>But the model is given only five. The page we need is just below the line, and the model says it found nothing. How often does that happen?</aside>
+</section>
+<section>
+  <h2>It is so in one of three wrong replies</h2>
+  <div class="two"><p class="big">1 in 3</p><p>wrong replies had the right page among those found, below the cut.<br><span class="quiet">Example numbers.</span></p></div>
+  <aside>In one of three wrong replies the page had been found. The search was not the problem. The line was.</aside>
+</section>
+<section class="cover">
+  <h1>Look below the cut before you blame the search.</h1>
+  <p class="quiet">example.org/paper</p>
+  <aside>So if you remember one thing: before you replace the search, look at what lies just below the cut.</aside>
+</section>
+<section class="backup">
+  <h2>Does reading all pages help?</h2>
+  <p>One comparison that answers the question, drawn large.</p>
+  <aside>Two sentences of answer.</aside>
+</section>
+</html>

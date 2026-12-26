@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- A poster, A0 landscape: the finding from afar, one picture, blocks that each make a claim.
+     Set the size the organisers give in both places marked SIZE. For portrait, let main have one column.
+     Build: uv run scripts/make_pages.py assets/poster.html --out poster.pdf --sheet poster.png -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Example poster</title>
+<style>
+  @page { size: 1189mm 841mm; margin: 0; }                       /* SIZE */
+  section { width: 1189mm; height: 840.5mm; }                    /* SIZE, a hair less high */
+  :root { --ink: #092034; --quiet: #5F6B76; --rule: #C9D0D6; --good: #14866A; --good-fill: #E6F6F0; --bad: #C0392B; }
+  * { box-sizing: border-box; margin: 0; }
+  body { color: var(--ink); font: 40pt/1.3 "Comic Neue", "Source Sans 3", sans-serif; -webkit-print-color-adjust: exact; }
+  section { display: grid; grid-template-rows: auto 1fr auto; gap: 34mm; padding: 38mm 42mm; overflow: hidden; }
+  aside { display: none; }
+  h1 { font-size: 150pt; line-height: 1.05; }
+  h2 { font-size: 62pt; line-height: 1.12; margin-bottom: 9mm; }
+  main { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 45mm; }
+  .side { display: flex; flex-direction: column; justify-content: space-between; }
+  .pages { display: grid; gap: 7mm; align-content: center; }
+  .pages p { border: 1.6mm solid var(--rule); border-radius: 5mm; padding: 4mm 12mm; font-size: 54pt; }
+  .pages .hit { border-color: var(--good); background: var(--good-fill); color: var(--good); font-weight: bold; }
+  .pages .cut { border: 0; border-top: 3mm dashed var(--bad); border-radius: 0; padding: 0; height: 3mm; }
+  .big { font-size: 230pt; line-height: 1; font-weight: bold; }
+  footer { display: flex; justify-content: space-between; align-items: end; color: var(--quiet); font-size: 36pt; }
+  .code { width: 70mm; height: 70mm; border: 1.6mm solid var(--rule); }
+</style>
+<section>
+  <h1>The answer was found. Then it was cut.</h1>
+  <main>
+    <div class="pages"><p>page 1</p><p>page 2</p><p>page 3</p><p>page 4</p><p>page 5</p><p class="cut"></p><p>page 6</p><p class="hit">page 7: the answer</p><p>page 8</p></div>
+    <div class="side">
+      <div><h2>One of three wrong replies had the page</h2><p class="big">1 in 3</p><p>of the wrong replies, the page with the answer was found, below the cut. Example numbers.</p></div>
+      <div><h2>The search is not at fault</h2><p>One plot that shows it, drawn for this distance.</p></div>
+    </div>
+    <div class="side">
+      <div><h2>Reading further costs little</h2><p>One comparison, with what it is compared with.</p></div>
+      <div><h2>Look below the cut first</h2><p>What to do tomorrow, in one sentence.</p></div>
+    </div>
+  </main>
+  <footer><div><b>Name of the paper</b><br>Authors, places, venue</div><div class="code"></div></footer>
+  <aside>The search found the page, and the reply is still wrong. Do you know how far down your own system reads?</aside>
+</section>
+</html>

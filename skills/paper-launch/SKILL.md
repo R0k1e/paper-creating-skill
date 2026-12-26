@@ -1,6 +1,6 @@
 ---
 name: paper-launch
-description: Take a finished paper public. Use when preparing the code and data of a paper for open source, the signed preprint and its sources for arXiv, the README, project page, icon, cover, short video or Hugging Face entry of a paper, when planning the day it goes out, or when asked whether a release is ready. Starts from a finished PDF; writing the paper is paper-writing, presenting its author is personal-brand.
+description: Take a finished paper public. Use when preparing the code and data of a paper for open source, the signed preprint and its sources for arXiv, the README, project page, icon, cover, short video, talk slides, poster or Hugging Face entry of a paper, when planning the day it goes out, or when asked whether a release is ready. Starts from a finished PDF; writing the paper is paper-writing, presenting its author is personal-brand.
 ---
 
 # Paper launch
@@ -21,7 +21,7 @@ appear outside it, and a cost that changes the advice goes along with the advice
 
 ## The way
 
-Each step rests on the one before. Steps 2 to 5 can run side by side.
+Each step rests on the one before. Steps 2 to 5 can run side by side; step 8 has its own dates.
 
 1. **Say it.** Fill the head of `launch.json` from the paper: the name, the one
    sentence, one case, one number, what a reader can use tomorrow, what is never
@@ -41,6 +41,9 @@ Each step rests on the one before. Steps 2 to 5 can run side by side.
 7. **Go out.** Give the author one page: the order, for each step the link to
    open, the text to paste and the file to attach. After it is out, put in the
    identifiers that now exist and run step 6 again.
+8. **Tell it in person** (`references/presenting.md`): slides with what is said, as soon as the
+   numbers are final, since they serve every occasion; the poster in the size of the venue
+   once it is accepted. `scripts/make_pages.py`, then step 6.
 
 Not every paper needs every piece. The repository and the preprint come first. Of
 the rest, take what shows the finding best: a method wants a demo, a phenomenon a
@@ -62,7 +65,8 @@ that very action. What has once been public counts as public for good.
 | **May it go out?** | `check_release.py REPO --private words.txt`: keys, addresses, home folders and private words in the files and in the history; licence; dead links in the README; `--tex` for the sources of the preprint |
 | **Does it work?** | the same with `--try`: the commands of the README in a fresh copy with an empty home folder |
 | **Is it the same everywhere, and no more than the paper?** | `check_launch.py launch.json`: one name, every number in the paper, nothing on the list of what is never said, no gaps left open |
-| **Is it understood?** | the same script shows the first screen, the top of the README and moments of the silent clip to fresh readers, and compares with what is written down beforehand |
+| **Is it understood?** | the same script shows the first screen, the top of the README, moments of the silent clip, the slides and the poster as seen from afar to fresh readers, and compares with what is written down beforehand |
+| **Can it be told and read from afar?** | `make_pages.py`: size of the text, what leaves the page, minutes of speech, the titles in a row |
 | **Does it open?** | `--links`, as someone who is not signed in |
 
 Repair and run again without asking. None of them can tell whether a picture is

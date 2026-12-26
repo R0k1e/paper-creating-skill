@@ -107,3 +107,42 @@ def test_a_piece_that_says_more_than_the_paper(tmp_path):
 def test_the_example_clip_can_be_moved_in_time():
     text = (SCRIPTS.parent / "assets" / "clip.html").read_text()
     assert "window.duration" in text and "window.seek" in text and "setTimeout" not in text and "transition" not in text
+
+
+def test_slides_as_a_piece(tmp_path):
+    path = launch(tmp_path, "# Cat Naps\n")
+    doc = pymupdf.open()
+    for text in ("Cat Naps", "Cats sleep 70% of the day"):
+        doc.new_page(width=960, height=540).insert_text((72, 90), text, fontsize=30)
+    doc.save(tmp_path / "talk.pdf")
+    config = json.loads(path.read_text())
+    config["pieces"] = {"talk": {"file": "talk.pdf", "expect": ["cats sleep much"]}}
+    path.write_text(json.dumps(config))
+    code, out = run("check_launch.py", path)
+    assert code == 1 and "not in the paper: 70%" in out and "does not name it" not in out and "not taken in" not in out, out
+
+
+def test_numbers_of_the_paper_and_minutes_of_speech():
+    sys.path.insert(0, str(SCRIPTS))
+    import make_pages
+
+    numbers = "\\newcommand{\\Sleep}{50\\%}\n\\newcommand{\\Fewer}{$-$3}\n"
+    assert make_pages.fill("{{Sleep}} and {{Fewer}}", numbers) == "50% and −3"
+    with pytest.raises(SystemExit, match="Wake"):
+        make_pages.fill("{{Wake}}", numbers)
+    assert make_pages.minutes("word " * 260) == 2 and make_pages.minutes("字" * 230) == 1
+
+
+def test_small_text_is_found():
+    import make_pages
+
+    page = pymupdf.open().new_page(width=960, height=540)
+    page.insert_text((50, 50), "large", fontsize=30)
+    page.insert_text((50, 90), "tiny", fontsize=9)
+    assert make_pages.small(page, 18) == {9: "tiny"}
+
+
+def test_the_example_pages_have_speech_and_headings():
+    for name in ("slides.html", "poster.html"):
+        parts = (SCRIPTS.parent / "assets" / name).read_text().split("-->", 1)[1].split("<section")[1:]
+        assert parts and all("<aside>" in p and ("<h1>" in p or "<h2>" in p) for p in parts)

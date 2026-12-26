@@ -22,7 +22,7 @@ launch.json:
 
 A reader gets what a passer-by sees: the first screen of a page (on a computer and on a
 phone), the first 45 lines of a README and its first picture, eight moments of a video without sound,
-a picture, or a whole .txt. Every number in a piece has to be in the paper. Reading is done
+a picture, a whole .txt, the slides of a .pdf, or a poster (a .pdf of one page) as small as it looks from afar. Every number in a piece has to be in the paper. Reading is done
 by cold_read.py of paper-writing, which has to be installed beside this skill; "reader" and
 "grader" set the commands, as there.
 """
@@ -40,6 +40,7 @@ import urllib.error
 import urllib.request
 
 import pymupdf
+from make_pages import sheet, single
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "paper-writing" / "scripts"))
 try:
@@ -52,6 +53,8 @@ ASK = {
     ".html": "You opened a link; the pictures show the first screen on a computer and on a phone. What is this about, what did they find, and what could you do with it? Is anything cut off, overlapping or hard to read? ",
     ".mp4": "The picture shows eight moments of a short silent video, left to right and top to bottom. Tell what happens and what its point is. ",
     ".png": "You see this picture in a feed. What is it about, and would you stop for it? ",
+    ".pdf": "These are the slides of a talk, in order, without what is said. What did they find, why is it so, and what should one do? ",
+    "poster": "You walk past this poster at some distance. What did they find? Would you go nearer? ",
     ".txt": "You see this text online. What is it about, and what did they find? ",
 }
 NUMBER = re.compile(r"(?<![\w.#/-])\d[\d,]*(?:\.\d+)?\s?%?(?![\w/-])")
@@ -60,6 +63,8 @@ LINK = re.compile(r"https?://[^\s)\"'<>\]]+")
 
 def words(path):
     """What a piece says, without code, addresses and markup."""
+    if path.suffix == ".pdf":
+        return "\n".join(page.get_text() for page in pymupdf.open(path))
     if path.suffix not in (".md", ".html", ".txt"):
         return ""
     text = path.read_text(encoding="utf-8")
@@ -85,7 +90,7 @@ def faults(name, path, config, known):
             if not small and plain not in known and plain not in elsewhere:
                 out.append(f"a number that is not in the paper: {found}")
         out += [f"must not be said: {x}" for x in config.get("never say", []) if re.search(rf"(?i)\b{re.escape(x)}\b", text)]
-        out += [f"unfinished: {m[0]}" for m in re.finditer(r"(?i)\b(?:todo|tbd|lorem|coming soon)\b|X{4}\.X{5}", path.read_text(encoding="utf-8"))]
+        out += [f"unfinished: {m[0]}" for m in re.finditer(r"(?i)\b(?:todo|tbd|lorem|coming soon)\b|X{4}\.X{5}", text if path.suffix == ".pdf" else path.read_text(encoding="utf-8"))]
     return out
 
 
@@ -107,10 +112,20 @@ def screens(path):
     return out
 
 
+def sheets(path):
+    """Slides on sheets of twelve; a poster 600 pixels wide, so that only what is large can be read."""
+    doc = pymupdf.open(path)
+    if len(doc) == 1:
+        return {"poster.png": single(doc[0], 600)}
+    return {f"slides{first // 12 + 1}.png": sheet(doc, range(first, min(first + 12, len(doc))), 3) for first in range(0, len(doc), 12)}
+
+
 def seen(path):
     """(text, {file: bytes}) as a passer-by meets it."""
     if path.suffix == ".html":
         return "", screens(path)
+    if path.suffix == ".pdf":
+        return "", sheets(path)
     if path.suffix == ".mp4":
         length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                                       capture_output=True, text=True, check=True).stdout)
@@ -167,7 +182,7 @@ def main():
     def read(name):
         path, expect = pieces[name]
         shown, pictures = seen(path)
-        ask = ASK[path.suffix] + "End with a list headed UNCLEAR: at most three things that most kept you from understanding it, or NONE."
+        ask = ASK["poster" if "poster.png" in pictures else path.suffix] + "End with a list headed UNCLEAR: at most three things that most kept you from understanding it, or NONE."
         count = config.get("readers", 2)
         with concurrent.futures.ThreadPoolExecutor(count) as pool:
             answers = list(pool.map(lambda _: run(config.get("reader", COMMAND), ask + (f"\n\n{shown}" if shown else ""), pictures), range(count)))

@@ -6,7 +6,7 @@ Three Agent Skills that take a paper from question to readers.
 | --- | --- | --- |
 | **paper-research** | from the first idea on: is it worth asking, what to test, which baselines, what did the data say | the claims stand against their strongest doubt, and the author has agreed to a one-page brief |
 | **paper-writing** | from the brief on: story, figures, text, review | strangers who read each part can retell it, and no finding is open |
-| **paper-launch** | from the finished PDF on: code and data for others, preprint, README, project page, icon, clip | a stranger can run it, every piece agrees with the paper, and the author has said go |
+| **paper-launch** | from the finished PDF on: code and data for others, preprint, README, project page, icon, clip, talk, poster | a stranger can run it, every piece agrees with the paper, and the author has said go |
 
 Research and writing are apart because they want opposite things. Research keeps everything that was
 tried and several claims at once; a paper keeps one story and drops its history.
@@ -89,20 +89,22 @@ Page limit, template and rules are looked up for the venue at hand and stand onc
 
 ```
 skills/paper-launch/
-├── SKILL.md              the seven steps, who does what, the checks
+├── SKILL.md              the eight steps, who does what, the checks
 ├── references/
 │   ├── opensource.md     what to release, licences, a repository that works for a stranger
 │   ├── entries.md        arXiv, Hugging Face, project page, something to try, posts, the day
-│   └── showing.md        icon, cover, clip
-├── assets/clip.html      an example clip: a page that can be moved in time
+│   ├── showing.md        icon, cover, clip
+│   └── presenting.md     talk and poster: order, speech, what is read from which distance
+├── assets/               examples to start from: clip.html, slides.html, poster.html
 └── scripts/
     ├── check_release.py  secrets and private words (also in the history), missing files, a fresh copy that runs
     ├── check_launch.py   every piece agrees with the paper and is understood by fresh readers
-    └── make_clip.py      page to mp4, cover and a sheet of still moments
+    ├── make_clip.py      page to mp4, cover and a sheet of still moments
+    └── make_pages.py     page to slides or poster as PDF; sizes, overflow, minutes of speech, numbers from the paper
 ```
 
 It publishes nothing by itself. `check_launch.py` sends the README, the page and stills
-of the clip to the model that reads them; `make_clip.py` needs Chrome and ffmpeg.
+of the clip to the model that reads them; `make_clip.py` needs Chrome and ffmpeg, `make_pages.py` Chrome.
 
 ## Install
 
