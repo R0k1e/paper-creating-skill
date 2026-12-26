@@ -32,8 +32,11 @@ the argument for theory.
 example carried through costs the listener less than three. Say the answer within the first two minutes; the
 rest shows why to believe it.
 
-**2. Time.** About one slide a minute. Of a talk of twelve minutes: three for problem and question, three for approach and
-setup, five for results, one for meaning and limits. Speech fills nine tenths of the time: about 130 English words or
+**2. Length.** As few slides as carry the argument: title, instance, question, how it was tested, two or three results,
+takeaways with limits. That is about eight for a talk of ten to twelve minutes, however much the paper holds. A slide earns its place if the next one cannot
+be understood without it. Definitions go into the setup slide, the compared conditions into the row names of the result table, numbers beside the
+figure they belong to; breakdowns, controls and checks are backup, at most five or six, each for a question that will be asked.
+Do not fill the minutes given: what is left over goes to questions. Speech fills nine tenths of the time: about 130 English words or
 230 Chinese characters a minute.
 
 **3. Speech first.** Write what is said for each slide, as one speaks, and the sentence that leads to the next. Where

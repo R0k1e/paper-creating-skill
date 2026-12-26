@@ -142,6 +142,16 @@ def test_small_text_is_found():
     assert make_pages.small(page, 18) == {9: "tiny"}
 
 
+def test_text_on_text_is_found():
+    import make_pages
+    page = make_pages.pymupdf.open().new_page()
+    page.insert_text((50, 100), "a line of the slide", fontsize=20)
+    page.insert_text((50, 124), "the next line, at normal distance", fontsize=20)
+    assert make_pages.over(page) == []
+    page.insert_text((60, 128), "a footnote", fontsize=14)
+    assert len(make_pages.over(page)) == 1
+
+
 def test_the_example_pages_have_speech_and_headings():
     for name in ("slides.html", "poster.html"):
         parts = (SCRIPTS.parent / "assets" / name).read_text().split("-->", 1)[1].split("<section")[1:]

@@ -14,7 +14,7 @@ and in <aside> what is said. Slides with class="backup" are not counted in the t
 --numbers numbers.tex fills {{Name}} from the \\newcommand{\\Name}{...} of the paper; may be repeated.
 
 A fault, with exit status 1: text below 18 pt on a slide or 24 pt on a poster (--smallest), something
-that leaves the page, a section without heading, speech that is longer than --minutes. Text inside pictures is not seen. The titles are printed in a row: read them as a story.
+that leaves the page, text printed over other text, a section without heading, speech that is longer than --minutes. Text inside pictures is not seen. The titles are printed in a row: read them as a story.
 Needs Chrome or Chromium.
 """
 
@@ -55,6 +55,20 @@ def minutes(text):
     """How long it takes to say: 130 words of English or 230 characters of Chinese a minute."""
     signs = len(re.findall(r"[\u3400-\u9fff]", text))
     return signs / 230 + len(re.findall(r"[^\W_\u3400-\u9fff][\w'’-]*", re.sub(r"[\u3400-\u9fff]", " ", text))) / 130
+
+
+def over(page) -> list:
+    """Lines of text that lie on one another."""
+    lines = [(pymupdf.Rect(s["bbox"]), s["text"].strip())
+             for b in page.get_text("dict")["blocks"] for x in b.get("lines", []) for s in x["spans"]]
+    lines = [(box, text) for box, text in lines if text]
+    out = []
+    for n, (a, one) in enumerate(lines):
+        for b, two in lines[n + 1:]:
+            both = a & b
+            if not both.is_empty and both.width > 3 and both.height > .4 * min(a.height, b.height):
+                out.append(f"{one[:40]!r} and {two[:40]!r}")
+    return out
 
 
 def small(page, smallest):
@@ -142,6 +156,7 @@ def main():
         if not one["title"]:
             faults.append(f"{n}: no heading")
         if n <= len(doc):
+            faults += [f"{n}: on top of each other: {x}" for x in over(doc[n - 1])]
             faults += [f"{n}: {size} pt, smaller than {smallest:g}: {text}" for size, text in sorted(small(doc[n - 1], smallest).items())]
     said = sum(minutes(x["said"]) for x in found if not x["backup"])
     words = [len(page.get_text().split()) for page in doc]
