@@ -61,6 +61,32 @@ def test_private_words_home_folders_and_dead_links(repo, tmp_path):
     assert "nimbus" not in out.lower()
 
 
+def test_invented_addresses_pass_and_a_real_one_is_named_once(repo):
+    commit(repo, {"log.txt": "to ann@shop.example and BEN@SHOP.EXAMPLE\n"})
+    assert run("check_release.py", repo)[0] == 0
+    commit(repo, {"log.txt": "to ann@shop.com\n" * 3})
+    code, out = run("check_release.py", repo)
+    assert code == 1 and out.count("e-mail address") == 1 and "3 times" in out
+
+
+def test_private_words_in_a_commit_message_are_found(repo, tmp_path):
+    words = tmp_path / "words.txt"
+    words.write_text("Nimbus\n")
+    git = ["git", "-C", str(repo), "-c", "user.name=A", "-c", "user.email=a@example.org"]
+    subprocess.run([*git, "commit", "-qm", "cats\n\nas asked by Nimbus", "--allow-empty"], check=True)
+    code, out = run("check_release.py", repo, "--private", words)
+    assert code == 1 and "commit message: private word no. 1" in out
+
+
+def test_the_copy_for_the_agents_has_no_history(repo, tmp_path):
+    (repo / "secret-notes.txt").write_text("not committed")
+    _, out = run("check_release.py", repo, "--copy", tmp_path / "copy")
+    assert "copy for the two agents" in out
+    assert sorted(p.name for p in (tmp_path / "copy").iterdir()) == ["CITATION.cff", "LICENSE", "README.md", "run.py"]
+    code, out = run("check_release.py", repo, "--copy", tmp_path / "copy")
+    assert code == 1 and "name a new folder" in out
+
+
 def test_comments_in_the_sources_of_the_paper(repo, tmp_path):
     tex = tmp_path / "tex"
     tex.mkdir()

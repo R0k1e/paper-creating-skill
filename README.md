@@ -92,13 +92,13 @@ Page limit, template and rules are looked up for the venue at hand and stand onc
 skills/paper-launch/
 ├── SKILL.md              the eight steps, who does what, the checks
 ├── references/
-│   ├── opensource.md     what to release, licences, a repository that works for a stranger
+│   ├── opensource.md     what to release, licences, a repository that works for a stranger; two fresh agents read it for leaks and try it
 │   ├── entries.md        arXiv, Hugging Face, project page, something to try, posts, the day
 │   ├── showing.md        icon, cover, clip
 │   └── presenting.md     talk and poster for peers at the venue: parts, time, figures, questions, sizes
 ├── assets/               examples to start from: clip.html, slides.html, poster.html
 └── scripts/
-    ├── check_release.py  secrets and private words (also in the history), missing files, a fresh copy that runs
+    ├── check_release.py  secrets and private words (also in the history), missing files, a fresh copy that runs, a copy for the two agents
     ├── check_launch.py   every piece agrees with the paper and is understood by fresh readers
     ├── make_clip.py      page to mp4, cover and a sheet of still moments
     └── make_pages.py     page to slides or poster as PDF; sizes, overflow, minutes of speech, numbers from the paper

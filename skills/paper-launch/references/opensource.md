@@ -25,8 +25,8 @@ back with the reason.
    not remove it from there. The working repository stays private.
 2. **Look for what must not go out**: `scripts/check_release.py REPO --private
    words.txt`. The list holds names, project names, hosts and customers, and stays
-   outside. The script knows forms, not meaning: read samples of data and logs
-   yourself, above all what agents or users wrote.
+   outside. The script knows forms, not meaning; for that, have a fresh agent read
+   it (below).
 3. **A key that was ever committed is replaced** at its provider, also if the
    repository was private.
 4. **Names.** One name for each thing, that of the paper, in folders, options and
@@ -52,8 +52,35 @@ Three depths, each with one command and what it should print:
 | Compute the numbers again | the released outputs, a few minutes, no key | each table and figure |
 | Run it all again | keys, machines | state the cost and the time, and that results of models vary |
 
-Try the first two with `--try` in a fresh copy. A missing key gives a sentence
+Try the first two with `--try` in a fresh copy: it catches a missing file, package or
+path that only your computer has. A missing key gives a sentence
 that says what to set, not a stack of errors.
+
+## Two fresh agents before it goes out
+
+The script finds known forms and sees whether a command ends without an error. It
+does not see a customer described without a name, nor a README that leaves out a
+step. Make a copy with `--copy DIR` and give it to two agents that know nothing of
+the project and get none of your conclusions. Each works on its own copy.
+
+**Reads for leaks.** "This folder is about to be made public. Find whatever should
+not be: real people, customers, companies, internal projects, hosts, accounts,
+private conversations, text of others without a licence, notes to oneself. Read
+README, code, comments and settings in full; of data and logs, some of every kind of
+file, the largest and the oddest, and search for what you come across. Material may be
+invented: say what makes you think it real. Give file, line and reason, never a key
+itself, and say what you did not read."
+
+**Uses it as a stranger.** "You found this repository today. Using only what is in
+the folder, say in two sentences what it is; do what its README offers first; compute
+the numbers again. Use a new environment and an empty home folder, no keys, and
+nothing outside the folder but packages the README has you install. Change no file to
+make it work. Report each command, what it printed, whether that is what the README
+says, and every place where you had to guess."
+
+Check each finding yourself, repair it in the repository, then ask new agents on a new
+copy: the old ones already know the answer. A run that needs keys or costs money is
+not tried by them; its command is checked up to the sentence that asks for the key.
 
 ## README
 

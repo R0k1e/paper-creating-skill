@@ -62,8 +62,8 @@ that very action. What has once been public counts as public for good.
 
 | Question | How |
 | --- | --- |
-| **May it go out?** | `check_release.py REPO --private words.txt`: keys, addresses, home folders and private words in the files and in the history; licence; dead links in the README; `--tex` for the sources of the preprint |
-| **Does it work?** | the same with `--try`: the commands of the README in a fresh copy with an empty home folder |
+| **May it go out?** | `check_release.py REPO --private words.txt`: keys, addresses, home folders and private words in the files and in the history; licence; dead links in the README; `--tex` for the sources of the preprint. Then a fresh agent reads a copy for what has no fixed form (`references/opensource.md`) |
+| **Does it work?** | the same with `--try`: the commands of the README in a fresh copy with an empty home folder. Then a fresh agent uses a copy with nothing but the README |
 | **Is it the same everywhere, and no more than the paper?** | `check_launch.py launch.json`: one name, every number in the paper, nothing on the list of what is never said, no gaps left open |
 | **Is it understood?** | the same script shows the first screen, the top of the README, moments of the silent clip, the slides and the poster as seen from afar to fresh readers, and compares with what is written down beforehand |
 | **Can it be told and read from afar?** | `make_pages.py`: size of the text, what leaves the page, minutes of speech, the titles in a row |
