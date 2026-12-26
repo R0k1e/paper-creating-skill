@@ -74,11 +74,13 @@ itself, and say what you did not read."
 **Uses it as a stranger.** "You found this repository today. Using only what is in
 the folder, say in two sentences what it is; do what its README offers first; compute
 the numbers again. Use a new environment and an empty home folder, no keys, and
-nothing outside the folder but packages the README has you install. Change no file to
+nothing outside the folder but packages the README has you install; name every program and font you used that it does not
+mention. Change no file to
 make it work. Report each command, what it printed, whether that is what the README
 says, and every place where you had to guess."
 
-Check each finding yourself, repair it in the repository, then ask new agents on a new
+An empty home folder does not hide the programs and fonts of your computer: a missing
+one is noticed only if the agent names what it used. Check each finding yourself, repair it in the repository, then ask new agents on a new
 copy: the old ones already know the answer. A run that needs keys or costs money is
 not tried by them; its command is checked up to the sentence that asks for the key.
 
