@@ -44,7 +44,10 @@ wrong. The author says it in their own words; the notes are a safety net, not a 
 - A result is one comparison, drawn large. A table of the paper is not pasted: keep the
   two or three numbers that are spoken. Say what the axes are before what they show.
 - What each number is a share of, and compared with what, stands beside it.
-- The colours and names of the paper, one strong colour with one meaning, much empty space.
+- The colours and names of the paper, one strong colour with one meaning: what is unwanted and what
+  is lost by mistake do not share a red. Much empty space, but around the content, not all of it below.
+- Fill the height left under the title: enlarge the case before adding to it. A slide with only a number and
+  a sentence takes a simple picture of the share, one mark for each case.
 
 **5. The last slide** stays up during the questions: the sentence, the picture, a link that can be read or
 scanned. Not "Thank you" and not "Questions?".

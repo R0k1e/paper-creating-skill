@@ -14,6 +14,7 @@
   aside { display: none; }
   h1 { font-size: 72px; line-height: 1.12; }
   h2 { font-size: 46px; line-height: 1.18; margin-bottom: 44px; max-width: 1080px; }
+  section:not(.cover) { display: grid; grid-template-rows: auto 1fr; } section:not(.cover) > :nth-child(2) { align-self: center; }
   .cover { display: flex; flex-direction: column; justify-content: center; gap: 36px; }
   .quiet { color: var(--quiet); }
   .pages { display: grid; gap: 10px; width: 560px; }
