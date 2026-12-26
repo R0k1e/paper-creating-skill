@@ -324,6 +324,27 @@ def test_cold_read_passes_only_what_the_reader_said(tmp_path):
     assert code == 1 and "dogs bark" in out and "no longer expected: cats sleep" in out
 
 
+def test_a_missed_detail_does_not_fail_and_numbers_come_from_the_paper(tmp_path):
+    (tmp_path / "numbers.tex").write_text("\\newcommand{\\Hours}{$15$}\n")
+    says = "cats sleep 15 hours"
+    code, out = _run("cold_read.py", _tiny_paper(tmp_path, says, {"title": ["cats sleep {{Hours}} hours", "detail: mostly at noon"]}, {"numbers": "numbers.tex"}))
+    assert code == 0 and "not taken in by reader 1, 2 of 2: detail: mostly at noon" in out
+    code, out = _run("cold_read.py", _tiny_paper(tmp_path, says, {"title": ["cats sleep {{Days}} days"]}, {"numbers": "numbers.tex"}))
+    assert code == 1 and "Days" in out
+
+
+def test_traces_of_how_the_work_came_about(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import check_traces
+
+    bad = ["The test first covered 24 of them, two per project.", "The items come from earlier sessions of all agents.",
+           "We later extended the sample to all documents.", "We reran the sessions with web access off."]
+    good = ["The agent first drafts the document and later extends it.", "Each script is run twice per agent.",
+            "An earlier version of the note confused a customer.", "We then ask the copy about each item."]
+    assert check_traces.traces(bad) == bad and check_traces.traces(good) == []
+    assert check_traces.traces(bad[3:], ["reran the sessions"]) == []
+
+
 def test_cold_read_result_is_stale_after_an_edit(tmp_path):
     import pymupdf
 

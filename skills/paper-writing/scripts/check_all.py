@@ -14,6 +14,7 @@ review.json holds, besides what cold_read.py uses:
     "checks": [["check_layout.py", "{pdf}", "--page-limit", "{pages}", "--end-marker", "HEADING AFTER THE MAIN TEXT"],
                ["check_template.py", "main.tex", "--official", "FOLDER"],
                ["check_figures.py", "{pdf}"],
+               ["check_traces.py", "{pdf}"],
                ["check_citations.py", "refs.bib", "--tex", "main.tex"]]
         paths are relative to review.json
     "brief": "../research/brief.md"     optional: the page the author agreed to. The script

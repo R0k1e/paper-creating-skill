@@ -49,6 +49,9 @@ hint of the answer.
    rewrite the piece, build, run again: only what changed or failed is read
    again. After two failed repairs the fault is one step higher: the point is
    not in the story, or the piece carries too much.
+   Points are of two kinds. What a reader must take away is a plain point. What only supports one
+   (how a share is made up, a second example) starts with `detail: `; missing it is reported and does
+   not fail the piece. Few pieces have more than five plain points; the kind is settled when the point is written.
 4. **Do not repair the test.** A point is changed only when the story has
    changed. Points that were dropped stay in the log and are reported with the
    result. What a single reader stumbled on is printed as a note, to be weighed
@@ -212,7 +215,7 @@ not repeated here; each line says what to do to test them, and what to report.
   test of "Everything is a statement". Then list what the results show and the
   abstract, introduction and conclusion leave out: would a reader who found it
   feel misled?
-- Report every promise and trace of development.
+- Report every promise and trace of development; `scripts/check_traces.py` finds the typical wordings, the rest is read.
 
 **Evidence** (`craft/evidence.md`; for proposals, `craft/sections.md`,
 Abstract)

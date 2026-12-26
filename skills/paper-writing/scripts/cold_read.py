@@ -22,6 +22,9 @@ review.json, beside the paper:
      "expect": {"title": ["what the reader must say", ...], "glance": [...], ...}}
 Pieces: title, search, glance, table, abstract, introduction, front (first three pages
 as text), summary and skim (the PDF itself, as a user hands it to an agent), "Figure N" (without its caption), "section: HEADING".
+A point that starts with "detail: " supports another one: a reader who misses it is told of, and does not fail the piece.
+Mark it so when the point is written down, not after it was missed.
+{{Name}} in a point is filled from the paper's own numbers: "numbers": "numbers.tex", a file of \\newcommand{\\Name}{...}.
 Optional: "readers" (2), "reader" and "grader" (commands that take the prompt on stdin
 and can read files in the current folder), "kept"
 ({"glance": [{"what": "as printed", "why": "answered in Section 2"}]}: unclear things left so), "crop" ({"Figure 1": [page, x0, y0, x1, y1]}).
@@ -238,6 +241,20 @@ Reply with JSON only: {"points": [{"point": 1, "quotes": ["reader 1", "reader 2"
 """
 
 
+DETAIL = "detail: "
+
+
+def fill(expect, source):
+    """The points with {{Name}} replaced by the value of \\Name, so that no number is typed twice."""
+    value = {n: re.sub(r"[$\\{}]", "", v) for n, v in re.findall(r"\\newcommand\{\\(\w+)\}\{(.*)\}", source)}
+
+    def one(match):
+        if match[1] not in value:
+            sys.exit(f"review.json asks for a number the paper does not have: {match[1]}")
+        return value[match[1]]
+    return {name: [re.sub(r"\{\{(\w+)\}\}", one, p) for p in points] for name, points in expect.items()}
+
+
 def flat(text):
     return re.sub(r"\W+", " ", text).lower().strip()
 
@@ -259,7 +276,7 @@ def grade(command, points, answers, kept):
         left = [p for p in asked if p == DECOY or not all(got.get(p, [False]))]
         if left == [DECOY]:
             break
-        prompt = GRADE + "POINTS\n" + "\n".join(f"{i}. {p}" for i, p in enumerate(left, 1))
+        prompt = GRADE + "POINTS\n" + "\n".join(f"{i}. {p.removeprefix(DETAIL)}" for i, p in enumerate(left, 1))
         if kept:
             prompt += "\n\nSETTLED, not to be listed under unclear again:\n" + "\n".join(f"- {k['what']}" for k in kept)
         prompt += "".join(f"\n\n=== ANSWER OF READER {i} ===\n{a}" for i, a in enumerate(answers, 1))
@@ -296,6 +313,7 @@ def main():
     config = json.loads(args.config.read_text())
     if not config.get("expect"):
         sys.exit("review.json has no points to expect: write them from the story file first")
+    config["expect"] = fill(config["expect"], (args.config.parent / config["numbers"]).read_text() if config.get("numbers") else "")
     paper = Paper(args.config.parent / config["pdf"], config.get("crop", {}))
     parts = pieces(paper, config)
     if args.cut:
@@ -334,7 +352,7 @@ def main():
         if old["expect"] != config["expect"][name]:
             return "points changed since it was read"
         still = [w for w in old["unclear"] if w not in [k["what"] for k in kept(name)]]
-        return "failed" if old["missed"] or still else "ok"
+        return "failed" if still or any(not m["point"].startswith(DETAIL) for m in old["missed"]) else "ok"
 
     def read(name):
         question, text, files = parts[name]

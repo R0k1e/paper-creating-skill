@@ -63,7 +63,7 @@ an unfinished paper. Open this file when the content is settled.
   been seen.
 
 `scripts/check_layout.py paper.pdf [--end-marker HEADING] [--page-limit N]`
-reports short last lines (narrower than half the column) in body paragraphs,
+reports short last lines (a word or two, narrower than 15% of the column; a last line of any other length is normal) in body paragraphs,
 captions and the abstract, empty space at column bottoms on main-text pages,
 and whether the main text ends within the limit and how many lines are left.
 `scripts/check_tightness.py main.tex [--pages N]` builds a temporary copy of

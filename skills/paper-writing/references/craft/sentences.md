@@ -144,9 +144,9 @@ false, it stays; if only the writer feels less safe, it goes.
 
 The paper describes the method, data and results as they stand. Development and
 operations leave no trace: no commit hashes, draft versions, internal dates,
-server names, reruns, failures met along the way, or labels such as "archived"
+server names, reruns, samples that were first smaller, failures met along the way, or labels such as "archived"
 or "frozen". A rule is stated as a rule, not as the correction of an earlier
 bug; a decision as the plan and its reason, not as the path to it. The only
 process that appears is what reporting norms require, such as a deviation from
 a pre-declared plan or which runs were excluded and why, stated plainly as
-method.
+method. `scripts/check_traces.py paper.pdf` lists typical wordings.

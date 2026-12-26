@@ -7,7 +7,7 @@
 
 Reports, page by page:
   - short last lines: a paragraph whose last line is narrower than a fraction
-    of its column (default: half);
+    of its column (default: 0.15, a word or two);
   - column gaps: a column whose content stops more than a few lines above
     the bottom of the text block, on pages before the end of the main text;
   - where the main text ends, and about how many lines are left before the
@@ -25,7 +25,7 @@ code, numbered algorithm lines and indented lines are skipped.
 
 Usage:
     uv run check_layout.py paper.pdf \
-        [--end-marker HEADING] [--page-limit N] [--short 0.5] [--gap 1]
+        [--end-marker HEADING] [--page-limit N] [--short 0.15] [--gap 1]
 
 Exit status is 1 if any problem is found, so it can gate a build.
 """
@@ -139,7 +139,7 @@ def main():
     ap.add_argument("pdf")
     ap.add_argument("--end-marker", help="heading that follows the main text")
     ap.add_argument("--page-limit", type=int, help="pages allowed for the main text")
-    ap.add_argument("--short", type=float, default=0.5, help="short-line fraction of the column")
+    ap.add_argument("--short", type=float, default=0.15, help="short-line fraction of the column")
     ap.add_argument("--gap", type=float, default=1.0, help="column gap to report, in lines")
     args = ap.parse_args()
 

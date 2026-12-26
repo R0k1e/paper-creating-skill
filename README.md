@@ -75,6 +75,7 @@ skills/paper-writing/
     ├── check_template.py     the venue's template as published, nothing squeezed (LaTeX source)
     ├── check_figures.py      low-resolution rasters, unembedded or Type 3 fonts (PDF)
     ├── check_citations.py    references that cannot be found or disagree with their record
+    ├── check_traces.py       sentences that tell how the work came about instead of what it is (PDF)
     ├── check_claims.py       ledger of citing sentences checked against the cited work
     ├── check_all.py          runs every check; prints "finished" or what is left
     ├── cold_read.py          fresh readers on the title, first glance, first pages ...; compares with points set beforehand
