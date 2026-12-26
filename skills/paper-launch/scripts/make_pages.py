@@ -7,13 +7,14 @@
 
     uv run make_pages.py talk.html --out talk.pdf [--sheet sheet.png] [--notes talk.txt] [--minutes 10]
     uv run make_pages.py poster.html --out poster.pdf [--sheet poster.png]
+    uv run make_pages.py --svg figs/*.pdf --out folder        figures of the paper as SVG, to be used in the page
 
 The page holds one <section> for each slide or poster, its size set by `@page { size: ... }`, a heading,
 and in <aside> what is said. Slides with class="backup" are not counted in the time.
---numbers numbers.tex fills {{Name}} from the \\newcommand{\\Name}{...} of the paper.
+--numbers numbers.tex fills {{Name}} from the \\newcommand{\\Name}{...} of the paper; may be repeated.
 
 A fault, with exit status 1: text below 18 pt on a slide or 24 pt on a poster (--smallest), something
-that leaves the page, a section without heading, speech that is longer than --minutes. The titles are printed in a row: read them as a story.
+that leaves the page, a section without heading, speech that is longer than --minutes. Text inside pictures is not seen. The titles are printed in a row: read them as a story.
 Needs Chrome or Chromium.
 """
 
@@ -106,16 +107,24 @@ def printed(source, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("page", type=pathlib.Path)
+    ap.add_argument("page", type=pathlib.Path, nargs="?")
+    ap.add_argument("--svg", type=pathlib.Path, nargs="+")
     ap.add_argument("--out", type=pathlib.Path, required=True)
     ap.add_argument("--sheet", type=pathlib.Path)
     ap.add_argument("--notes", type=pathlib.Path)
-    ap.add_argument("--numbers", type=pathlib.Path)
+    ap.add_argument("--numbers", type=pathlib.Path, action="append", default=[])
     ap.add_argument("--minutes", type=float)
     ap.add_argument("--smallest", type=float)
     args = ap.parse_args()
+    if args.svg:
+        args.out.mkdir(parents=True, exist_ok=True)
+        for figure in args.svg:
+            (args.out / f"{figure.stem}.svg").write_text(pymupdf.open(figure)[0].get_svg_image(), encoding="utf-8")
+        return 0
+    if not args.page:
+        ap.error("give a page, or figures with --svg")
     copy = args.page.with_name(f".{args.page.stem}.filled.html")  # beside the page, so that its pictures are found
-    copy.write_text(fill(args.page.read_text(encoding="utf-8"), args.numbers.read_text(encoding="utf-8") if args.numbers else ""), encoding="utf-8")
+    copy.write_text(fill(args.page.read_text(encoding="utf-8"), "\n".join(n.read_text(encoding="utf-8") for n in args.numbers)), encoding="utf-8")
     try:
         found = printed(copy, args.out)
     finally:

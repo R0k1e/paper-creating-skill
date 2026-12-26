@@ -41,9 +41,9 @@ Each step rests on the one before. Steps 2 to 5 can run side by side; step 8 has
 7. **Go out.** Give the author one page: the order, for each step the link to
    open, the text to paste and the file to attach. After it is out, put in the
    identifiers that now exist and run step 6 again.
-8. **Tell it in person** (`references/presenting.md`): slides with what is said, as soon as the
-   numbers are final, since they serve every occasion; the poster in the size of the venue
-   once it is accepted. `scripts/make_pages.py`, then step 6.
+8. **Tell it in person** (`references/presenting.md`): for an accepted paper, the talk and the poster
+   for peers at the venue: question, approach, setup, the figures and tables, limits, answers to
+   questions. They are not the clip as stills. `scripts/make_pages.py`, then step 6.
 
 Not every paper needs every piece. The repository and the preprint come first. Of
 the rest, take what shows the finding best: a method wants a demo, a phenomenon a

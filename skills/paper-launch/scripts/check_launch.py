@@ -53,8 +53,8 @@ ASK = {
     ".html": "You opened a link; the pictures show the first screen on a computer and on a phone. What is this about, what did they find, and what could you do with it? Is anything cut off, overlapping or hard to read? ",
     ".mp4": "The picture shows eight moments of a short silent video, left to right and top to bottom. Tell what happens and what its point is. ",
     ".png": "You see this picture in a feed. What is it about, and would you stop for it? ",
-    ".pdf": "These are the slides of a talk, in order, without what is said. What did they find, why is it so, and what should one do? ",
-    "poster": "You walk past this poster at some distance. What did they find? Would you go nearer? ",
+    ".pdf": "You work in this field. These are the slides of a conference talk, in order, without what is said. What was the question, how was it tested, what are the main results, and what is their limit? What would you ask the speaker? ",
+    "poster": "You work in this field and walk past this poster at a conference, at some distance. What is it about, and what did they find? Would you go nearer? ",
     ".txt": "You see this text online. What is it about, and what did they find? ",
 }
 NUMBER = re.compile(r"(?<![\w.#/-])\d[\d,]*(?:\.\d+)?\s?%?(?![\w/-])")

@@ -94,7 +94,7 @@ skills/paper-launch/
 │   ├── opensource.md     what to release, licences, a repository that works for a stranger
 │   ├── entries.md        arXiv, Hugging Face, project page, something to try, posts, the day
 │   ├── showing.md        icon, cover, clip
-│   └── presenting.md     talk and poster: order, speech, what is read from which distance
+│   └── presenting.md     talk and poster for peers at the venue: parts, time, figures, questions, sizes
 ├── assets/               examples to start from: clip.html, slides.html, poster.html
 └── scripts/
     ├── check_release.py  secrets and private words (also in the history), missing files, a fresh copy that runs

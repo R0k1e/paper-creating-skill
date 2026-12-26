@@ -1,57 +1,45 @@
 <!doctype html>
-<!-- Slides: one <section> each, what is said in its <aside>. One case comes back all the way through.
+<!-- A conference talk, shortened: problem, question, approach, result, limits, takeaways, backup. One <section> each, what is said in its <aside>.
      Build: uv run scripts/make_pages.py assets/slides.html --out talk.pdf --sheet sheet.png --notes talk.txt -->
 <html lang="en">
 <meta charset="utf-8">
 <title>Example talk</title>
 <style>
   @page { size: 1280px 720px; margin: 0; }
-  :root { --ink: #092034; --quiet: #5F6B76; --rule: #C9D0D6; --good: #14866A; --good-fill: #E6F6F0; --bad: #C0392B; }
+  :root { --ink: #092034; --quiet: #5F6B76; --rule: #C9D0D6; --good: #14866A; --good-fill: #E6F6F0; --bad: #C0392B; --bad-fill: #FDECEA; }
   * { box-sizing: border-box; margin: 0; }
-  body { color: var(--ink); font: 30px/1.35 "Comic Neue", "Source Sans 3", sans-serif; -webkit-print-color-adjust: exact; }
-  section { position: relative; width: 1280px; height: 720px; padding: 56px 80px; overflow: hidden; break-after: page; }
+  body { color: var(--ink); font: 28px/1.36 "Comic Neue", "Source Sans 3", sans-serif; -webkit-print-color-adjust: exact; counter-reset: page; }
+  section { position: relative; width: 1280px; height: 720px; padding: 46px 64px 60px; overflow: hidden; break-after: page; display: grid; grid-template-rows: auto 1fr; counter-increment: page; }
   section:last-of-type { break-after: auto; }
+  section::after { content: counter(page); position: absolute; right: 40px; bottom: 20px; font-size: 24px; color: var(--quiet); }
+  section > :nth-child(2) { align-self: center; }
   aside { display: none; }
-  h1 { font-size: 72px; line-height: 1.12; }
-  h2 { font-size: 46px; line-height: 1.18; margin-bottom: 44px; max-width: 1080px; }
-  section:not(.cover) { display: grid; grid-template-rows: auto 1fr; } section:not(.cover) > :nth-child(2) { align-self: center; }
-  .cover { display: flex; flex-direction: column; justify-content: center; gap: 36px; }
-  .quiet { color: var(--quiet); }
-  .pages { display: grid; gap: 10px; width: 560px; }
-  .pages p { border: 3px solid var(--rule); border-radius: 10px; padding: 3px 20px; font-size: 26px; }
-  .pages .hit { border-color: var(--good); background: var(--good-fill); color: var(--good); font-weight: bold; }
-  .pages .cut { border: 0; border-top: 5px dashed var(--bad); border-radius: 0; padding: 0; height: 5px; }
-  .big { font-size: 190px; line-height: 1; font-weight: bold; }
-  .two { display: grid; grid-template-columns: 600px 1fr; gap: 70px; align-items: center; }
+  h1 { font-size: 60px; line-height: 1.14; align-self: end; } h2 { font-size: 42px; line-height: 1.16; }
+  .quiet { color: var(--quiet); } .bad { color: var(--bad); } .good { color: var(--good); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .pages { display: grid; gap: 8px; } .pages p { border: 2px solid var(--rule); border-radius: 8px; padding: 2px 18px; font-size: 25px; }
+  .pages .hit { border-color: var(--good); background: var(--good-fill); color: var(--good); font-weight: bold; } .pages .cut { border: 0; border-top: 4px dashed var(--bad); border-radius: 0; padding: 0; height: 4px; }
+  li { margin: 12px 0; } ul, ol { padding-left: 1.1em; }
+  table { border-collapse: collapse; width: 100%; } td, th { padding: 9px 16px; text-align: right; } td:first-child, th:first-child { text-align: left; }
+  th { border-bottom: 2px solid var(--ink); } tr.ours td { font-weight: bold; background: var(--good-fill); }
 </style>
-<section class="cover">
-  <h1>The answer was found.<br>Then it was cut.</h1>
-  <p class="quiet">Name of the paper · Authors</p>
-  <aside>You ask a question, the search finds the page with the answer, and the reply is still wrong. This talk is about where the page went.</aside>
-</section>
-<section>
-  <h2>A search finds eight pages</h2>
-  <div class="two"><div class="pages"><p>page 1</p><p>page 2</p><p>page 3</p><p>page 4</p><p>page 5</p><p>page 6</p><p class="hit">page 7: the answer</p><p>page 8</p></div><p>“When does the office open?”</p></div>
-  <aside>Here is one question. The search returns eight pages, and the seventh holds the answer. So far everything went well.</aside>
-</section>
-<section>
-  <h2>Only the first five are read</h2>
-  <div class="two"><div class="pages"><p>page 1</p><p>page 2</p><p>page 3</p><p>page 4</p><p>page 5</p><p class="cut"></p><p>page 6</p><p class="hit">page 7: the answer</p><p>page 8</p></div><p>“I could not find opening hours.”</p></div>
-  <aside>But the model is given only five. The page we need is just below the line, and the model says it found nothing. How often does that happen?</aside>
-</section>
-<section>
-  <h2>It is so in one of three wrong replies</h2>
-  <div class="two"><p class="big">1 in 3</p><p>wrong replies had the right page among those found, below the cut.<br><span class="quiet">Example numbers.</span></p></div>
-  <aside>In one of three wrong replies the page had been found. The search was not the problem. The line was.</aside>
-</section>
-<section class="cover">
-  <h1>Look below the cut before you blame the search.</h1>
-  <p class="quiet">example.org/paper</p>
-  <aside>So if you remember one thing: before you replace the search, look at what lies just below the cut.</aside>
-</section>
-<section class="backup">
-  <h2>Does reading all pages help?</h2>
-  <p>One comparison that answers the question, drawn large.</p>
-  <aside>Two sentences of answer.</aside>
-</section>
+<section><h1>Found, Then Cut: Where Retrieval Loses the Answer</h1><p class="quiet">Authors · Affiliations<br>Venue, year</p>
+  <aside>Hello, I am ... This is joint work with ... It is about wrong answers for which the right page had been found.</aside></section>
+<section><h2>The right page is found, but the model never sees it</h2>
+  <div class="two"><div class="pages"><p>page 1</p><p>page 2</p><p>page 3</p><p>page 4</p><p>page 5</p><p class="cut"></p><p>page 6</p><p class="hit">page 7: the answer</p><p>page 8</p></div><div><p>“When does the office open?”</p><p style="margin-top:20px">The model gets the first five pages and replies that it found no opening hours.</p></div></div>
+  <aside>One case from our data. The search returns eight pages; the answer is on the seventh. The model is given five.</aside></section>
+<section><h2>Is it the search that fails, or the cut after it?</h2>
+  <div class="two"><div><h3>Search fails</h3><p>The page is not among those found. A better search helps.</p></div><div><h3>The cut fails</h3><p>The page is found but ranked too low. Reading further helps.</p></div></div>
+  <aside>Earlier evaluations score the reply, or the search alone, and so cannot tell the two apart.</aside></section>
+<section><h2>We follow the right page from the search to the reply</h2>
+  <div class="two"><ol><li>Questions whose page is known</li><li>Was it found? At which rank?</li><li>Was it given to the model?</li><li>Is the reply right?</li></ol><p>Data, number of questions, systems and baselines, how a reply is judged.<br><span class="quiet">Example text.</span></p></div>
+  <aside>For each question we know the page that holds the answer, so we can look where it is lost. Two people checked the judging on a sample.</aside></section>
+<section><h2>Reading further helps as much as a better search</h2>
+  <table><tr><th>Right replies, % ↑</th><th>System A</th><th>System B</th><th>All</th></tr><tr><td>5 pages (baseline)</td><td>50</td><td>54</td><td>52</td></tr><tr><td>better search</td><td>58</td><td>60</td><td>59</td></tr><tr class="ours"><td>10 pages</td><td>59</td><td>61</td><td>60</td></tr></table>
+  <aside>Rows are ways to improve, columns are systems, higher is better. Look at the last row: simply reading ten pages does as much as the better search. These numbers are made up for the example.</aside></section>
+<section><h2>Takeaways</h2>
+  <div class="two"><ul><li>Measure where the page is lost before replacing the search.</li><li>Report the cut together with the score.</li><li class="quiet">Limit: questions with a single page that answers them.</li></ul><p>Paper and code<br><b>example.org/paper</b></p></div>
+  <aside>Three things to take along. It holds for questions that one page answers; for others we do not know yet. Thank you, and I am happy to take questions.</aside></section>
+<section class="backup"><h2>Backup: how often do two judges agree?</h2><p>The number or table that settles the question.</p>
+  <aside>Two sentences of answer.</aside></section>
 </html>
