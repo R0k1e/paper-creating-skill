@@ -79,6 +79,17 @@ What is written down is not yet true. Three checks, by scripts:
 | **Is it so?** the same with `--numbers` | runs the command behind each number and compares; compares raw data with their fingerprints (`--seal` after a run) | numbers that no longer come out, data that were changed |
 | **Does it follow?** `scripts/blind_read.py research` | fresh agents see the question, the test and the results, not the claim, and say what they show and what else could explain it | claims stronger than their evidence, and rival explanations nobody wrote down |
 
+Rerunning shows that a command still prints its number, not that it counts what
+the sentence says. That takes three more things:
+- **One definition.** What counts as a case, an error or a success is written once
+  and called everywhere, also in a quick count made to answer a question.
+- **Totals that must agree.** The analysis stops when an error lies outside the
+  cases counted, when parts do not add up to the whole, or when two ways to the
+  same total differ. Put a known fault back once to see that it stops.
+- **A second count.** Before submission, a fresh agent gets the sentences and the
+  raw results, not the analysis code, computes every number itself and reports
+  what differs in value or in definition.
+
 Repair what they find and run them again; bring the author only what is the
 author's to decide. They cannot tell whether an idea is good.
 
