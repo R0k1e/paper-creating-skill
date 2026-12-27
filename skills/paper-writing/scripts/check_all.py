@@ -13,12 +13,15 @@ review.json holds, besides what cold_read.py uses:
         looked up for this venue and year, never remembered. Its folder of official style files
         goes to check_template.py
     "checks": [["check_layout.py", "{pdf}", "--page-limit", "{pages}", "--end-marker", "HEADING AFTER THE MAIN TEXT"],
+               ["check_tightness.py", "main.tex", "--pages", "{pages}"],
                ["check_template.py", "main.tex", "--official", "FOLDER"],
                ["check_figures.py", "{pdf}"],
                ["check_traces.py", "{pdf}"],
                ["check_citations.py", "refs.bib", "--tex", "main.tex"],
                ["check_claims.py", "claims.json", "main.tex", "--numbers", "numbers.tex", "--root", ".."]]
-        paths are relative to review.json
+        paths are relative to review.json. All seven belong here: one that is missing fails the
+        paper, unless "skipped" says why it does not apply
+    "skipped": {"check_tightness.py": "written in Word"}     optional
     "brief": "../research/brief.md"     optional: the page the author agreed to. The script
         checks that the author decided it and that no `never say` phrase is in the PDF
 findings.json, beside it, holds what a reviewer or the writer found:
@@ -39,6 +42,13 @@ import sys
 
 import pymupdf
 
+NEEDED = {"check_layout.py": "nobody looks at the ends of lines, columns and pages",
+          "check_tightness.py": "nobody looks for columns stretched to look full",
+          "check_template.py": "nobody compares the template with the venue's",
+          "check_figures.py": "nobody looks at resolution and fonts",
+          "check_traces.py": "nobody looks for how the work came about",
+          "check_citations.py": "nobody looks up the references",
+          "check_claims.py": "nobody knows what the sentences rest on"}
 HERE = pathlib.Path(__file__).resolve().parent
 
 
@@ -100,8 +110,8 @@ def main():
     venue = config.get("venue") or {}
     left += [f'review.json: "venue" has no "{x}": look up the rules of this venue and year' for x in ("name", "rules", "checked") if not venue.get(x)]
     left += [] if config.get("main_pages") else ['review.json has no "main_pages"']
-    if not any(c[0] == "check_claims.py" for c in config["checks"]):
-        left.append('"checks" has no check_claims.py: nobody knows what the sentences rest on')
+    named, skipped = {c[0] for c in config["checks"]}, config.get("skipped") or {}
+    left += [f'"checks" has no {name}: {why}' for name, why in NEEDED.items() if name not in named and not str(skipped.get(name, "")).strip()]
     if config.get("brief"):
         left += brief(folder / config["brief"], folder / config["pdf"])
     failed += bool(left)

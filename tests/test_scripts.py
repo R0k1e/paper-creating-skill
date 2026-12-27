@@ -331,7 +331,8 @@ def _tiny_paper(folder, reader_says, expect, extra=None):
         "ps = re.findall(r'(?m)^(\\d+)\\. (.*)$', t.split('POINTS')[-1].split('===')[0])\n"
         "print(json.dumps({'points': [{'point': int(n), 'quotes': [p if p in a else ''] * 2} for n, p in ps], 'unclear': []}))\n"
     )
-    config = {"pdf": "main.pdf", "expect": expect, "checks": [["check_figures.py", "{pdf}"], ["check_claims.py", "claims.json", "main.tex"]], **(extra or {})}
+    config = {"pdf": "main.pdf", "expect": expect, "checks": [["check_figures.py", "{pdf}"], ["check_claims.py", "claims.json", "main.tex"]],
+              "skipped": {f"check_{x}.py": "not a LaTeX paper" for x in ("layout", "tightness", "template", "traces", "citations")}, **(extra or {})}
     (folder / "main.tex").write_text("")
     config["reader"] = f"{sys.executable} {folder / 'reader.py'}"
     config["grader"] = f"{sys.executable} {folder / 'grader.py'}"
@@ -403,6 +404,12 @@ def test_check_all_does_not_take_the_writers_word(tmp_path):
     config.write_text(json.dumps({**json.loads(config.read_text()), "main_pages": 9, "venue": {"name": "Any", "rules": "https://example.org", "checked": "2026-01-01"}}))
     code, out = _run("check_all.py", config)
     assert "ok   findings, brief and venue" in out and "ok   cold_read.py" in out
+
+
+def test_check_all_names_a_check_that_nobody_runs(tmp_path):
+    config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["cats sleep"]}, {"skipped": {"check_layout.py": "a poster", "check_traces.py": " "}})
+    code, out = _run("check_all.py", config)
+    assert code == 1 and "no check_tightness.py" in out and "no check_traces.py" in out and "no check_layout.py" not in out
 
 
 def test_check_all_holds_the_paper_to_the_brief(tmp_path):
