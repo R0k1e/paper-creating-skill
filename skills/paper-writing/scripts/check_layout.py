@@ -116,12 +116,49 @@ def is_short(text, share, limit):
     return words < 6 and (share < limit or (words <= 3 and share < 0.5))
 
 
+def abstract_rows(page, size):
+    """The abstract's printed rows (y, x0, x1, text), from its heading down to the next larger text.
+
+    Review line numbers cut the abstract into many blocks, so it is put together by position.
+    """
+    spans = [s for b in page.get_text("dict")["blocks"] for l in b.get("lines", []) for s in l["spans"] if s["text"].strip()]
+    head = next((s for s in spans if s["text"].strip().lower().rstrip(".") == "abstract"), None)
+    if not head:
+        return []
+    middle, rows = (head["bbox"][0] + head["bbox"][2]) / 2, []
+    lines = [(l["bbox"], l["spans"]) for b in page.get_text("dict")["blocks"] for l in b.get("lines", [])]
+    lines = [(box, "".join(s["text"] for s in ss), max(s["size"] for s in ss)) for box, ss in lines if box[1] > head["bbox"][3] - 1]
+    lines = [l for l in lines if l[1].strip() and not l[1].strip().isdigit()]
+    column = [l for l in lines if l[0][0] < middle < l[0][2]]
+    if not column:
+        return []
+    left, right = column[0][0][0] - 2, column[0][0][2] + 4
+    for box, text, height in sorted(lines, key=lambda l: (round(l[0][1]), l[0][0])):
+        if box[0] < left or box[2] > right:
+            if box[0] < middle < box[2]:
+                break
+            continue
+        if height > size - 0.3:
+            break
+        if rows and abs(rows[-1][0] - box[1]) < 3:
+            y, x0, x1, before = rows[-1]
+            rows[-1] = (y, min(x0, box[0]), max(x1, box[2]), before + " " + text)
+        else:
+            rows.append((box[1], box[0], box[2], text))
+    return rows
+
+
 def float_text(doc, size, short):
     """Yield (page, kind, last line) for each caption, and the abstract, that ends on a short line.
 
     Captions and the abstract are set smaller than the body, so the body pass
     does not see them.
     """
+    rows = abstract_rows(doc[0], size)
+    if len(rows) > 5:
+        x0, x1 = min(r[1] for r in rows), max(r[2] for r in rows)
+        if is_short(rows[-1][3], (rows[-1][2] - rows[-1][1]) / (x1 - x0), short):
+            yield 1, "abstract", rows[-1][3].strip()
     for number, page in enumerate(doc):
         for block in page.get_text("dict")["blocks"]:
             lines = [
@@ -130,16 +167,14 @@ def float_text(doc, size, short):
             ]  # digit-only lines are review line numbers
             if len(lines) < 2:
                 continue
-            block_size = max(s["size"] for l in lines for s in l["spans"])
             text = " ".join(s["text"] for l in lines for s in l["spans"]).lstrip()
             caption = text.startswith(("Figure", "Table", "Algorithm", "Listing"))
-            abstract = number == 0 and block_size < size - 0.3 and len(lines) > 5 and not caption
-            if not (caption or abstract):
+            if not caption:
                 continue
             width = max(l["bbox"][2] - l["bbox"][0] for l in lines)
             last = lines[-1]
             if is_short("".join(s["text"] for s in last["spans"]), (last["bbox"][2] - last["bbox"][0]) / width, short):
-                yield number + 1, "caption" if caption else "abstract", "".join(s["text"] for s in last["spans"]).strip()
+                yield number + 1, "caption", "".join(s["text"] for s in last["spans"]).strip()
 
 
 def main():

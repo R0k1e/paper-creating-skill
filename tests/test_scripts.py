@@ -317,7 +317,7 @@ def _tiny_paper(folder, reader_says, expect, extra=None):
     """A one-page paper, a reader that always gives one answer, and a grader that quotes it honestly."""
     import json
 
-    import pymupdf
+
 
     doc = pymupdf.open()
     page = doc.new_page()
@@ -376,7 +376,7 @@ def test_traces_of_how_the_work_came_about(monkeypatch):
 
 
 def test_cold_read_result_is_stale_after_an_edit(tmp_path):
-    import pymupdf
+
 
     config = _tiny_paper(tmp_path, "cats sleep most of the day", {"title": ["cats sleep"]})
     assert _run("cold_read.py", config)[0] == 0
@@ -446,3 +446,20 @@ def test_sections_of_a_one_column_paper_with_plain_headings(tmp_path):
     code, out = _run("measure_sections.py", tmp_path / "one.pdf")
     assert code == 0 and "1 of 1 papers read" in out
     assert [line.split()[-1] for line in out.splitlines() if "%" in line] == ["INTRODUCTION", "METHOD", "RESULTS"], out
+
+
+def test_layout_abstract_cut_up_by_line_numbers(tmp_path):
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((150, 100), "Abstract", fontsize=12)
+    rows = ["the quick brown fox jumps over the lazy dog"] * 7 + ["more."]
+    for i, row in enumerate(rows):
+        page.insert_text((88, 130 + 12 * i), row, fontsize=10)
+        page.insert_text((12, 130 + 12 * i), f"{i:03}", fontsize=8)
+    for i in range(30):
+        page.insert_text((70, 260 + 14 * i), "the body of the paper runs on in lines like this one here", fontsize=11)
+    pdf = tmp_path / "a.pdf"
+    doc.save(pdf)
+    out = subprocess.run([sys.executable, str(SCRIPTS / "check_layout.py"), str(pdf)], capture_output=True, text=True, check=False).stdout
+    assert "abstract: 'more.'" in out
