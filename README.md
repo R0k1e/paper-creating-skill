@@ -79,6 +79,7 @@ skills/paper-writing/
     ├── check_claims.py       what every sentence rests on; runs the commands behind the numbers; lists what changed
     ├── check_all.py          runs every check; prints "finished" or what is left
     ├── cold_read.py          fresh readers on the title, first glance, first pages ...; compares with points set beforehand
+    ├── check_flow.py         abstract and introduction as wholes: every sentence serves the chain, and the new version reads better than the last
     ├── check_layers.py       symbols, equations and numbers where the abstract and introduction exclude them
     └── measure_sections.py   pages taken by each part, for one paper or a set (PDF)
 ```
@@ -146,8 +147,9 @@ Ask the agent for the work; the skill loads when the task is about a paper.
 one piece and say what they understood; then a fresh agent reviews the whole
 paper against the skill, stop by stop.
 
-`cold_read.py` hands pieces of the paper, and the PDF itself, to fresh agents.
-It starts them with the command set in `review.json` (Claude Code by default),
+`cold_read.py` hands pieces of the paper, and the PDF itself, to fresh agents;
+`check_flow.py` hands them the abstract and introduction with the chain of each.
+Both start them with the command set in `review.json` (Claude Code by default),
 which sends them the pieces of the paper. `icons.py` sends only search words
 and icon names to Iconify. `check_citations.py` sends only titles, DOIs, arXiv
 identifiers, ISBNs and URLs from the `.bib` file to Crossref, arXiv, Semantic

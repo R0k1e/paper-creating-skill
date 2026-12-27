@@ -4,7 +4,8 @@
     check_all.py review.json
 
 Exit 0 only if every script passes, every piece has been read cold in its present form
-and understood, and no finding is open. It reads nothing itself: run cold_read.py first.
+and understood, the abstract and the introduction hold together, and no finding is open.
+It reads nothing itself: run cold_read.py and check_flow.py first.
 
 review.json holds, besides what cold_read.py uses:
     "main_pages": the pages the venue allows for the main text
@@ -86,7 +87,7 @@ def main():
         words = [str(HERE / command[0]), *(w.replace("{pdf}", config["pdf"]).replace("{pages}", str(config.get("main_pages"))) for w in command[1:])]
         return subprocess.run([sys.executable, *words], capture_output=True, text=True, cwd=folder, check=False)
 
-    commands = [*config["checks"], ["cold_read.py", path.name, "--check"]]
+    commands = [*config["checks"], ["cold_read.py", path.name, "--check"], ["check_flow.py", path.name, "--check"]]
     failed = 0
     with concurrent.futures.ThreadPoolExecutor() as pool:
         for command, done in zip(commands, pool.map(call, commands), strict=True):

@@ -463,3 +463,35 @@ def test_layout_abstract_cut_up_by_line_numbers(tmp_path):
     doc.save(pdf)
     out = subprocess.run([sys.executable, str(SCRIPTS / "check_layout.py"), str(pdf)], capture_output=True, text=True, check=False).stdout
     assert "abstract: 'more.'" in out
+
+
+def test_a_section_ends_where_the_next_begins(tmp_path):
+    from cold_read import Paper
+    doc = pymupdf.open()
+    page = doc.new_page()
+    y = 60
+    for number, title in (("1", "Introduction"), ("2", "Method"), ("2.1", "Last part"), ("3", "Results")):
+        size = 11 if "." in number else 14
+        page.insert_text((60, y), number, fontsize=size)
+        page.insert_text((85, y), title, fontsize=size)
+        for i in range(4):
+            page.insert_text((60, y + 20 + 13 * i), f"words of {title.lower()} that run on for a while", fontsize=11)
+        y += 110
+    path = tmp_path / "s.pdf"
+    doc.save(path)
+    paper = Paper(path, {})
+    assert "words of introduction" in paper.section("Introduction") and "method" not in paper.section("Introduction")
+    assert "words of last part" in paper.section("Last part") and "results" not in paper.section("Last part").lower()
+
+
+def test_flow_faults():
+    from check_flow import chain, judge_chain, judge_readers, sentences
+    assert len(sentences("One thing holds (Smith et al. 2020). Does it? It does, by 3.5 points.")) == 3
+    assert chain("## Chain of the abstract\n1. a\n2. b\n\n## Next\n1. c\n", "abstract") == ["a", "b"]
+    rows = ["s1", "s2", "s3"]
+    out = judge_chain(["a", "b", "c"], rows, [{"links": [[1, 1], [2, 0], [3, 2]]}, {"links": [[1, 1], [2, 0], [3, 2]]}])
+    assert out == ["serves no link of the chain: s2", "no sentence for link 3: c"]
+    assert "order" in judge_chain(["a", "b"], rows[:2], [{"links": [[1, 2], [2, 1]]}] * 2)[0]
+    one, two = {"abrupt": [{"sentence": 3, "why": "x"}]}, {"abrupt": [{"sentence": 3, "why": "y"}], "idle": [{"sentence": 1}]}
+    faults, notes = judge_readers(rows, [one, two, {}])
+    assert faults == ["comes from nowhere, say 2 of 3: s3 (x)"] and len(notes) == 1

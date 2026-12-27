@@ -9,6 +9,7 @@ and runs it again, and does not come back to the author with a list.
 | What is checked | By what | Counts as done when |
 | --- | --- | --- |
 | What a stranger takes from each piece | `scripts/cold_read.py`: fresh readers, and points written down before | every point is in every reader's own words, for the piece as it is now |
+| Whether the abstract and the introduction each read as one line of thought | `scripts/check_flow.py`: the chain from the story file, readers who name what comes from nowhere or could go, and a blind choice against the version before | no sentence is without a link, none is named by most readers, and the old version does not win |
 | Rules a program can test: layout, figures, citations | the other scripts | they report nothing |
 | Rules that need judgment | pass 2, a fresh reviewer; `findings.json` | no finding is open |
 | All of it | `scripts/check_all.py review.json` | it prints "finished" |
@@ -44,7 +45,10 @@ hint of the answer.
    quotation, has every miss judged twice, and mixes in a point no answer can
    contain. Look at the pieces once (`--cut DIR`): a figure cut wrongly fails
    for no fault of its own.
-3. **Repair.** A point that did not arrive, or something several readers did
+3. **Repair** as `SKILL.md`, "Find locally, repair from the whole", says: the finding
+   names the fault, the chain decides the place. Understanding every sentence is not
+   the same as following them, so after any repair to the abstract or the
+   introduction run `scripts/check_flow.py review.json` as well. A point that did not arrive, or something several readers did
    not understand, is a fault of the piece. Find the step at fault (below),
    rewrite the piece, build, run again: only what changed or failed is read
    again. After two failed repairs the fault is one step higher: the point is
@@ -214,7 +218,9 @@ not repeated here; each line says what to do to test them, and what to report.
 - List every sentence that denies, concedes or limits something, and apply the
   test of "Everything is a statement". Then list what the results show and the
   abstract, introduction and conclusion leave out: would a reader who found it
-  feel misled?
+  feel misled? The introduction and the conclusion then say it. The abstract does
+  only if one of its sentences is untrue without it, and then that sentence is
+  reworded; a cost or limit is not appended to it.
 - Report every promise and trace of development; `scripts/check_traces.py` finds the typical wordings, the rest is read.
 
 **Evidence** (`craft/evidence.md`; for proposals, `craft/sections.md`,

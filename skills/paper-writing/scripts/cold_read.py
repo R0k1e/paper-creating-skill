@@ -80,6 +80,7 @@ class Paper:
             for span in self.spans(page):
                 sizes[round(span["size"], 1)] += len(span["text"])
         self.body = sizes.most_common(1)[0][0]
+        self.headings = [self.find_headings(page) for page in self.doc]
         self.floats = {}
         for number, page in enumerate(self.doc):
             self.find_floats(number, page)
@@ -92,6 +93,14 @@ class Paper:
         for block in page.get_text("dict")["blocks"]:
             for line in block.get("lines", []):
                 yield from line["spans"]
+
+    def find_headings(self, page):
+        """(number, title) of the section headings whose number is set apart from the title."""
+        lines = [(x["bbox"], "".join(s["text"] for s in x["spans"]).strip(), x["spans"][0]["size"])
+                 for b in page.get_text("dict")["blocks"] for x in b.get("lines", [])]
+        large = [x for x in lines if x[2] > self.body + 0.5]
+        return [(n[1], t[1]) for n in large if re.fullmatch(r"\d{1,2}|[A-Z]", n[1])
+                for t in large if abs(t[0][1] - n[0][1]) < 3 and 0 <= t[0][0] - n[0][2] < 30]
 
     def find_floats(self, number, page):
         blocks = [(pymupdf.Rect(b[:4]), b[4]) for b in page.get_text("blocks") if b[6] == 0]
@@ -137,8 +146,8 @@ class Paper:
         big = max(s["size"] for s in self.spans(self.doc[0]) if len(s["text"].strip()) > 3)
         return " ".join(s["text"].strip() for s in self.spans(self.doc[0]) if s["size"] > big - 0.5)
 
-    def text(self, pages=None):
-        """The running text; floats follow the page they stand on, captions included."""
+    def text(self, pages=None, floats=True):
+        """The running text; floats follow the page they stand on, captions included, or are left out."""
         out = []
         for number in range(min(pages or len(self.doc), len(self.doc))):
             areas = [box | cap for page, box, cap in self.floats.values() if page == number]
@@ -147,26 +156,32 @@ class Paper:
                 if block[6]:
                     continue
                 middle = pymupdf.Point((block[0] + block[2]) / 2, (block[1] + block[3]) / 2)
-                (inside if any(middle in a for a in areas) else prose).append(block[4])
-            out += prose + inside
+                words = block[4]
+                for n, title in self.headings[number]:  # a number on a line of its own would pass for a line number
+                    words = re.sub(rf"(?m)^{n}\s*\n(?={re.escape(title)})", f"{n} ", words)
+                (inside if any(middle in a for a in areas) else prose).append(words)
+            out += prose + (inside if floats else [])
         return clean("\n".join(out))
 
-    def between(self, start, stop):
+    def between(self, start, stop, floats=True):
         """The text from the heading `start` to the next line that matches `stop`."""
-        text = self.text()
+        text = self.text(floats=floats)
         begin = re.search(rf"(?m)^\s*(?:\d+(?:\.\d+)*\.?\s+)?{re.escape(start)}\s*$", text)
         if not begin:
             sys.exit(f"heading not found in the PDF: {start}")
         end = re.search(stop, text[begin.end() :])
         return text[begin.end() : begin.end() + end.start() if end else None].strip()
 
-    def section(self, heading):
+    def section(self, heading, floats=True):
         number = re.search(rf"(?m)^\s*(\d+(?:\.\d+)*)\.?\s+{re.escape(heading)}\s*$", self.text())
         if not number:
-            return self.between(heading, r"(?m)^\s*(?:\d+|[A-Z])\.?\s+[A-Z][^\n]{2,70}$")
+            return self.between(heading, r"(?m)^\s*(?:\d+|[A-Z])\.?\s+[A-Z][^\n]{2,70}$", floats)
         parts = number[1].split(".")
-        following = ".".join(parts[:-1] + [str(int(parts[-1]) + 1)])
-        return self.between(heading, rf"(?m)^\s*{re.escape(following)}\.?\s+[A-Z]")
+        after = [".".join([*parts[:i], str(int(parts[i]) + 1)]) for i in reversed(range(len(parts)))]
+        titles = {n: t for page in self.headings for n, t in page}
+        stops = [rf"{re.escape(n)}\.?\s+{re.escape(titles[n]) if n in titles else '[A-Z]'}" for n in after]
+        stops += [rf"{re.escape(t)}\s*$" for t in ("Limitations", "Acknowledgments", "Acknowledgements", "References")]
+        return self.between(heading, rf"(?m)^\s*(?:{'|'.join(stops)})", floats)
 
 
 def pieces(paper, config):

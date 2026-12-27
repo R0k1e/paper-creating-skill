@@ -305,10 +305,24 @@ them.
    story file first, and every part from the earliest stop affected onward is
    written again from it. A new result or a reviewer's point goes into the file
    first, too, and from there to the parts.
-5. **Rewrite, do not patch.** A unit every reader sees (the abstract, a
-   paragraph of the introduction, a caption) is edited as a whole: write its
-   chain again and rewrite it from the chain. A unit patched sentence by
-   sentence keeps each sentence correct and loses the logic between them.
+5. **Find locally, repair from the whole.** Most checks look at one sentence.
+   They say what is wrong, never where or how it is repaired: a unit repaired
+   where each fault was found keeps every sentence correct and loses the logic
+   between them. When demands conflict, **true** comes before **whole**, whole
+   before **complete**, and complete before **layout**.
+
+   | The check says | The repair |
+   | --- | --- |
+   | A sentence is wrong, or stronger than its evidence | correct it or take it out, there, adding nothing |
+   | Something is missing (a cost, a limit, a definition, a reviewer's point) | Is it a link of this unit's chain? If not, it goes to the part that has room for it. If so, the chain in the story file changes first and the unit is written again from it |
+   | A sentence would mislead without it | that is a wrong sentence, not a missing one: reword it |
+   | A short last line, a word too many | only cut or exchange words; if that is not enough, write the unit again |
+
+   No sentence is ever added alone to an abstract, a paragraph of the
+   introduction or a caption. The order is whole, sentences, whole: settle the
+   unit, run the sentence checks, then read the unit again as one
+   (`scripts/check_flow.py`). A repair that changed what a sentence says goes
+   back to the start.
 6. **Test on cold readers.** A reader can read a paper for the first time only
    once. Give drafts to readers who have not seen the work and ask what it says
    and where they got lost, which matters more than their corrections. Fix the
