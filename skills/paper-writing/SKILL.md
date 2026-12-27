@@ -315,6 +315,7 @@ them.
    | --- | --- |
    | A sentence is wrong, or stronger than its evidence | correct it or take it out, there, adding nothing |
    | Something is missing (a cost, a limit, a definition, a reviewer's point) | Is it a link of this unit's chain? If not, it goes to the part that has room for it. If so, the chain in the story file changes first and the unit is written again from it |
+   | A sentence is true but most readers would strike it | cut it, or state only the fact it carries |
    | A sentence would mislead without it | that is a wrong sentence, not a missing one: reword it |
    | A short last line, a word too many | only cut or exchange words; if that is not enough, write the unit again |
 

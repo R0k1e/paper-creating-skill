@@ -5,7 +5,7 @@
 
 Exit 0 only if every script passes, every piece has been read cold in its present form
 and understood, the abstract and the introduction hold together, and no finding is open.
-It reads nothing itself: run cold_read.py and check_flow.py first.
+It reads nothing itself: run cold_read.py, check_flow.py and check_needed.py first.
 
 review.json holds, besides what cold_read.py uses:
     "main_pages": the pages the venue allows for the main text
@@ -18,8 +18,9 @@ review.json holds, besides what cold_read.py uses:
                ["check_figures.py", "{pdf}"],
                ["check_traces.py", "{pdf}"],
                ["check_citations.py", "refs.bib", "--tex", "main.tex"],
-               ["check_claims.py", "claims.json", "main.tex", "--numbers", "numbers.tex", "--root", ".."]]
-        paths are relative to review.json. All seven belong here: one that is missing fails the
+               ["check_claims.py", "claims.json", "main.tex", "--numbers", "numbers.tex", "--root", ".."],
+               ["check_needed.py", "review.json", "main.tex", "--numbers", "numbers.tex", "--check"]]
+        paths are relative to review.json. All eight belong here: one that is missing fails the
         paper, unless "skipped" says why it does not apply
     "skipped": {"check_tightness.py": "written in Word"}     optional
     "brief": "../research/brief.md"     optional: the page the author agreed to. The script
@@ -48,7 +49,8 @@ NEEDED = {"check_layout.py": "nobody looks at the ends of lines, columns and pag
           "check_figures.py": "nobody looks at resolution and fonts",
           "check_traces.py": "nobody looks for how the work came about",
           "check_citations.py": "nobody looks up the references",
-          "check_claims.py": "nobody knows what the sentences rest on"}
+          "check_claims.py": "nobody knows what the sentences rest on",
+          "check_needed.py": "nobody asks whether a sentence should be there at all"}
 HERE = pathlib.Path(__file__).resolve().parent
 
 

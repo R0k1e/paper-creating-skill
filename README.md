@@ -77,6 +77,7 @@ skills/paper-writing/
     ├── check_citations.py    references that cannot be found or disagree with their record
     ├── check_traces.py       sentences that tell how the work came about instead of what it is (PDF)
     ├── check_claims.py       what every sentence rests on; runs the commands behind the numbers; lists what changed
+    ├── check_needed.py       sentences that fresh readers would strike, in every section and the appendix
     ├── check_all.py          runs every check; prints "finished" or what is left
     ├── cold_read.py          fresh readers on the title, first glance, first pages ...; compares with points set beforehand
     ├── check_flow.py         abstract and introduction as wholes: every sentence serves the chain, and the new version reads better than the last
@@ -148,9 +149,10 @@ one piece and say what they understood; then a fresh agent reviews the whole
 paper against the skill, stop by stop.
 
 `cold_read.py` hands pieces of the paper, and the PDF itself, to fresh agents;
-`check_flow.py` hands them the abstract and introduction with the chain of each.
-Both start them with the command set in `review.json` (Claude Code by default),
-which sends them the pieces of the paper. `icons.py` sends only search words
+`check_flow.py` hands them the abstract and introduction with the chain of each;
+`check_needed.py` hands them the source of every section. All three start them
+with the command set in `review.json` (Claude Code by default), which sends them
+the pieces of the paper. `icons.py` sends only search words
 and icon names to Iconify. `check_citations.py` sends only titles, DOIs, arXiv
 identifiers, ISBNs and URLs from the `.bib` file to Crossref, arXiv, Semantic
 Scholar, DBLP, OpenReview, Open Library, doi.org and the entries' own URLs.

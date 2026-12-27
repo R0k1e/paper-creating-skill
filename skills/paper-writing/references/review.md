@@ -10,6 +10,7 @@ and runs it again, and does not come back to the author with a list.
 | --- | --- | --- |
 | What a stranger takes from each piece | `scripts/cold_read.py`: fresh readers, and points written down before | every point is in every reader's own words, for the piece as it is now |
 | Whether the abstract and the introduction each read as one line of thought | `scripts/check_flow.py`: the chain from the story file, readers who name what comes from nowhere or could go, and a blind choice against the version before | no sentence is without a link, none is named by most readers, and the old version does not win |
+| Whether each sentence should be there at all, appendix included | `scripts/check_needed.py`: five readers per section strike what could go and what raises a doubt for nothing | no sentence is struck by most, or its reason to stay is written down |
 | Rules a program can test: layout, figures, citations | the other scripts | they report nothing |
 | Rules that need judgment | pass 2, a fresh reviewer; `findings.json` | no finding is open |
 | All of it | `scripts/check_all.py review.json` | it prints "finished" |
@@ -221,6 +222,10 @@ not repeated here; each line says what to do to test them, and what to report.
   feel misled? The introduction and the conclusion then say it. The abstract does
   only if one of its sentences is untrue without it, and then that sentence is
   reworded; a cost or limit is not appended to it.
+- `scripts/check_needed.py` asks fresh readers, for every section and the
+  appendix, which sentences they would strike. The writer does not decide this:
+  whoever wrote a sentence finds a reason for it. A correct sentence that keeps
+  needing repair is first tested for deletion.
 - Report every promise and trace of development; `scripts/check_traces.py` finds the typical wordings, the rest is read.
 
 **Evidence** (`craft/evidence.md`; for proposals, `craft/sections.md`,
@@ -274,8 +279,9 @@ A check is repeated only over what the change could have affected.
   read again, with a new reader.
 - After a new or changed sentence about a cited work: check that sentence
   against the work.
-- After any changed sentence or number: `scripts/check_claims.py` lists what has to be
-  checked again, and nothing else.
+- After any changed sentence or number: `scripts/check_needed.py` first, so that
+  no evidence is sought for a sentence that goes; then `scripts/check_claims.py`
+  lists what has to be checked again, and nothing else.
 - Both passes in full are for a first complete draft and for a structural
   revision, one that changes the central idea or reorders the argument. They
   are not rerun after wording, consistency or layout fixes, nor after a claim

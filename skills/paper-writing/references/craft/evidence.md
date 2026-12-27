@@ -51,8 +51,9 @@ sure that none is skipped. Whether the basis bears the sentence is judged by fre
   writer's reasons, and look for what is wrong: a right number under the wrong words
   (which systems, which cases, percent of what), "most" and "every" that do not hold, a
   described procedure that is not the one run, two places that disagree.
-- They write records; `--merge` takes them over. A sentence that fails is corrected, made
-  weaker or cut, never the record. The changed sentence is checked anew.
+- They write records; `--merge` takes them over. For a sentence that fails, ask first
+  whether a reader misses it if it is cut; only then is it corrected or made weaker.
+  Never change the record instead. The changed sentence is checked anew.
 - The citing sentences go to one that opens the cited works.
 
 ## References
@@ -63,6 +64,11 @@ attributed to it is one the work actually makes, checked against the work and
 not against memory. A reference that cannot be found is removed, never guessed
 at.
 
+- Everything used that others made is cited where the setup names it: models,
+  baselines, datasets, benchmarks, metrics, tools. A model without a paper is
+  cited by its official system card, model card or report. A condition the
+  authors wrote themselves is said to be theirs. The script cannot see a
+  missing citation, so list what the setup names and tick each one off.
 - `scripts/check_citations.py refs.bib --tex main.tex sections/`: references no
   database or URL can confirm (possible hallucinations), title, authors or year
   disagreeing with the record, identifiers resolving to another work, arXiv

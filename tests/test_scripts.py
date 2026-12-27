@@ -332,7 +332,7 @@ def _tiny_paper(folder, reader_says, expect, extra=None):
         "print(json.dumps({'points': [{'point': int(n), 'quotes': [p if p in a else ''] * 2} for n, p in ps], 'unclear': []}))\n"
     )
     config = {"pdf": "main.pdf", "expect": expect, "checks": [["check_figures.py", "{pdf}"], ["check_claims.py", "claims.json", "main.tex"]],
-              "skipped": {f"check_{x}.py": "not a LaTeX paper" for x in ("layout", "tightness", "template", "traces", "citations")}, **(extra or {})}
+              "skipped": {f"check_{x}.py": "not a LaTeX paper" for x in ("layout", "tightness", "template", "traces", "citations", "needed")}, **(extra or {})}
     (folder / "main.tex").write_text("")
     config["reader"] = f"{sys.executable} {folder / 'reader.py'}"
     config["grader"] = f"{sys.executable} {folder / 'grader.py'}"
@@ -502,3 +502,29 @@ def test_flow_faults():
     one, two = {"abrupt": [{"sentence": 3, "why": "x"}]}, {"abrupt": [{"sentence": 3, "why": "y"}], "idle": [{"sentence": 1}]}
     faults, notes = judge_readers(rows, [one, two, {}])
     assert faults == ["comes from nowhere, say 2 of 3: s3 (x)"] and len(notes) == 1
+
+
+def test_a_sentence_most_readers_would_strike_fails_until_it_changes(tmp_path):
+    import json
+
+    tex = tmp_path / "main.tex"
+    body = "\\begin{document}\nCats sleep a lot.\n\\section{Setup}\nWe watched ten cats. %s\n\\end{document}\n"
+    tex.write_text(body % "No cat ran away.")
+    # strikes the sentence about running away, whatever its number, and counts how often it is asked
+    (tmp_path / "reader.py").write_text(
+        "import json, pathlib, re, sys\n"
+        f"open({str(tmp_path / 'asked')!r}, 'a').write('x')\n"
+        "n = re.findall(r'(?m)^(\\d+)\\. No cat', sys.stdin.read())\n"
+        "print(json.dumps({'idle': [{'sentence': int(x), 'why': 'nothing went wrong'} for x in n], 'doubt': []}))\n")
+    config = tmp_path / "review.json"
+    config.write_text(json.dumps({"reader": f"{sys.executable} {tmp_path / 'reader.py'}"}))
+    assert "not read" in _run("check_needed.py", config, tex, "--check")[1]
+    code, out = _run("check_needed.py", config, tex)
+    assert code == 1 and "could go, say 5 of 5 (nothing went wrong)" in out and "main.tex:4" in out and "1 problems" in out
+    asked = len((tmp_path / "asked").read_text())
+    assert asked == 10 and _run("check_needed.py", config, tex)[0] == 1 and len((tmp_path / "asked").read_text()) == asked
+    config.write_text(json.dumps({**json.loads(config.read_text()), "needed": [{"words": "No cat", "why": "the venue asks"}]}))
+    code, out = _run("check_needed.py", config, tex, "--check")
+    assert code == 0 and "kept: the venue asks" in out
+    tex.write_text(body % "")
+    assert _run("check_needed.py", config, tex, "--check")[0] == 0

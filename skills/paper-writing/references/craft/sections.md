@@ -164,7 +164,7 @@ each of these is there, in about this order, and can be found at a glance:
 | 4 | why it is still open: what existing work does and cannot do | a list of works |
 | 5 | what was done, and outright what is new in it | the new part left for the reader to infer |
 | 6 | what was found: each finding with one number and its section | findings without the size, or five numbers each |
-| 7 | what to do with it, in a form that can be copied, and how far it holds | first said in the discussion |
+| 7 | what to do with it and how far it holds, in two or three plain sentences | first said in the discussion; a prompt, command or recipe quoted here instead of beside its test |
 
 A definition or a theory that only the body uses waits for the body; the
 introduction keeps the half sentence it needs. The four questions below cover
@@ -211,6 +211,9 @@ the answer to the problem. Give the novel part the most space.
   sentence with at most one number, pointing to the section that supports it.
   Enumerate them when they are naturally separate; never pad to a count or
   split one derivation into items.
+- After the list comes only what the reader should do with the findings and how
+  far they hold. A new result, condition or exhibit there reads as a finding
+  that missed the list: it joins the list or waits for its section.
 - These pointers replace a paragraph that lists the sections.
 - A finding is said in words the reader already has: every condition,
   comparison and percentage can be understood without the body.

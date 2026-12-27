@@ -85,6 +85,14 @@ Two kinds of sentence are often confused:
 The test: take the sentence out. If the reader would then believe something
 false, it stays; if only the writer feels less safe, it goes.
 
+A doubt a reader is likely to have falls into one of three cases:
+- Data answers it: give the data ("a second judge agrees on 99%"), not the doubt
+  followed by its cure ("since the judge may be biased, we also ...").
+- It would change what the reader concludes: it is a limit, stated once with the
+  claim or in the limitations.
+- Neither: leave it out. How the work was done still stands ("a model labelled
+  the examples"); that something was not done besides is not added.
+
 ## Logic and interruption
 
 - Connectives must not invent logic: no "to this end" without a stated goal, no
