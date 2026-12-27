@@ -15,7 +15,8 @@ review.json holds, besides what cold_read.py uses:
                ["check_template.py", "main.tex", "--official", "FOLDER"],
                ["check_figures.py", "{pdf}"],
                ["check_traces.py", "{pdf}"],
-               ["check_citations.py", "refs.bib", "--tex", "main.tex"]]
+               ["check_citations.py", "refs.bib", "--tex", "main.tex"],
+               ["check_claims.py", "claims.json", "main.tex", "--numbers", "numbers.tex", "--root", ".."]]
         paths are relative to review.json
     "brief": "../research/brief.md"     optional: the page the author agreed to. The script
         checks that the author decided it and that no `never say` phrase is in the PDF
@@ -98,6 +99,8 @@ def main():
     venue = config.get("venue") or {}
     left += [f'review.json: "venue" has no "{x}": look up the rules of this venue and year' for x in ("name", "rules", "checked") if not venue.get(x)]
     left += [] if config.get("main_pages") else ['review.json has no "main_pages"']
+    if not any(c[0] == "check_claims.py" for c in config["checks"]):
+        left.append('"checks" has no check_claims.py: nobody knows what the sentences rest on')
     if config.get("brief"):
         left += brief(folder / config["brief"], folder / config["pdf"])
     failed += bool(left)

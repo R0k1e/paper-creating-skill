@@ -63,8 +63,9 @@ an unfinished paper. Open this file when the content is settled.
   been seen.
 
 `scripts/check_layout.py paper.pdf [--end-marker HEADING] [--page-limit N]`
-reports short last lines (a word or two, narrower than 15% of the column; a last line of any other length is normal) in body paragraphs,
-captions and the abstract, empty space at column bottoms on main-text pages,
+reports short last lines (narrower than a third of the column, or at most three words on less than half
+of it) and a paragraph's last line alone at the top of a column, in body
+paragraphs, captions and the abstract, empty space at column bottoms on main-text pages,
 and whether the main text ends within the limit and how many lines are left.
 `scripts/check_tightness.py main.tex [--pages N]` builds a temporary copy of
 the paper (tectonic or latexmk) and reports how much each column was stretched.

@@ -76,7 +76,7 @@ skills/paper-writing/
     ├── check_figures.py      low-resolution rasters, unembedded or Type 3 fonts (PDF)
     ├── check_citations.py    references that cannot be found or disagree with their record
     ├── check_traces.py       sentences that tell how the work came about instead of what it is (PDF)
-    ├── check_claims.py       ledger of citing sentences checked against the cited work
+    ├── check_claims.py       what every sentence rests on; runs the commands behind the numbers; lists what changed
     ├── check_all.py          runs every check; prints "finished" or what is left
     ├── cold_read.py          fresh readers on the title, first glance, first pages ...; compares with points set beforehand
     ├── check_layers.py       symbols, equations and numbers where the abstract and introduction exclude them

@@ -35,6 +35,26 @@ Every number traces to one source of truth, and every derived artifact copies
 it. When a number is wrong, fix how it is produced, not only where it appears.
 Every cross-reference resolves.
 
+## Every sentence rests on something
+
+Each sentence of the finished paper, headings and captions included, is of one kind and
+has its basis: a result rests on a command that prints it, on a file or on a table; what
+was done rests on the code or data that shows it; what another work says, on a place in
+that work; an argument, on what it follows from. A number typed by hand, or a quantity in
+words ("half", "three of four"), needs a command that computes it from the data.
+
+`scripts/check_claims.py LEDGER.json FILE.tex ... --numbers numbers.tex` keeps the record
+and fails while any sentence is unchecked, unsupported, or no longer true: it runs the
+commands and lists a sentence again once its words or its numbers change. The script makes
+sure that none is skipped. Whether the basis bears the sentence is judged by fresh agents:
+- `--list K/N` gives each its share. They get the sentences, the data and the code, not the
+  writer's reasons, and look for what is wrong: a right number under the wrong words
+  (which systems, which cases, percent of what), "most" and "every" that do not hold, a
+  described procedure that is not the one run, two places that disagree.
+- They write records; `--merge` takes them over. A sentence that fails is corrected, made
+  weaker or cut, never the record. The changed sentence is checked anew.
+- The citing sentences go to one that opens the cited works.
+
 ## References
 
 Every reference is a real work whose authors, title, year and venue match its
@@ -56,8 +76,3 @@ at.
   confirms, or whose authors it could not compare, fails until it is compared
   by hand and named with its source (`--by-hand`). It cannot judge whether a
   work says what the paper attributes to it.
-- `scripts/check_claims.py LEDGER.json FILE.tex ...`: the sentences that cite a
-  work and are not yet recorded as checked against it. A reader checks each
-  against the work and records the result with `--record ID --verdict supported
-  --evidence "..."`. A sentence whose text changes is listed again, an
-  unchanged one is not. The ledger is kept with the paper.

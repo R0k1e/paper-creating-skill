@@ -7,7 +7,9 @@
 
 Reports, page by page:
   - short last lines: a paragraph whose last line is narrower than a fraction
-    of its column (default: 0.15, a word or two);
+    of its column (default: a third), or has at most three words and is
+    narrower than half of it. Six words or more are never short;
+  - the last line of a paragraph alone at the top of a column;
   - column gaps: a column whose content stops more than a few lines above
     the bottom of the text block, on pages before the end of the main text;
   - where the main text ends, and about how many lines are left before the
@@ -25,7 +27,7 @@ code, numbered algorithm lines and indented lines are skipped.
 
 Usage:
     uv run check_layout.py paper.pdf \
-        [--end-marker HEADING] [--page-limit N] [--short 0.15] [--gap 1]
+        [--end-marker HEADING] [--page-limit N] [--short 0.33] [--gap 1]
 
 Exit status is 1 if any problem is found, so it can gate a build.
 """
@@ -108,6 +110,12 @@ def content_bottom(page, x0, x1, footer):
     return bottom
 
 
+def is_short(text, share, limit):
+    """A last line that looks abandoned: little of the column is filled, by a few words."""
+    words = len(re.findall(r"[^\W_][^\s]*", text))
+    return words < 6 and (share < limit or (words <= 3 and share < 0.5))
+
+
 def float_text(doc, size, short):
     """Yield (page, kind, last line) for each caption, and the abstract, that ends on a short line.
 
@@ -130,7 +138,7 @@ def float_text(doc, size, short):
                 continue
             width = max(l["bbox"][2] - l["bbox"][0] for l in lines)
             last = lines[-1]
-            if last["bbox"][2] - last["bbox"][0] < short * width:
+            if is_short("".join(s["text"] for s in last["spans"]), (last["bbox"][2] - last["bbox"][0]) / width, short):
                 yield number + 1, "caption" if caption else "abstract", "".join(s["text"] for s in last["spans"]).strip()
 
 
@@ -139,7 +147,7 @@ def main():
     ap.add_argument("pdf")
     ap.add_argument("--end-marker", help="heading that follows the main text")
     ap.add_argument("--page-limit", type=int, help="pages allowed for the main text")
-    ap.add_argument("--short", type=float, default=0.15, help="short-line fraction of the column")
+    ap.add_argument("--short", type=float, default=0.33, help="short-line fraction of the column")
     ap.add_argument("--gap", type=float, default=1.0, help="column gap to report, in lines")
     args = ap.parse_args()
 
@@ -164,6 +172,9 @@ def main():
 
     # Text-block bottom: the lowest body line seen on full pages.
     texts = ([l for l in page_lines(p, size) if any(c.isalpha() for c in l[4])] for p in doc)
+    texts = list(texts)
+    tops = sorted(min(l[0] for l in ls) for ls in texts if ls)
+    block_top = tops[int(len(tops) * 0.1)] if tops else 0
     bottoms = sorted(max(l[1] for l in ls) for ls in texts if ls)
     block_bottom = bottoms[int(len(bottoms) * 0.9)] if bottoms else 0
     footer = block_bottom + 2 * size
@@ -191,6 +202,10 @@ def main():
             left = sorted(l[2] for l in col)[len(col) // 4]
             right = sorted(l[3] for l in col)[-(len(col) // 4) - 1]
             width = right - left
+            y0, y1, x0, x1, text, bold, mono = min(col)
+            if y0 < block_top + line_height / 2 and x0 < left + 8 and x1 < right - 10 and not (bold or mono) and any(c.isalpha() for c in text):
+                problems += 1
+                print(f"  last line of a paragraph alone at the top, page {number + 1} column {index + 1}: {text!r}")
             for y0, y1, x0, x1, text, bold, mono in col:
                 if bold or mono or x0 > left + 8 or not any(c.isalpha() for c in text):
                     continue
@@ -202,7 +217,7 @@ def main():
                     continue
                 if re.search(r"\d+(\.\d+)+\s*$", text) or re.match(r"([A-Z]|\d+)(\.\d+)+\s", text):
                     continue  # numbered heading
-                if x1 - x0 < args.short * width:
+                if is_short(text, (x1 - x0) / width, args.short):
                     problems += 1
                     print(f"  short last line, page {number + 1} column {index + 1}: {text!r}")
             if number < end_page:

@@ -45,27 +45,46 @@ def test_layers_flags_math_numbers_and_citations(tmp_path):
 
 # check_claims
 
-def test_claims_ledger_round_trip(tmp_path):
-    tex = tmp_path / "related.tex"
-    tex.write_text("Prior work uses caches \\cite{a,b}. This sentence cites nothing.\n")
-    ledger = tmp_path / "ledger.json"
+def claims(tmp_path, text, *args, records=None):
+    tex = tmp_path / "paper.tex"
+    tex.write_text(text)
+    (tmp_path / "numbers.tex").write_text("\\newcommand{\\NCats}{12}\n")
+    base = ("check_claims.py", tmp_path / "ledger.json", tex, "--numbers", tmp_path / "numbers.tex", "--root", tmp_path)
+    if records is not None:
+        todo = json.loads(run(*base, "--list").stdout)
+        assert len(todo) == len(records), todo
+        (tmp_path / "new.json").write_text(json.dumps([{"id": t["id"], "verdict": "supported", **r} for t, r in zip(todo, records, strict=True)]))
+        run(*base, "--merge", tmp_path / "new.json")
+    return run(*base, *args)
 
-    r = run("check_claims.py", ledger, tex)
-    assert r.returncode == 1
-    assert "1 citing sentences, 1 to check" in r.stdout
-    ident = r.stdout.split()[0]
 
-    r = run("check_claims.py", ledger, tex, "--record", ident,
-            "--verdict", "supported", "--evidence", "Sec. 2")
-    assert r.returncode == 0
-    assert json.loads(ledger.read_text())[ident]["keys"] == ["a", "b"]
+def test_every_sentence_needs_a_basis_that_holds(tmp_path):
+    text = "We saw \\NCats{} cats. Half of the cats sleep. Others found it too \\cite{a}."
+    assert "3 sentences open" in claims(tmp_path, text).stdout
+    good = [{"kind": "result", "basis": ["file: numbers.tex NCats"]}, {"kind": "result", "basis": ["$ echo 6 12 => 6 12"]},
+            {"kind": "cited", "basis": ["work: a, Section 2"]}]
+    r = claims(tmp_path, text, records=good)
+    assert r.returncode == 0, r.stdout
+    changed = claims(tmp_path, text.replace("Half", "Most")).stdout
+    assert "1 sentences open" in changed and "not checked" in changed
 
-    assert run("check_claims.py", ledger, tex).returncode == 0
 
-    tex.write_text("Prior work uses large caches \\cite{a,b}.\n")
-    assert run("check_claims.py", ledger, tex).returncode == 1
-    run("check_claims.py", ledger, tex, "--prune")
-    assert json.loads(ledger.read_text()) == {}
+@pytest.mark.parametrize(("record", "fault"), [
+    ({"kind": "result", "basis": ["file: numbers.tex"]}, "typed by hand"),
+    ({"kind": "result", "basis": ["$ echo 5 => 6"]}, "prints '5'"),
+    ({"kind": "result", "basis": ["$ echo 6 => 6", "file: gone.csv"]}, "no such file"),
+    ({"kind": "result", "basis": ["$ echo 6 => 6", "see: tab:gone"]}, "no such label"),
+    ({"kind": "setup", "basis": []}, "rests on nothing"),
+    ({"kind": "result", "basis": ["$ echo 6 => 6"], "verdict": "it is a third"}, "not supported"),
+])
+def test_a_weak_basis_is_reported(tmp_path, record, fault):
+    r = claims(tmp_path, "Half of the cats sleep.", records=[record])
+    assert r.returncode == 1 and fault in r.stdout, r.stdout
+
+
+def test_headings_and_captions_are_sentences_too(tmp_path):
+    text = "\\section{Cats sleep}\nThey do so.\n\\begin{figure}\\caption{\\textbf{Cats at rest.} Drawn from life.}\\label{fig:a}\\end{figure}\n"
+    assert "4 sentences open" in claims(tmp_path, text).stdout
 
 
 # check_figures
@@ -94,6 +113,16 @@ def test_figures_flags_low_resolution(pdf_with_raster):
 def test_layout_runs_on_a_pdf(pdf_with_raster):
     r = run("check_layout.py", pdf_with_raster)
     assert r.returncode in (0, 1), r.stderr
+
+
+def test_a_few_words_alone_on_the_last_line_are_reported():
+    import sys
+    sys.path.insert(0, str(SCRIPTS))
+    from check_layout import is_short
+    for text, share in (("goes out.", 0.17), ("asked, says so.", 0.27), ("documents right.", 0.4), ("copy of the session.", 0.25)):
+        assert is_short(text, share, 0.33), text
+    for text, share in (("until the last round.", 0.4), ("decision ID make up 57% of them.", 0.3), ("three long words", 0.6)):
+        assert not is_short(text, share, 0.33), text
 
 
 # measure_sections
@@ -302,7 +331,8 @@ def _tiny_paper(folder, reader_says, expect, extra=None):
         "ps = re.findall(r'(?m)^(\\d+)\\. (.*)$', t.split('POINTS')[-1].split('===')[0])\n"
         "print(json.dumps({'points': [{'point': int(n), 'quotes': [p if p in a else ''] * 2} for n, p in ps], 'unclear': []}))\n"
     )
-    config = {"pdf": "main.pdf", "expect": expect, "checks": [["check_figures.py", "{pdf}"]], **(extra or {})}
+    config = {"pdf": "main.pdf", "expect": expect, "checks": [["check_figures.py", "{pdf}"], ["check_claims.py", "claims.json", "main.tex"]], **(extra or {})}
+    (folder / "main.tex").write_text("")
     config["reader"] = f"{sys.executable} {folder / 'reader.py'}"
     config["grader"] = f"{sys.executable} {folder / 'grader.py'}"
     (folder / "review.json").write_text(json.dumps(config))

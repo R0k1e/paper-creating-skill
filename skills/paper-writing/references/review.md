@@ -267,7 +267,9 @@ A check is repeated only over what the change could have affected.
 - After a first paragraph, an introduction or a figure is rewritten: its cold
   read again, with a new reader.
 - After a new or changed sentence about a cited work: check that sentence
-  against the work; `scripts/check_claims.py` lists exactly those sentences.
+  against the work.
+- After any changed sentence or number: `scripts/check_claims.py` lists what has to be
+  checked again, and nothing else.
 - Both passes in full are for a first complete draft and for a structural
   revision, one that changes the central idea or reorders the argument. They
   are not rerun after wording, consistency or layout fixes, nor after a claim
