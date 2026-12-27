@@ -1,7 +1,7 @@
 {
   "name": "paper-creating",
   "description": "Three skills for making a paper: run the research and keep its material, write it, and take it public, each with checks that decide when it is done.",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "author": { "name": "R0k1e" },
   "license": "MIT"
 }
